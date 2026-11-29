@@ -306,11 +306,10 @@ function AtelierComponent() {
         image={normalizeImage(page?.acf.photo_hero)}
         anchors={sections.map(({ id, title }) => ({ id, label: title }))}
       />
-      {sections.map((section, i) => (
+      {sections.map((section) => (
         <Section
           key={section.id}
           id={section.id}
-          num={String(i + 1).padStart(2, "0")}
           title={section.title}
         >
           {section.rows.map((row, j) =>
