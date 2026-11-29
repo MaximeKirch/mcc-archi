@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const PROFILS = {
-  particulier: "Particulier",
-  agence: "Agence d'architecture",
+  particulier: "Particulier(s)",
+  agence: "Professionnel(s)",
 } as const;
 
 // Shared by the form and the server function.

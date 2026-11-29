@@ -61,29 +61,85 @@ const word = "py-[9px] md:py-0 md:pb-3 font-bold text-[15px] leading-6 md:text-b
 // By position, repeating. Sand takes kaki-dark: plain kaki is under 5:1 on it.
 const fondsFormules = ["bg-cream text-kaki", "bg-linen text-kaki", "bg-sand text-kaki-dark"];
 
-function FormuleCards({ formules, className }: { formules: Formule[]; className?: string }) {
+const DESKTOP = "(min-width: 1024px)";
+
+function FormuleCards({
+  formules,
+  libelleDetail,
+  className,
+}: {
+  formules: Formule[];
+  libelleDetail: string;
+  className?: string;
+}) {
+  const baseId = useId();
+  const [ouvertes, setOuvertes] = useState<boolean[]>([]);
+
+  // Side by side (lg), all cards open together so none is left with a gap.
+  const basculer = (i: number) => {
+    const ouvrir = !ouvertes[i];
+    setOuvertes(
+      window.matchMedia(DESKTOP).matches
+        ? formules.map(() => ouvrir)
+        : formules.map((_, j) => (j === i ? ouvrir : !!ouvertes[j])),
+    );
+  };
+
   return (
     <ul className={cn("grid gap-4 lg:grid-cols-3", className)}>
-      {formules.map((f, i) => (
-        <li
-          key={i}
-          className={cn(
-            "flex flex-col gap-3 rounded-[4px] border border-line-kaki px-5 pt-5 pb-6 lg:px-6 lg:pt-6 lg:pb-7 [&_h4]:text-current",
-            fondsFormules[i % fondsFormules.length],
-          )}
-        >
-          {f.titre && <h4 className="text-lg leading-[26px] font-bold">{f.titre}</h4>}
-          {f.texte && <TexteMinimal valeur={f.texte} className="texte-justifie text-sm leading-[22px]" />}
-          {f.puces.length > 0 && (
-            // Tighter wrapped lines, same 28px from one bullet to the next.
-            <ul className="texte-justifie italique-inverse list-disc pl-[18px] text-sm leading-5 italic">
-              {f.puces.map((puce, j) => (
-                <li key={j} className="texte-minimal mb-2" dangerouslySetInnerHTML={{ __html: puce }} />
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
+      {formules.map((f, i) => {
+        const open = !!ouvertes[i];
+        const pucesId = `${baseId}-puces-${i}`;
+        return (
+          <li
+            key={i}
+            className={cn(
+              "flex flex-col gap-3 rounded-[4px] border border-line-kaki px-5 pt-5 pb-6 lg:px-6 lg:pt-6 lg:pb-7 [&_h4]:text-current",
+              fondsFormules[i % fondsFormules.length],
+            )}
+          >
+            {f.titre && <h4 className="text-lg leading-[26px] font-bold">{f.titre}</h4>}
+            {f.texte && <TexteMinimal valeur={f.texte} className="texte-justifie text-sm leading-[22px]" />}
+            {f.puces.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={pucesId}
+                  onClick={() => basculer(i)}
+                  className="group self-start inline-flex items-center gap-1.5 text-sm leading-[22px] font-bold cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                >
+                  <span className="underline-offset-4 group-hover:underline">{libelleDetail}</span>
+                  <svg
+                    className="transition-transform duration-150 group-aria-expanded:rotate-90 motion-reduce:transition-none"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 3l5 5-5 5" />
+                  </svg>
+                </button>
+                {/* Tighter wrapped lines, same 28px from one bullet to the next. */}
+                <ul
+                  id={pucesId}
+                  hidden={!open}
+                  className="texte-justifie italique-inverse list-disc pl-[18px] text-sm leading-5 italic"
+                >
+                  {f.puces.map((puce, j) => (
+                    <li key={j} className="texte-minimal mb-2" dangerouslySetInnerHTML={{ __html: puce }} />
+                  ))}
+                </ul>
+              </>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -94,6 +150,7 @@ interface MissionsRowProps {
   colonnes: MissionColumn[];
   formules?: Formule[];
   lienFormules?: string;
+  libelleDetail?: string;
 }
 
 // Desktop (lg): grid stays still, the open definition shows in the label column.
@@ -104,6 +161,7 @@ export function MissionsRow({
   colonnes,
   formules = [],
   lienFormules = "Discuter de votre projet",
+  libelleDetail = "En détail",
 }: MissionsRowProps) {
   const baseId = useId();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -217,7 +275,7 @@ export function MissionsRow({
         <>
           {aside}
           <div className="mt-4 md:mt-0 md:col-start-2 md:row-start-2">
-            <FormuleCards formules={formules} />
+            <FormuleCards formules={formules} libelleDetail={libelleDetail} />
             <Link to="/contact" className={cn(filledButtonClass, "mt-4 md:mt-6")}>
               {lienFormules} →
             </Link>
