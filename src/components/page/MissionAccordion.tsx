@@ -54,7 +54,7 @@ function Label({ text, chevron }: { text: string; chevron: boolean }) {
   );
 }
 
-const columnHeader = "mb-1 md:mb-0 font-mono text-[15px] leading-5 tracking-[1.4px] uppercase text-kaki";
+const columnHeader = cn("mb-1 md:mb-0", accrocheClass);
 
 const word = "py-[9px] md:py-0 md:pb-3 font-bold text-[15px] leading-6 md:text-base md:leading-[26px]";
 
