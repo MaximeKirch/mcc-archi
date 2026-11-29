@@ -30,7 +30,7 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
           <h1 className="js-header-title text-[clamp(2rem,10.5vw,3rem)] md:text-7xl font-semibold tracking-tighter md:tracking-[0.065em] uppercase leading-[1.2] text-kaki">
             {firstWord}{" "}
           </h1>
-          <p className="js-header-title mb-4 mt-6 text-kaki text-xs tracking-[0.065em] uppercase font-mono ">
+          <p className="js-header-title mb-4 mt-6 text-kaki text-sm tracking-[0.065em] uppercase font-mono ">
             {architect} | {labels.titre_architecte}
           </p>
           {/* Last line justified too: flush block on both sides. */}
@@ -68,7 +68,7 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
         <p className="texte-justifie mb-3 text-[15px] leading-[22px] font-light text-neutral-700">
           {intro}
         </p>
-        <nav aria-label="Navigation principale" className="flex flex-col gap-8 py-4">
+        <nav aria-label="Navigation principale" className="flex justify-between gap-4 py-4">
           <Link to="/atelier" className={cn(linkClass, touchArea)}>
             {labels.lien_atelier} →
           </Link>
