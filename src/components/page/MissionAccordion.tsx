@@ -127,11 +127,21 @@ export function MissionsRow({
   const buttonId = (i: number) => `${baseId}-mission-${i}`;
   const asideId = `${baseId}-definition`;
 
+  // With an accroche, the label sits above the box: the definition can line up with the box top.
+  const asideOnBox = hasFormules && !!accroche;
+
   const aside = (
     <div
       id={asideId}
       aria-live="polite"
-      className={cn("hidden lg:block", hasFormules ? "lg:col-start-1 lg:row-start-2" : "mt-4")}
+      className={cn(
+        "hidden lg:block",
+        asideOnBox
+          ? "lg:absolute lg:top-0 lg:right-full lg:mr-12 lg:w-[240px]"
+          : hasFormules
+            ? "lg:col-start-1 lg:row-start-2"
+            : "mt-4",
+      )}
     >
       {opened && openIndex !== null && (
         <div role="region" aria-labelledby={buttonId(openIndex)}>
@@ -147,8 +157,16 @@ export function MissionsRow({
     </div>
   );
 
+  // Framed like the formule cards, no fill. Bottom padding counts the last mission's own.
   const columns = (
-    <div className={cn("md:grid md:grid-cols-3 md:gap-x-4 md:items-start", hasHeaders && "md:gap-y-4")}>
+    <div
+      className={cn(
+        "rounded-[4px] border border-line-kaki px-5 pt-5 pb-3 md:pb-2 lg:px-6 lg:pt-6 lg:pb-3",
+        "md:grid md:grid-cols-3 md:gap-x-4 md:items-start",
+        // Mobile, no headers: the first mission brings its own 9px.
+        hasHeaders ? "md:gap-y-4" : "max-md:pt-3",
+      )}
+    >
       {indexed.map(({ titre, missions }, c) => (
         // Subgrid: headers share a row, so missions start level even if a title wraps.
         <div
@@ -222,16 +240,24 @@ export function MissionsRow({
 
       <div className="md:col-start-2 md:row-start-1">
         {accroche && <h4 className={cn(accrocheClass, titleGap, capTop)}>{accroche}</h4>}
-        {columns}
+        {asideOnBox ? (
+          // Out in the label column (240px + 48px gap), top on the box.
+          <div className="relative">
+            {columns}
+            {aside}
+          </div>
+        ) : (
+          columns
+        )}
       </div>
 
       {hasFormules && (
         <>
-          {aside}
-          {/* With an accroche: same gap above as below (titleGap), minus the grid gap and the last mission's padding. */}
-          <div className={cn(accrocheFormules ? "mt-[19px]" : "mt-4", "md:mt-0 md:col-start-2 md:row-start-2")}>
+          {!asideOnBox && aside}
+          {/* With an accroche: same gap above as below (titleGap), minus the grid gap. */}
+          <div className={cn(accrocheFormules ? "mt-7" : "mt-4", "md:mt-0 md:col-start-2 md:row-start-2")}>
             {accrocheFormules && (
-              <h4 className={cn(accrocheClass, titleGap, capTop, "md:mt-3 lg:mt-1")}>{accrocheFormules}</h4>
+              <h4 className={cn(accrocheClass, titleGap, capTop, "md:mt-6 lg:mt-4")}>{accrocheFormules}</h4>
             )}
             <FormuleCards formules={formules} />
             <Link to="/contact" className={cn(filledButtonClass, "mt-4 md:mt-6")}>
