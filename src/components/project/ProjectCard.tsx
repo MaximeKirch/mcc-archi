@@ -20,7 +20,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <img
               src={project.acf.architecture_cover_image}
               alt={project.acf.title}
-              className="object-cover w-full h-full group-hover:scale-[1.03] transition-transform duration-700 ease-out grayscale-[30%] group-hover:grayscale-0"
+              className="object-cover w-full h-full group-hover:scale-[1.03] transition-[scale,filter] duration-700 ease-out grayscale-[30%] group-hover:grayscale-0 lg:group-hover:grayscale"
               loading="lazy"
             />
           ) : (
@@ -28,7 +28,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
               [ NO MEDIA ]
             </div>
           )}
-          <div className="absolute inset-0 bg-neutral-950/0 group-hover:bg-neutral-950/5 transition-colors duration-500 pointer-events-none" />
+          <div className="absolute inset-0 bg-kaki mix-blend-multiply opacity-0 lg:group-hover:opacity-70 transition-opacity duration-500 pointer-events-none" />
+          <span className="absolute inset-0 hidden lg:flex items-center justify-center font-mono text-base tracking-widest text-white uppercase opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 pointer-events-none">
+            Voir le projet →
+          </span>
         </div>
 
         <div className="pt-3 flex-1 flex flex-col justify-between">
@@ -47,10 +50,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
 
           <div className="flex items-center justify-between pt-1 mt-1 border-t border-line-kaki text-[11px] font-mono text-neutral-400">
-            {project.acf.architecture_surface ? (
-              <span>{project.acf.architecture_surface} m²</span>
-            ) : null}
-            <span className="ml-auto opacity-0 group-hover:opacity-100 translate-y-2 group-hover:-translate-y-0 transition-all duration-300">
+            {/* Keeps its line when empty: the home grid is sized for it. */}
+            <span className="min-h-[1lh]">
+              {project.acf.architecture_surface ? `${project.acf.architecture_surface} m²` : null}
+            </span>
+            <span className="lg:hidden ml-auto opacity-0 group-hover:opacity-100 translate-y-2 group-hover:-translate-y-0 transition-all duration-300">
               VOIR LE PROJET →
             </span>
           </div>
