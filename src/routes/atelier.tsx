@@ -172,6 +172,7 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
           accroche={bloc.accroche?.trim()}
           colonnes={colonnes}
           formules={formulesOf(bloc)}
+          accrocheFormules={bloc.accroche_formules?.trim()}
           lienFormules={bloc.lien_formules?.trim() || undefined}
         />
       );

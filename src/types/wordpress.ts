@@ -104,6 +104,7 @@ export type AtelierBloc = { titre: string } & (
       accroche?: string;
       colonnes?: AcfList<{ titre: string; missions: AcfList<{ libelle: string; definition: string }> }>;
       // definition, texte, puces: minimal WYSIWYG html (bold, italic), or plain text before it. puces: one bullet per line.
+      accroche_formules?: string;
       formules?: AcfList<{ titre: string; texte: string; puces: string }>;
       lien_formules?: string;
     }
