@@ -1,7 +1,9 @@
 import { cn } from "#/lib/utils.ts";
 
 // Desktop: cuts the line box down to cap height, so tops line up on the letters.
-export const capTop = "md:[text-box:trim-start_cap_alphabetic]";
+export const capTopDown = "md:[text-box:trim-both_cap_alphabetic]";
+
+export const capTop = "md:[text-box:trim-cap_alphabetic]";
 
 export const rowLabel = "font-mono text-[13px] leading-5 tracking-[1.4px] uppercase text-neutral-500";
 
@@ -47,12 +49,12 @@ export function SectionRow({ label, children, labelClassName }: SectionRowProps)
       className={cn(rowBase, "md:grid md:grid-cols-[240px_minmax(0,1fr)] md:gap-x-12 md:items-start")}
     >
       {label && (
-        <h3 className={cn(rowLabel, "mb-3.5 md:mb-0", capTop, labelClassName)}>
+        <h3 className={cn(rowLabel, "mb-3.5 md:mb-0", capTopDown, labelClassName)}>
           {label}
         </h3>
       )}
       {children && (
-        <div className={cn("md:col-start-2 max-w-[760px]", capTop)}>{children}</div>
+        <div className={cn("md:col-start-2 max-w-[760px]", capTopDown)}>{children}</div>
       )}
     </div>
   );

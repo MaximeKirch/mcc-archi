@@ -19,13 +19,13 @@ export function AnchorNav({ anchors }: { anchors: Anchor[] }) {
           aria-label={anchor.label}
           className="flex items-center gap-3 min-h-12 py-2 lg:justify-center lg:items-baseline lg:gap-4 lg:py-3 text-kaki hover:text-kaki-dark transition-colors"
         >
-          <span className="font-mono text-[11px] text-neutral-500">
+          <span className="font-mono text-[22px] text-neutral-500">
             {String(i + 1).padStart(2, "0")}
           </span>
           {/* Equal-width lines: one span per letter, spread by space-between. */}
           <span
             aria-hidden="true"
-            className="font-mono flex-1 lg:flex-none lg:w-[380px] flex justify-between text-[13px] lg:text-base uppercase"
+            className="font-mono flex-1 font-bold lg:flex-none lg:w-[380px] flex justify-between text-[13px] lg:text-base uppercase"
           >
             {[...anchor.label].map((char, j) => (
               <span key={j}>{char === " " ? " " : char}</span>

@@ -10,9 +10,9 @@ export function ContactHero({ contact }: { contact: ContactAcf | null }) {
   return (
     // Same width as the form.
     <div className="max-w-[640px]">
-      <h1 className="text-[40px] leading-[1.1] md:text-7xl lg:max-[1100px]:text-[64px] md:leading-[1.055] tracking-[-0.05em] uppercase text-kaki [font-kerning:none]">
+      <h1 className="text-[40px] leading-[1.1] md:text-4xl 2xl:text-7xl md:leading-[1.055] md:max-2xl:flex md:max-2xl:flex-wrap md:max-2xl:gap-x-[0.25em] tracking-[-0.05em] uppercase text-kaki [font-kerning:none]">
         <span className="js-contact-title block overflow-hidden">
-          {/* Spread letter by letter to the form width. Justify only widens: the line must fit (64px on narrow lg). */}
+          {/* Spread letter by letter to the form width (stacked only). Justify only widens: the line must fit. */}
           <span className="block font-extralight text-justify [text-align-last:justify] [text-justify:inter-character]">
             {light}
           </span>

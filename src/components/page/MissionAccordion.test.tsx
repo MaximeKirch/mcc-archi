@@ -140,6 +140,51 @@ describe("MissionsRow", () => {
     expect(screen.getByText("C").closest("li")!.className).toContain("text-kaki-dark");
   });
 
+  describe("formule details", () => {
+    const desktop = (matches: boolean) => vi.stubGlobal("matchMedia", () => ({ matches }));
+    afterEach(() => vi.unstubAllGlobals());
+
+    const renderCards = () =>
+      render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B", "C"].map(formule)} />);
+    const toggles = () => screen.getAllByRole("button", { name: "En détail" });
+    const puces = (toggle: HTMLElement) => document.getElementById(toggle.getAttribute("aria-controls")!)!;
+
+    it("hides the bullets until asked, one card at a time below lg", () => {
+      desktop(false);
+      renderCards();
+      expect(toggles().every((t) => t.getAttribute("aria-expanded") === "false" && puces(t).hidden)).toBe(true);
+
+      fireEvent.click(toggles()[1]);
+      expect(toggles().map((t) => puces(t).hidden)).toEqual([true, false, true]);
+      expect(toggles()[1].getAttribute("aria-expanded")).toBe("true");
+
+      fireEvent.click(toggles()[1]);
+      expect(puces(toggles()[1]).hidden).toBe(true);
+    });
+
+    it("opens and closes all cards together from lg", () => {
+      desktop(true);
+      renderCards();
+      fireEvent.click(toggles()[2]);
+      expect(toggles().map((t) => puces(t).hidden)).toEqual([false, false, false]);
+
+      fireEvent.click(toggles()[0]);
+      expect(toggles().map((t) => puces(t).hidden)).toEqual([true, true, true]);
+    });
+
+    it("has no toggle on a card without bullets, and takes a custom label", () => {
+      render(
+        <MissionsRow
+          label=""
+          colonnes={colonnes}
+          formules={[formule("A"), { ...formule("B"), puces: [] }]}
+          libelleDetail="Ce qui est inclus"
+        />,
+      );
+      expect(screen.getAllByRole("button", { name: "Ce qui est inclus" })).toHaveLength(1);
+    });
+  });
+
   it("links to contact under the formules only", () => {
     const { rerender } = render(<MissionsRow label="" colonnes={colonnes} />);
     expect(screen.queryByRole("link")).toBeNull();
