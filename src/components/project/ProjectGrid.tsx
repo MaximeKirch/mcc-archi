@@ -14,8 +14,9 @@ export const carteVar = "lg:[--carte:max(260px,calc((100svh_-_515px)_*_0.85))]";
 // Page wide enough for three such cards.
 export const largeurPage =
   "lg:max-w-[max(80rem,calc(3_*_var(--carte)_+_4rem))] min-[120rem]:max-w-[max(1800px,calc(3_*_var(--carte)_+_4rem))]";
+// Tall screens: width caps the cards below --carte, so row 2 drops by the missing image height.
 const fitScreenClass =
-  "lg:grid-cols-[repeat(3,min(calc((100%_-_4rem)_/_3),var(--carte)))] lg:justify-between";
+  "lg:grid-cols-[repeat(3,min(calc((100%_-_4rem)_/_3),var(--carte)))] lg:justify-between lg:[--rab:calc((var(--carte)_-_min(var(--carte),calc((100vw_-_8rem)_/_3)))_/_0.85)] lg:[&>:nth-child(n+4):nth-child(-n+6)]:mt-[var(--rab)]";
 
 export function ProjectGrid({ projects, fitScreen = false }: ProjectGridProps) {
   return (

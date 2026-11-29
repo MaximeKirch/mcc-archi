@@ -140,49 +140,29 @@ describe("MissionsRow", () => {
     expect(screen.getByText("C").closest("li")!.className).toContain("text-kaki-dark");
   });
 
-  describe("formule details", () => {
-    const desktop = (matches: boolean) => vi.stubGlobal("matchMedia", () => ({ matches }));
-    afterEach(() => vi.unstubAllGlobals());
+  it("shows the bullets of every card, with no toggle", () => {
+    render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B", "C"].map(formule)} />);
+    expect(screen.getAllByText("Visite").every((puce) => puce.checkVisibility?.() ?? !puce.closest("[hidden]"))).toBe(true);
+    expect(screen.queryByRole("button", { name: "En détail" })).toBeNull();
+  });
 
-    const renderCards = () =>
-      render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B", "C"].map(formule)} />);
-    const toggles = () => screen.getAllByRole("button", { name: "En détail" });
-    const puces = (toggle: HTMLElement) => document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  it("puts the missions before the formules, the link under the cards", () => {
+    render(<MissionsRow label="Missions" colonnes={colonnes} formules={[formule("Essentielle")]} />);
+    const carte = screen.getByRole("heading", { name: "Essentielle" });
+    const mission = screen.getByRole("button", { name: "Conseil" });
+    const link = screen.getByRole("link");
+    expect(mission.compareDocumentPosition(carte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(carte.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 
-    it("hides the bullets until asked, one card at a time below lg", () => {
-      desktop(false);
-      renderCards();
-      expect(toggles().every((t) => t.getAttribute("aria-expanded") === "false" && puces(t).hidden)).toBe(true);
+  it("shows the formules accroche above the cards, only when given", () => {
+    const { rerender } = render(<MissionsRow label="" colonnes={colonnes} formules={[formule("Essentielle")]} />);
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Essentielle"]);
 
-      fireEvent.click(toggles()[1]);
-      expect(toggles().map((t) => puces(t).hidden)).toEqual([true, false, true]);
-      expect(toggles()[1].getAttribute("aria-expanded")).toBe("true");
-
-      fireEvent.click(toggles()[1]);
-      expect(puces(toggles()[1]).hidden).toBe(true);
-    });
-
-    it("opens and closes all cards together from lg", () => {
-      desktop(true);
-      renderCards();
-      fireEvent.click(toggles()[2]);
-      expect(toggles().map((t) => puces(t).hidden)).toEqual([false, false, false]);
-
-      fireEvent.click(toggles()[0]);
-      expect(toggles().map((t) => puces(t).hidden)).toEqual([true, true, true]);
-    });
-
-    it("has no toggle on a card without bullets, and takes a custom label", () => {
-      render(
-        <MissionsRow
-          label=""
-          colonnes={colonnes}
-          formules={[formule("A"), { ...formule("B"), puces: [] }]}
-          libelleDetail="Ce qui est inclus"
-        />,
-      );
-      expect(screen.getAllByRole("button", { name: "Ce qui est inclus" })).toHaveLength(1);
-    });
+    rerender(
+      <MissionsRow label="" colonnes={colonnes} formules={[formule("Essentielle")]} accrocheFormules="Nos formules" />,
+    );
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Nos formules", "Essentielle"]);
   });
 
   it("links to contact under the formules only", () => {
