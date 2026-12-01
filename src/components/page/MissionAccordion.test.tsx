@@ -131,13 +131,10 @@ describe("MissionsRow", () => {
     expect(screen.getAllByText("Visite")).toHaveLength(2);
   });
 
-  it("cycles card backgrounds cream, linen, sand", () => {
-    render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B", "C", "D", "E"].map(formule)} />);
-    const fonds = screen
-      .getAllByRole("heading", { level: 4 })
-      .map((h) => h.closest("li")!.className.match(/bg-(cream|linen|sand)/)?.[1]);
-    expect(fonds).toEqual(["cream", "linen", "sand", "cream", "linen"]);
-    expect(screen.getByText("C").closest("li")!.className).toContain("text-kaki-dark");
+  it("gives every card the same kaki background and white text", () => {
+    render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B", "C", "D"].map(formule)} />);
+    const cartes = screen.getAllByRole("heading", { level: 4 }).map((h) => h.closest("li")!.className);
+    expect(cartes.every((c) => /\bbg-kaki(\s|$)/.test(c) && c.includes("text-white"))).toBe(true);
   });
 
   it("shows the bullets of every card, with no toggle", () => {
