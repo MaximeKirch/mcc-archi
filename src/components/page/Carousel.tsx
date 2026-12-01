@@ -3,11 +3,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { WordPressImage } from "#/types/wordpress.ts";
 import { cn } from "#/lib/utils.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
-import { RichText } from "./Section.tsx";
+import { RichText, rowLabel } from "./Section.tsx";
 
 export interface Slide {
   image: WordPressImage | null;
   titre: string;
+  legende?: string;
   texte_court?: string;
   texte: string;
 }
@@ -23,43 +24,97 @@ const pad = (n: number) => String(n).padStart(2, "0");
 // Ring drawn inside: the stage clips vertically.
 const button =
   "inline-flex items-center justify-center size-11 rounded text-kaki hover:text-kaki-dark transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-kaki";
-const bodyText = "text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700";
+const bodyText = "cesure-mots-longs text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700";
 
-// Clamps `text` with "…" and stretches its lines so the last one lands on the bottom of `box`.
-function fitText(box: HTMLElement, text: HTMLElement) {
+const BLOCK = "p, li, h1, h2, h3, h4, h5, h6, blockquote, div";
+
+const textNodes = (root: HTMLElement) => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  return nodes;
+};
+
+// Where a word ends, as [text node index, offset]: the only places the text may be cut.
+function wordEnds(root: HTMLElement) {
+  const nodes = textNodes(root);
+  const ends: [number, number][] = [];
+  nodes.forEach((node, n) => {
+    for (const m of node.data.matchAll(/\S(?=\s)/g)) ends.push([n, m.index + 1]);
+    const next = nodes[n + 1];
+    // A text node ending a paragraph ends a word too.
+    if (/\S$/.test(node.data) && next && next.parentElement?.closest(BLOCK) !== node.parentElement?.closest(BLOCK))
+      ends.push([n, node.data.length]);
+  });
+  return ends;
+}
+
+// Drops everything after the cut and ends the text with "…".
+function cutAfter(root: HTMLElement, [n, offset]: [number, number]) {
+  const node = textNodes(root)[n];
+  const range = document.createRange();
+  range.setStart(node, offset);
+  range.setEnd(root, root.childNodes.length);
+  range.deleteContents();
+  node.data = node.data.replace(/[\s,;:.–—-]+$/, "") + "…";
+  // A cut line is a full one: spread it like the lines above.
+  const block = node.parentElement?.closest<HTMLElement>(BLOCK);
+  (block && root.contains(block) ? block : root).style.textAlignLast = "justify";
+}
+
+const lineCount = (root: HTMLElement) => {
+  const range = document.createRange();
+  const tops = new Set<number>();
+  for (const node of textNodes(root)) {
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) if (rect.width) tops.add(Math.round(rect.top));
+  }
+  return Math.max(tops.size, 1);
+};
+
+// Cuts `text` after a word with "…" and stretches its lines so the last one lands on the bottom of
+// `box`. Done by hand: Safari's line-clamp drops the "…" across paragraphs. True when cut.
+function fitText(box: HTMLElement, text: HTMLElement, source: string) {
+  text.innerHTML = source;
   text.style.cssText = "";
-  if (!window.matchMedia(DESKTOP).matches) return;
+  if (!window.matchMedia(DESKTOP).matches) return false;
   const target = box.clientHeight;
   const height = () => text.getBoundingClientRect().height;
-  if (!target || height() <= target) return;
+  if (!target || height() <= target) return false;
 
-  Object.assign(text.style, { display: "-webkit-box", WebkitBoxOrient: "vertical" });
-  const clampTo = (n: number) => {
-    text.style.webkitLineClamp = String(n);
+  const ends = wordEnds(text);
+  if (!ends.length) return false;
+  const heightAt = (i: number) => {
+    text.innerHTML = source;
+    cutAfter(text, ends[i]);
     return height();
   };
+  // Last cut whose height stays under `limit` (heights grow with the cut).
+  const lastUnder = (limit: number) => {
+    let lo = 0;
+    let hi = ends.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (heightAt(mid) <= limit) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
   const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-  let lines = Math.floor(target / lineHeight) + 1;
-  let h = clampTo(lines);
-  while (lines > 1 && h > target) h = clampTo(--lines);
-  if (h > target) {
-    // Clamp ignored by the browser: the box still cuts at the image bottom.
-    text.style.cssText = "";
-    return;
-  }
+  const under = lastUnder(target);
+  const underHeight = heightAt(under);
   // One more line squeezed, or these lines stretched: whichever moves less.
-  const over = clampTo(lines + 1);
-  if (over - target < target - h) {
-    lines += 1;
-    h = over;
-  } else {
-    clampTo(lines);
-  }
-  for (let i = 0; i < 3 && Math.abs(target - h) > 0.5; i++) {
+  const more = lastUnder(target + lineHeight * 0.6);
+  const moreHeight = heightAt(more);
+  let h = moreHeight - target < target - underHeight ? moreHeight : heightAt(under);
+
+  const lines = lineCount(text);
+  for (let i = 0; i < 4 && Math.abs(target - h) > 0.5; i++) {
     const current = parseFloat(getComputedStyle(text).lineHeight);
     text.style.lineHeight = `${current + (target - h) / lines}px`;
     h = height();
   }
+  return true;
 }
 
 interface SlideViewProps {
@@ -67,12 +122,14 @@ interface SlideViewProps {
   index: number;
   count: number;
   open: boolean;
+  // Some slide has a caption: below lg, "Voir plus" leaves it the middle slot.
+  legendes: boolean;
   suiteId: string;
   onToggle: () => void;
   go: (step: number) => void;
 }
 
-function SlideView({ slide, index, count, open, suiteId, onToggle, go }: SlideViewProps) {
+function SlideView({ slide, index, count, open, legendes, suiteId, onToggle, go }: SlideViewProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   // No short text: the full one takes its place, always shown.
@@ -80,15 +137,28 @@ function SlideView({ slide, index, count, open, suiteId, onToggle, go }: SlideVi
   const suite = slide.texte_court ? slide.texte : "";
   const split = Boolean(slide.image && resume);
   const fit = split && Boolean(slide.texte_court);
+  const [cut, setCut] = useState(false);
 
   useEffect(() => {
     const box = boxRef.current;
     const text = textRef.current;
     if (!fit || !box || !text || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => fitText(box, text));
+    const source = text.innerHTML;
+    const run = () => {
+      const isCut = fitText(box, text, source);
+      if (isCut) text.setAttribute("aria-hidden", "true");
+      else text.removeAttribute("aria-hidden");
+      setCut(isCut);
+    };
+    const observer = new ResizeObserver(run);
     observer.observe(box);
-    document.fonts?.ready.then(() => fitText(box, text));
-    return () => observer.disconnect();
+    document.fonts?.ready.then(run);
+    return () => {
+      observer.disconnect();
+      text.innerHTML = source;
+      text.style.cssText = "";
+      text.removeAttribute("aria-hidden");
+    };
   }, [fit, resume]);
 
   return (
@@ -108,6 +178,19 @@ function SlideView({ slide, index, count, open, suiteId, onToggle, go }: SlideVi
             split && "lg:col-span-3",
           )}
         />
+      )}
+
+      {slide.image && slide.legende && (
+        <p
+          className={cn(
+            rowLabel,
+            "row-start-2 mt-2 min-w-0 px-3 justify-self-center text-center break-words line-clamp-2",
+            count > 1 ? "col-start-2" : "col-span-full",
+            count < 2 && split && "lg:col-span-3",
+          )}
+        >
+          {slide.legende}
+        </p>
       )}
 
       {count > 1 && (
@@ -150,9 +233,11 @@ function SlideView({ slide, index, count, open, suiteId, onToggle, go }: SlideVi
           aria-controls={suiteId}
           onClick={onToggle}
           className={cn(
-            "row-start-2 mt-2 inline-flex items-center min-h-11 font-mono text-xs tracking-[0.6px] uppercase text-kaki hover:text-kaki-dark transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki",
-            count > 1 ? "col-start-2 justify-self-center" : "col-start-1 justify-self-start",
-            split && "lg:col-start-5 lg:justify-self-end",
+            "inline-flex items-center min-h-11 font-mono text-xs tracking-[0.6px] uppercase text-kaki hover:text-kaki-dark transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki",
+            legendes
+              ? "row-start-4 col-span-full justify-self-start mt-1"
+              : cn("row-start-2 mt-2", count > 1 ? "col-start-2 justify-self-center" : "col-start-1 justify-self-start"),
+            split && "lg:row-start-2 lg:col-start-5 lg:col-span-1 lg:justify-self-end lg:mt-2",
           )}
         >
           {open ? "Voir moins −" : "Voir plus +"}
@@ -172,8 +257,14 @@ function SlideView({ slide, index, count, open, suiteId, onToggle, go }: SlideVi
           <RichText
             ref={textRef}
             html={resume}
-            className={cn(bodyText, split && "lg:[text-box:trim-both_cap_alphabetic]")}
+            className={cn(
+              bodyText,
+              slide.texte_court && "italic italique-inverse",
+              split && "lg:[text-box:trim-both_cap_alphabetic]",
+            )}
           />
+          {/* The cut text is shown; the whole one is read. */}
+          {cut && <RichText html={resume} className="sr-only" />}
         </div>
       )}
 
@@ -182,7 +273,7 @@ function SlideView({ slide, index, count, open, suiteId, onToggle, go }: SlideVi
           id={suiteId}
           hidden={!open}
           // 16px: room left under the chevron ink, so the seen gap matches image to text.
-          className={cn("col-span-full row-start-4 mt-4", split && "lg:mt-4")}
+          className={cn("col-span-full", legendes ? "row-start-5" : "row-start-4 mt-4", split && "lg:mt-4")}
         >
           <RichText
             html={suite}
@@ -205,6 +296,7 @@ export function Carousel({ slides, label }: CarouselProps) {
   const pendingFocus = useRef<string | null>(null);
   const baseId = useId();
   const count = slides.length;
+  const legendes = slides.some((s) => s.image && s.legende);
 
   // Stage height follows the active slide (auto until hydrated).
   useEffect(() => {
@@ -304,6 +396,7 @@ export function Carousel({ slides, label }: CarouselProps) {
                 index={i}
                 count={count}
                 open={open}
+                legendes={legendes}
                 suiteId={`${baseId}-suite-${i}`}
                 onToggle={() => setOpen((o) => !o)}
                 go={go}

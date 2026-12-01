@@ -55,6 +55,16 @@ body {
     hyphens: manual;
     text-wrap: pretty;
   }
+  /* Narrow justified columns: long words only, so the gaps stay small.
+     Safari's "pretty" turns hyphenation off. */
+  .cesure-mots-longs {
+    text-wrap: wrap;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 8 3 3;
+    -webkit-hyphenate-limit-before: 3;
+    -webkit-hyphenate-limit-after: 3;
+  }
   .texte-riche,
   .texte-minimal {
     --taille-base: 1em;
