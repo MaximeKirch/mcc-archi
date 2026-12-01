@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { cn, texteMinimalHtml } from "#/lib/utils.ts";
-import { accrocheClass, capTop, rowBase, rowLabel, titleGap } from "./Section.tsx";
+import { accrocheClass, capTop, rowBase, rowLabel } from "./Section.tsx";
 import { Link } from "@tanstack/react-router";
 import { filledButtonClass } from "./buttonStyles.ts";
 
@@ -56,10 +56,9 @@ function Label({ text, chevron }: { text: string; chevron: boolean }) {
 
 const columnHeader = cn("mb-1 md:mb-0", accrocheClass);
 
-const word = "py-[9px] md:py-0 md:pb-3 font-bold text-[15px] leading-6 md:text-base md:leading-[26px]";
+const accrocheGap = "mb-3.5 md:mb-5";
 
-// By position, repeating. Sand takes kaki-dark: plain kaki is under 5:1 on it.
-const fondsFormules = ["bg-cream text-kaki", "bg-linen text-kaki", "bg-sand text-kaki-dark"];
+const word = "py-[9px] md:py-0 md:pb-3 font-semibold text-[15px] leading-6 md:text-base md:leading-[26px]";
 
 // Small "LIVRABLES" paragraph: line height follows its smaller text.
 const livrables = "[&_p:has(.taille-petit)]:leading-[calc(var(--taille-base)*0.85*1.5)]";
@@ -70,12 +69,10 @@ function FormuleCards({ formules, className }: { formules: Formule[]; className?
       {formules.map((f, i) => (
         <li
           key={i}
-          className={cn(
-            "flex flex-col gap-3 rounded-[4px] border border-line-kaki px-5 pt-5 pb-6 lg:px-6 lg:pt-6 lg:pb-7 [&_h4]:text-current",
-            fondsFormules[i % fondsFormules.length],
-          )}
+          className="flex flex-col gap-3 rounded-[4px] border border-line-kaki bg-kaki text-white px-5 pt-5 pb-6 lg:px-6 lg:pt-6 lg:pb-7 [&_h4]:text-current"
         >
-          {f.titre && <h4 className="text-lg leading-[26px] font-bold">{f.titre}</h4>}
+          {/* mb-3 + the 12px gap: 24px to the text. */}
+          {f.titre && <h4 className="mb-3 text-base leading-6 font-bold">{f.titre}</h4>}
           {f.texte && <TexteMinimal valeur={f.texte} className="texte-justifie text-sm leading-[22px]" />}
           {f.puces.length > 0 && (
             // Tighter wrapped lines, same 28px from one bullet to the next.
@@ -145,7 +142,7 @@ export function MissionsRow({
     >
       {opened && openIndex !== null && (
         <div role="region" aria-labelledby={buttonId(openIndex)}>
-          <p className="text-base leading-[26px] font-bold">
+          <p className="text-base leading-[26px] font-semibold">
             <span className="mission-mot mission-pastille ml-0">{opened.libelle}</span>
           </p>
           <TexteMinimal
@@ -239,7 +236,8 @@ export function MissionsRow({
       </div>
 
       <div className="md:col-start-2 md:row-start-1">
-        {accroche && <h4 className={cn(accrocheClass, titleGap, capTop)}>{accroche}</h4>}
+        {/* Half the usual titleGap: 14px, 20px from md. */}
+        {accroche && <h4 className={cn(accrocheClass, accrocheGap, capTop)}>{accroche}</h4>}
         {asideOnBox ? (
           // Out in the label column (240px + 48px gap), top on the box.
           <div className="relative">
@@ -254,13 +252,14 @@ export function MissionsRow({
       {hasFormules && (
         <>
           {!asideOnBox && aside}
-          {/* With an accroche: same gap above as below (titleGap), minus the grid gap. */}
+          {/* With an accroche: 40px above it, the grid gap included. */}
           <div className={cn(accrocheFormules ? "mt-7" : "mt-4", "md:mt-0 md:col-start-2 md:row-start-2")}>
             {accrocheFormules && (
-              <h4 className={cn(accrocheClass, titleGap, capTop, "md:mt-6 lg:mt-4")}>{accrocheFormules}</h4>
+              <h4 className={cn(accrocheClass, accrocheGap, capTop, "md:mt-6 lg:mt-4")}>{accrocheFormules}</h4>
             )}
             <FormuleCards formules={formules} />
-            <Link to="/contact" className={cn(filledButtonClass, "mt-4 md:mt-6")}>
+            {/* As wide as one card: full width, then a third minus the two 1rem gaps. */}
+            <Link to="/contact" className={cn(filledButtonClass, "mt-4 md:mt-6 w-full lg:w-[calc((100%-2rem)/3)]")}>
               {lienFormules} →
             </Link>
           </div>

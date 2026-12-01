@@ -181,8 +181,8 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
     case "encadre":
       if (!bloc.texte) return null;
       return (
-        // One of the two framed blocks the client asked to keep.
-        <div className="border border-line-kaki p-5 md:px-8 md:py-7 md:flex md:items-center md:justify-between md:gap-6">
+        // Frame removed; its padding stays so the text keeps its place.
+        <div className="p-5 md:px-8 md:py-7 md:flex md:items-center md:justify-between md:gap-6">
           <p className="texte-justifie text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700">
             {bloc.texte}
           </p>
@@ -279,7 +279,7 @@ function LeadingYear({ text }: { text: string }) {
   if (!year) return text;
   return (
     <>
-      <strong className="font-bold">{year}</strong>
+      <strong className="font-semibold">{year}</strong>
       {rest}
     </>
   );
@@ -304,7 +304,7 @@ function AtelierComponent() {
     <PageShell ref={containerRef} navLabel="L'Atelier">
       <PageHero
         title={page?.title.rendered ?? "L’atelier"}
-        image={normalizeImage(page?.acf.photo_hero)}
+        cards
         anchors={sections.map(({ id, title }) => ({ id, label: title }))}
       />
       {sections.map((section) => (

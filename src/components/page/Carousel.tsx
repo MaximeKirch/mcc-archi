@@ -259,7 +259,7 @@ function SlideView({ slide, index, count, open, legendes, suiteId, onToggle, go 
             html={resume}
             className={cn(
               bodyText,
-              slide.texte_court && "italic italique-inverse",
+              slide.texte_court && "italic italique-inverse text-[14px] leading-[23px] md:text-[14px] md:leading-[23px]",
               split && "lg:[text-box:trim-both_cap_alphabetic]",
             )}
           />
