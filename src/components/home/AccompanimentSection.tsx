@@ -23,18 +23,18 @@ export function AccompanimentSection({
       <div className={cn(colonnesAccueil, "gap-y-8 mt-6 md:mt-10")}>
         {items.map((item) => (
           <div key={item.numero + item.libelle}>
-            <div className="flex items-baseline gap-2.5 md:gap-3 font-mono uppercase">
-              <span className="shrink-0 whitespace-nowrap text-[13px] md:text-sm text-neutral-500">
-                {item.numero} /
-              </span>
-              <span className="text-xs tracking-[0.9px] text-kaki">
+            <div className="flex items-baseline gap-2.5 md:gap-3 font-mono uppercase text-base font-bold">
+              {item.numero && (
+                <span className="shrink-0 whitespace-nowrap text-neutral-500">{item.numero} /</span>
+              )}
+              <span className="tracking-[0.9px] text-kaki">
                 {item.libelle}
               </span>
             </div>
             {item.texte && (
               <RichText
                 html={item.texte}
-                className="mt-3 md:mt-4 max-w-[520px] text-base leading-[25px] md:text-lg md:leading-7 font-light text-neutral-700"
+                className="mt-3 md:mt-4 max-w-[520px] text-base leading-[25px] font-light text-neutral-700"
               />
             )}
             {item.texte_lien && item.cible_lien && (
