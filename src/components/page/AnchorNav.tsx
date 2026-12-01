@@ -39,3 +39,41 @@ export function AnchorNav({ anchors }: { anchors: Anchor[] }) {
     </nav>
   );
 }
+
+// One card per part: picture on top, title below.
+export function AnchorCards({ anchors }: { anchors: Anchor[] }) {
+  if (!anchors.length) return null;
+
+  return (
+    <nav
+      aria-label="Sous-parties de la page"
+      className="flex flex-col gap-5 md:grid md:grid-cols-3 md:gap-6 lg:gap-8"
+    >
+      {anchors.map((anchor) => (
+        <a
+          key={anchor.id}
+          href={`#${anchor.id}`}
+          aria-label={anchor.label}
+          className="js-hero-fade flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
+        >
+          {/* Placeholder until each part has its photo. */}
+          <span
+            aria-hidden="true"
+            className="shrink-0 size-12 md:size-auto md:w-1/2 md:self-center md:aspect-square"
+          >
+            <img src="/LOGO%20-%20Fond%20kaki%20-%20FINAL.png" alt="" className="size-full" />
+          </span>
+          {/* Equal-width lines: one span per letter, spread by space-between. */}
+          <span
+            aria-hidden="true"
+            className="font-mono flex-1 min-h-12 md:mt-6 lg:mt-8 font-bold flex items-center justify-between text-[13px] md:text-xs lg:text-base uppercase"
+          >
+            {[...anchor.label].map((char, j) => (
+              <span key={j}>{char === " " ? "\u00a0" : char}</span>
+            ))}
+          </span>
+        </a>
+      ))}
+    </nav>
+  );
+}

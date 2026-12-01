@@ -1,28 +1,45 @@
 import type { RefObject } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "#/lib/gsap.ts";
 import type { WordPressImage } from "#/types/wordpress.ts";
-import { AnchorNav } from "./AnchorNav.tsx";
+import { AnchorCards, AnchorNav } from "./AnchorNav.tsx";
 import type { Anchor } from "./AnchorNav.tsx";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
 
 interface PageHeroProps {
   title: string;
-  image: WordPressImage | null;
+  image?: WordPressImage | null;
   anchors: Anchor[];
+  // Atelier: a row of cards instead of the photo beside the links.
+  cards?: boolean;
 }
 
-export function PageHero({ title, image, anchors }: PageHeroProps) {
+function HeroTitle({ title }: { title: string }) {
+  return (
+    // Trim box to cap height; clip-path lets accents overflow the top.
+    <h1 className="mt-6 md:mt-12 text-[44px] leading-[52px] tracking-[-2px] md:text-7xl md:leading-[86px] md:tracking-[-3.6px] font-semibold uppercase text-kaki [font-kerning:none] [text-box:trim-both_cap_alphabetic]">
+      {title.split(" ").map((word, i) => (
+        <span key={i} className="inline-block [clip-path:inset(-0.4em_0_-0.05em_0)] [text-box:trim-both_cap_alphabetic] mr-[0.3em] last:mr-0">
+          <span className="js-hero-word inline-block [text-box:trim-both_cap_alphabetic]">{word}</span>
+        </span>
+      ))}
+    </h1>
+  );
+}
+
+export function PageHero({ title, image, anchors, cards }: PageHeroProps) {
+  if (cards)
+    return (
+      <div>
+        <HeroTitle title={title} />
+        <div className="mt-14 md:mt-24">
+          <AnchorCards anchors={anchors} />
+        </div>
+      </div>
+    );
   return (
     // Hero = viewport minus nav (65px); -mb cancels Section's mt so its line hits the bottom.
     <div className="lg:flex lg:flex-col lg:h-[calc(100svh-65px)] lg:min-h-[600px] lg:-mb-24">
-      {/* Trim box to cap height; clip-path lets accents overflow the top. */}
-      <h1 className="mt-6 md:mt-12 text-[44px] leading-[52px] tracking-[-2px] md:text-7xl md:leading-[86px] md:tracking-[-3.6px] font-semibold uppercase text-kaki [font-kerning:none] [text-box:trim-both_cap_alphabetic]">
-        {title.split(" ").map((word, i) => (
-          <span key={i} className="inline-block [clip-path:inset(-0.4em_0_-0.05em_0)] [text-box:trim-both_cap_alphabetic] mr-[0.3em] last:mr-0">
-            <span className="js-hero-word inline-block [text-box:trim-both_cap_alphabetic]">{word}</span>
-          </span>
-        ))}
-      </h1>
+      <HeroTitle title={title} />
       <div className="mt-14 md:mt-24 lg:mt-0 lg:flex-1 lg:min-h-0 lg:py-24 lg:grid lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-x-8">
         {image && (
           <ResponsiveImage
