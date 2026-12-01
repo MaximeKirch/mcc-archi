@@ -1,6 +1,8 @@
 import type { AccompanimentItem } from "#/types/wordpress.ts";
 import { RichText } from "#/components/page/Section.tsx";
 import { TextLink } from "#/components/page/TextLink.tsx";
+import { colonnesAccueil } from "#/components/project/ProjectGrid.tsx";
+import { cn } from "#/lib/utils.ts";
 
 export function AccompanimentSection({
   title,
@@ -18,11 +20,11 @@ export function AccompanimentSection({
           {title}
         </h2>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6 md:mt-10">
+      <div className={cn(colonnesAccueil, "gap-y-8 mt-6 md:mt-10")}>
         {items.map((item) => (
           <div key={item.numero + item.libelle}>
             <div className="flex items-baseline gap-2.5 md:gap-3 font-mono uppercase">
-              <span className="text-[13px] md:text-sm text-neutral-500">
+              <span className="shrink-0 whitespace-nowrap text-[13px] md:text-sm text-neutral-500">
                 {item.numero} /
               </span>
               <span className="text-xs tracking-[0.9px] text-kaki">
