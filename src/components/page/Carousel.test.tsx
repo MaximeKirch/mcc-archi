@@ -76,6 +76,32 @@ describe("Carousel", () => {
     expect(suite().textContent).toBe("Long");
   });
 
+  it("puts the caption between counter and arrows, and Voir plus under the text", () => {
+    const image = { url: "/a.jpg", alt: "", width: 800, height: 800, sizes: {} };
+    const withCaption = slides.map((s, i) => ({
+      ...s,
+      image,
+      legende: i === 0 ? "Halle de 1920" : "",
+      texte_court: "<p>Court <em>droit</em></p>",
+    }));
+    const { container } = render(<Carousel slides={withCaption} label="Test" />);
+    const caption = screen.getByText("Halle de 1920");
+    expect(caption.className).toContain("col-start-2");
+
+    const toggle = active(container).querySelector('[data-control="suite"]')!;
+    expect(toggle.className).toContain("row-start-4");
+    expect(container.querySelector(".italique-inverse")?.textContent).toBe("Court droit");
+
+    fireEvent.click(control(container, "next"));
+    expect(active(container).querySelector('[data-control="suite"]')!.className).toContain("row-start-4");
+  });
+
+  it("keeps Voir plus in the middle without any caption", () => {
+    const withSuite = slides.map((s) => ({ ...s, texte_court: "<p>Court</p>" }));
+    const { container } = render(<Carousel slides={withSuite} label="Test" />);
+    expect(active(container).querySelector('[data-control="suite"]')!.className).toContain("col-start-2");
+  });
+
   it("shows the text directly without a short one", () => {
     const { container } = render(<Carousel slides={slides} label="Test" />);
     expect(container.querySelector('[data-control="suite"]')).toBeNull();

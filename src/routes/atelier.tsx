@@ -82,7 +82,7 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
     case "presentation_carrousel": {
       const { accroche, texte_principal, texte_secondaire, citation, texte_final } = bloc;
       const slides = asList(bloc.carrousel)
-        .map((s) => ({ ...s, image: normalizeImage(s.image) }))
+        .map((s) => ({ ...s, image: normalizeImage(s.image), legende: s.legende?.trim() ?? "" }))
         .filter((s) => s.image || s.titre || s.texte_court || s.texte);
       if (!(accroche || texte_principal || texte_secondaire || citation || texte_final || slides.length))
         return null;
