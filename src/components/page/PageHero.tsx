@@ -29,9 +29,10 @@ function HeroTitle({ title }: { title: string }) {
 export function PageHero({ title, image, anchors, cards }: PageHeroProps) {
   if (cards)
     return (
-      <div>
+      // Desktop: nav + hero fill the screen, cards centered under the title; -mb as below.
+      <div className="lg:flex lg:flex-col lg:min-h-[calc(100svh-65px)] lg:-mb-24">
         <HeroTitle title={title} />
-        <div className="mt-14 md:mt-24">
+        <div className="mt-14 md:mt-24 lg:mt-0 lg:flex-1 lg:flex lg:flex-col lg:justify-center lg:py-16">
           <AnchorCards anchors={anchors} />
         </div>
       </div>
