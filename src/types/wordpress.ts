@@ -50,6 +50,8 @@ export interface AccompanimentItem {
 
 export interface HomeAcf {
   accroche: string;
+  // Moved out of `libelles` into the Contenu tab; the old value still counts.
+  titre_accompagnement?: string;
   accompagnement: AcfList<AccompanimentItem>;
   libelles?: Partial<HomeLabels>;
 }
