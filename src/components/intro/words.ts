@@ -1,0 +1,21 @@
+// Client's order of importance: the first 18 words to appear. Do not reorder.
+export const WORDS = [
+  "RÉHABILITATION",
+  "RESTAURATION",
+  "RÉUTILISATION",
+  "RÉNOVATION",
+  "TRANSFORMATION",
+  "EXTENSION",
+  "PRÉSERVATION",
+  "DIAGNOSTIC",
+  "ANALYSE",
+  "BÂTI ANCIEN",
+  "PATRIMOINE",
+  "ARCHITECTURE VERNACULAIRE",
+  "SAVOIR-FAIRE",
+  "RÉEMPLOI",
+  "FRUGALITÉ",
+  "DURABILITÉ",
+  "SOUTENABILITÉ",
+  "ADAPTABILITÉ",
+] as const;
