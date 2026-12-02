@@ -72,7 +72,7 @@ export interface CarouselSlide {
   titre: string;
   // Missing before the backend field exists.
   legende?: string;
-  // Missing before the backend migration.
+  // Gone once merged into `texte` by the backend script.
   texte_court?: string;
   texte: string;
 }

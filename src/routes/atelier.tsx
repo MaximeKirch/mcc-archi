@@ -21,7 +21,7 @@ import {
 } from "#/components/page/Section.tsx";
 import { TextLink } from "#/components/page/TextLink.tsx";
 import { filledButtonClass } from "#/components/page/buttonStyles.ts";
-import { Carousel } from "#/components/page/Carousel.tsx";
+import { Carousel, toHtml } from "#/components/page/Carousel.tsx";
 import { MissionsRow } from "#/components/page/MissionAccordion.tsx";
 import type { MissionColumn } from "#/components/page/MissionAccordion.tsx";
 
@@ -82,8 +82,14 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
     case "presentation_carrousel": {
       const { accroche, texte_principal, texte_secondaire, citation, texte_final } = bloc;
       const slides = asList(bloc.carrousel)
-        .map((s) => ({ ...s, image: normalizeImage(s.image), legende: s.legende?.trim() ?? "" }))
-        .filter((s) => s.image || s.titre || s.texte_court || s.texte);
+        .map(({ texte_court, ...s }) => ({
+          ...s,
+          image: normalizeImage(s.image),
+          legende: s.legende?.trim() ?? "",
+          // Until the merge script runs: the short text goes first.
+          texte: [texte_court, s.texte].filter((t) => t?.trim()).map((t) => toHtml(t!)).join(""),
+        }))
+        .filter((s) => s.image || s.titre || s.texte);
       if (!(accroche || texte_principal || texte_secondaire || citation || texte_final || slides.length))
         return null;
       return (
