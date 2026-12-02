@@ -50,6 +50,8 @@ export interface AccompanimentItem {
 
 export interface HomeAcf {
   accroche: string;
+  // Moved out of `libelles` into the Contenu tab; the old value still counts.
+  titre_accompagnement?: string;
   accompagnement: AcfList<AccompanimentItem>;
   libelles?: Partial<HomeLabels>;
 }
@@ -115,6 +117,8 @@ export type AtelierBloc = { titre: string } & (
 
 export interface AtelierSection extends AcfSection {
   acf_fc_layout: "section";
+  // Round photo in the page hero. Missing before the backend field exists.
+  photo?: AcfImage;
   blocs: AcfList<AtelierBloc>;
 }
 
