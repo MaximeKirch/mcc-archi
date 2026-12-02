@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Carousel, type Slide } from "./Carousel.tsx";
+import { Carousel, cutAt, wordEnds, type Slide } from "./Carousel.tsx";
 
 const slides: Slide[] = ["Un", "Deux", "Trois"].map((titre) => ({
   image: null,
@@ -60,51 +60,22 @@ describe("Carousel", () => {
     expect(titles[0].nextElementSibling?.firstElementChild?.tagName).toBe("IMG");
   });
 
-  it("shows the full text on demand, for every slide", () => {
-    const withSuite = slides.map((s) => ({ ...s, texte_court: "<p>Court</p>", texte: "<p>Long</p>" }));
-    const { container } = render(<Carousel slides={withSuite} label="Test" />);
-    const toggle = () => active(container).querySelector<HTMLButtonElement>('[data-control="suite"]')!;
-    const suite = () => document.getElementById(toggle().getAttribute("aria-controls")!)!;
-
-    expect(suite().hidden).toBe(true);
-    fireEvent.click(toggle());
-    expect(toggle().getAttribute("aria-expanded")).toBe("true");
-    expect(suite().hidden).toBe(false);
-
-    fireEvent.click(control(container, "next"));
-    expect(suite().hidden).toBe(false);
-    expect(suite().textContent).toBe("Long");
-  });
-
-  it("puts the caption between counter and arrows, and Voir plus under the text", () => {
+  it("puts the caption between counter and arrows, all text in italic", () => {
     const image = { url: "/a.jpg", alt: "", width: 800, height: 800, sizes: {} };
     const withCaption = slides.map((s, i) => ({
       ...s,
       image,
       legende: i === 0 ? "Halle de 1920" : "",
-      texte_court: "<p>Court <em>droit</em></p>",
+      texte: "<p>Court <em>droit</em></p>",
     }));
     const { container } = render(<Carousel slides={withCaption} label="Test" />);
-    const caption = screen.getByText("Halle de 1920");
-    expect(caption.className).toContain("col-start-2");
-
-    const toggle = active(container).querySelector('[data-control="suite"]')!;
-    expect(toggle.className).toContain("row-start-4");
-    expect(container.querySelector(".italique-inverse")?.textContent).toBe("Court droit");
-
-    fireEvent.click(control(container, "next"));
-    expect(active(container).querySelector('[data-control="suite"]')!.className).toContain("row-start-4");
+    expect(screen.getByText("Halle de 1920").className).toContain("col-start-2");
+    expect(container.querySelector(".italique-inverse:not([aria-hidden])")?.textContent).toBe("Court droit");
   });
 
-  it("keeps Voir plus in the middle without any caption", () => {
-    const withSuite = slides.map((s) => ({ ...s, texte_court: "<p>Court</p>" }));
-    const { container } = render(<Carousel slides={withSuite} label="Test" />);
-    expect(active(container).querySelector('[data-control="suite"]')!.className).toContain("col-start-2");
-  });
-
-  it("shows the text directly without a short one", () => {
+  it("keeps a short text whole, without Voir plus", () => {
     const { container } = render(<Carousel slides={slides} label="Test" />);
-    expect(container.querySelector('[data-control="suite"]')).toBeNull();
+    expect(container.querySelector("[data-suite]")).toBeNull();
     expect(active(container).textContent).toContain("Un");
   });
 
@@ -114,5 +85,85 @@ describe("Carousel", () => {
 
     fireEvent.click(control(container, "next"));
     expect(document.activeElement).toBe(control(container, "next"));
+  });
+});
+
+// jsdom has no layout: 5 words a line, 23px each; the image box is 115px (5 lines).
+describe("Carousel text beside the image", () => {
+  const image = { url: "/a.jpg", alt: "", width: 900, height: 1200, sizes: {} };
+  const words = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `mot${from + i}`).join(" ");
+  const long = (titre: string) => ({ image, titre, texte: `<p>${words(30)}</p><p>${words(30, 30)}</p>` });
+  const restore: (() => void)[] = [];
+
+  const setup = (desktop: boolean) => {
+    const rect = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      const count = this.textContent?.match(/\S+/g)?.length ?? 0;
+      return { height: Math.ceil(count / 5) * 23, width: 300 } as DOMRect;
+    };
+    const clientHeight = Object.getOwnPropertyDescriptor(Element.prototype, "clientHeight")!;
+    Object.defineProperty(Element.prototype, "clientHeight", { configurable: true, get: () => 115 });
+    const rects = Range.prototype.getClientRects;
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+    const style = window.getComputedStyle;
+    window.getComputedStyle = (el: Element) => Object.assign(style(el), { lineHeight: "23px" });
+    window.matchMedia = ((query: string) => ({ matches: desktop, media: query })) as typeof window.matchMedia;
+    globalThis.ResizeObserver = class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        const entry = { target, borderBoxSize: [{ blockSize: 0 }] } as unknown as ResizeObserverEntry;
+        this.callback([entry], this as unknown as ResizeObserver);
+      }
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof ResizeObserver;
+    restore.push(() => {
+      HTMLElement.prototype.getBoundingClientRect = rect;
+      Object.defineProperty(Element.prototype, "clientHeight", clientHeight);
+      Range.prototype.getClientRects = rects;
+      window.getComputedStyle = style;
+    });
+  };
+
+  afterEach(() => {
+    restore.splice(0).forEach((undo) => undo());
+    delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+  });
+
+  const shown = (container: HTMLElement) =>
+    active(container).querySelector<HTMLElement>(".texte-riche:not(.invisible):not(.sr-only)")!;
+
+  it("cuts a long text with … on desktop, the whole one still read", () => {
+    setup(true);
+    const { container } = render(<Carousel slides={[long("Un")]} label="Test" />);
+    expect(shown(container).getAttribute("aria-hidden")).toBe("true");
+    expect(shown(container).textContent).toMatch(/…$/);
+    expect(shown(container).textContent).not.toContain("mot59");
+    expect(active(container).querySelector(".sr-only")?.textContent).toContain("mot59");
+    expect(active(container).querySelector("[data-suite]")).toBeNull();
+  });
+
+  it("shows the whole text below lg", () => {
+    setup(false);
+    const { container } = render(<Carousel slides={[long("Un")]} label="Test" />);
+    expect(shown(container).textContent).toContain("mot59");
+    expect(shown(container).hasAttribute("aria-hidden")).toBe(false);
+  });
+
+  it("never cuts after the last word, even with spaces after it", () => {
+    const root = document.createElement("div");
+    root.innerHTML = "<p>Un deux</p>\n<p>Trois quatre </p>\n";
+    expect(wordEnds(root)).toEqual([
+      [0, 2],
+      [0, 7],
+      [2, 5],
+    ]);
+  });
+
+  it("cuts at a word, drops what follows and ends with …", () => {
+    const root = document.createElement("div");
+    root.innerHTML = "<p>Un <strong>deux, trois</strong></p><p>Quatre</p>";
+    cutAt(root, [1, 5]);
+    expect(root.innerHTML).toBe('<p style="text-align-last: justify;">Un <strong>deux…</strong></p>');
   });
 });

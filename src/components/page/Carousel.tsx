@@ -1,15 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { WordPressImage } from "#/types/wordpress.ts";
-import { cn } from "#/lib/utils.ts";
+import { cn, estHtml } from "#/lib/utils.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
-import { RichText, rowLabel } from "./Section.tsx";
+import { rowLabel } from "./Section.tsx";
 
 export interface Slide {
   image: WordPressImage | null;
   titre: string;
   legende?: string;
-  texte_court?: string;
   texte: string;
 }
 
@@ -24,11 +23,24 @@ const pad = (n: number) => String(n).padStart(2, "0");
 // Ring drawn inside: the stage clips vertically.
 const button =
   "inline-flex items-center justify-center size-11 rounded text-kaki hover:text-kaki-dark transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-kaki";
-const bodyText = "cesure-mots-longs text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700";
+const textClass =
+  "texte-riche cesure-mots-longs italic italique-inverse text-[14px] leading-[23px] text-neutral-700";
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Old plain text: a blank line between paragraphs.
+export function toHtml(text: string) {
+  if (estHtml(text)) return text;
+  return text
+    .split(/\n\s*\n/)
+    .filter((p) => p.trim())
+    .map((p) => `<p>${escapeHtml(p.trim())}</p>`)
+    .join("");
+}
 
 const BLOCK = "p, li, h1, h2, h3, h4, h5, h6, blockquote, div";
 
-const textNodes = (root: HTMLElement) => {
+const textNodes = (root: Node) => {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   while (walker.nextNode()) nodes.push(walker.currentNode as Text);
@@ -36,28 +48,32 @@ const textNodes = (root: HTMLElement) => {
 };
 
 // Where a word ends, as [text node index, offset]: the only places the text may be cut.
-function wordEnds(root: HTMLElement) {
+export function wordEnds(root: HTMLElement) {
   const nodes = textNodes(root);
   const ends: [number, number][] = [];
+  const filled = (node: Text) => /\S/.test(node.data);
   nodes.forEach((node, n) => {
     for (const m of node.data.matchAll(/\S(?=\s)/g)) ends.push([n, m.index + 1]);
-    const next = nodes[n + 1];
+    const next = nodes.slice(n + 1).find(filled);
     // A text node ending a paragraph ends a word too.
     if (/\S$/.test(node.data) && next && next.parentElement?.closest(BLOCK) !== node.parentElement?.closest(BLOCK))
       ends.push([n, node.data.length]);
   });
-  return ends;
+  // Only spaces after the last word: cutting there would leave nothing to show.
+  let last = nodes.length - 1;
+  while (last >= 0 && !filled(nodes[last])) last--;
+  const lastEnd = last < 0 ? 0 : nodes[last].data.trimEnd().length;
+  return ends.filter(([n, offset]) => n < last || (n === last && offset < lastEnd));
 }
 
-// Drops everything after the cut and ends the text with "…".
-function cutAfter(root: HTMLElement, [n, offset]: [number, number]) {
+// Drops everything after `end` and closes the text with "…" on a full, justified line.
+export function cutAt(root: HTMLElement, [n, offset]: [number, number]) {
   const node = textNodes(root)[n];
   const range = document.createRange();
   range.setStart(node, offset);
   range.setEnd(root, root.childNodes.length);
   range.deleteContents();
   node.data = node.data.replace(/[\s,;:.–—-]+$/, "") + "…";
-  // A cut line is a full one: spread it like the lines above.
   const block = node.parentElement?.closest<HTMLElement>(BLOCK);
   (block && root.contains(block) ? block : root).style.textAlignLast = "justify";
 }
@@ -72,21 +88,43 @@ const lineCount = (root: HTMLElement) => {
   return Math.max(tops.size, 1);
 };
 
-// Cuts `text` after a word with "…" and stretches its lines so the last one lands on the bottom of
-// `box`. Done by hand: Safari's line-clamp drops the "…" across paragraphs. True when cut.
-function fitText(box: HTMLElement, text: HTMLElement, source: string) {
-  text.innerHTML = source;
-  text.style.cssText = "";
-  if (!window.matchMedia(DESKTOP).matches) return false;
-  const target = box.clientHeight;
-  const height = () => text.getBoundingClientRect().height;
-  if (!target || height() <= target) return false;
+export interface Fit {
+  html: string;
+  lineHeight: string;
+  cut: boolean;
+}
 
-  const ends = wordEnds(text);
-  if (!ends.length) return false;
+// Fits `source` in `target` px: cut after a word with "…" if too long, then lines spread or
+// squeezed so the last one lands on the bottom. Done by hand: Safari's line-clamp drops the "…".
+export function fitText(el: HTMLElement, source: string, target: number): Fit | null {
+  el.innerHTML = source;
+  el.style.lineHeight = "";
+  if (!target) return null;
+  const height = () => el.getBoundingClientRect().height;
+  const base = parseFloat(getComputedStyle(el).lineHeight);
+  const squeeze = base * 0.6;
+
+  const fitLines = () => {
+    let h = height();
+    const lines = lineCount(el);
+    // A short text keeps its spacing: stretched, its lines would drift apart.
+    if ((target - h) / lines > base * 0.25) return "";
+    for (let i = 0; i < 4 && Math.abs(target - h) > 0.5; i++) {
+      const current = parseFloat(getComputedStyle(el).lineHeight);
+      el.style.lineHeight = `${current + (target - h) / lines}px`;
+      h = height();
+    }
+    return el.style.lineHeight;
+  };
+
+  // Under a line too many: the whole text, squeezed.
+  if (height() <= target + squeeze) return { html: source, lineHeight: fitLines(), cut: false };
+
+  const ends = wordEnds(el);
+  if (!ends.length) return null;
   const heightAt = (i: number) => {
-    text.innerHTML = source;
-    cutAfter(text, ends[i]);
+    el.innerHTML = source;
+    cutAt(el, ends[i]);
     return height();
   };
   // Last cut whose height stays under `limit` (heights grow with the cut).
@@ -100,72 +138,54 @@ function fitText(box: HTMLElement, text: HTMLElement, source: string) {
     }
     return lo;
   };
-  const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-  const under = lastUnder(target);
-  const underHeight = heightAt(under);
   // One more line squeezed, or these lines stretched: whichever moves less.
-  const more = lastUnder(target + lineHeight * 0.6);
-  const moreHeight = heightAt(more);
-  let h = moreHeight - target < target - underHeight ? moreHeight : heightAt(under);
-
-  const lines = lineCount(text);
-  for (let i = 0; i < 4 && Math.abs(target - h) > 0.5; i++) {
-    const current = parseFloat(getComputedStyle(text).lineHeight);
-    text.style.lineHeight = `${current + (target - h) / lines}px`;
-    h = height();
-  }
-  return true;
+  let best = lastUnder(target);
+  const underHeight = heightAt(best);
+  const more = lastUnder(target + squeeze);
+  if (heightAt(more) - target < target - underHeight) best = more;
+  heightAt(best);
+  const lineHeight = fitLines();
+  return { html: el.innerHTML, lineHeight, cut: true };
 }
+
+const sameFit = (a: Fit | null, b: Fit | null) => JSON.stringify(a) === JSON.stringify(b);
 
 interface SlideViewProps {
   slide: Slide;
   index: number;
   count: number;
-  open: boolean;
-  // Some slide has a caption: below lg, "Voir plus" leaves it the middle slot.
-  legendes: boolean;
-  suiteId: string;
-  onToggle: () => void;
   go: (step: number) => void;
 }
 
-function SlideView({ slide, index, count, open, legendes, suiteId, onToggle, go }: SlideViewProps) {
+function SlideView({ slide, index, count, go }: SlideViewProps) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  // No short text: the full one takes its place, always shown.
-  const resume = slide.texte_court || slide.texte;
-  const suite = slide.texte_court ? slide.texte : "";
-  const split = Boolean(slide.image && resume);
-  const fit = split && Boolean(slide.texte_court);
-  const [cut, setCut] = useState(false);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const source = slide.texte ? toHtml(slide.texte) : "";
+  const side = Boolean(slide.image && source);
+  const [fit, setFit] = useState<Fit | null>(null);
 
+  // Desktop, beside the image: as tall as it. Below lg, the whole text.
   useEffect(() => {
     const box = boxRef.current;
-    const text = textRef.current;
-    if (!fit || !box || !text || typeof ResizeObserver === "undefined") return;
-    const source = text.innerHTML;
+    const measure = measureRef.current;
+    if (!side || !box || !measure || typeof ResizeObserver === "undefined") return;
     const run = () => {
-      const isCut = fitText(box, text, source);
-      if (isCut) text.setAttribute("aria-hidden", "true");
-      else text.removeAttribute("aria-hidden");
-      setCut(isCut);
+      const next = window.matchMedia(DESKTOP).matches ? fitText(measure, source, box.clientHeight) : null;
+      measure.innerHTML = "";
+      measure.style.lineHeight = "";
+      setFit((prev) => (sameFit(prev, next) ? prev : next));
     };
     const observer = new ResizeObserver(run);
     observer.observe(box);
     document.fonts?.ready.then(run);
-    return () => {
-      observer.disconnect();
-      text.innerHTML = source;
-      text.style.cssText = "";
-      text.removeAttribute("aria-hidden");
-    };
-  }, [fit, resume]);
+    return () => observer.disconnect();
+  }, [source, side]);
 
   return (
     <div
       className={cn(
         "grid grid-cols-[auto_1fr_auto] items-center",
-        split && "lg:grid-cols-[auto_1fr_auto_2rem_calc((100%-2rem)/3)]",
+        side && "lg:grid-cols-[auto_1fr_auto_2rem_calc((100%-2rem)/3)]",
       )}
     >
       {slide.image && (
@@ -174,8 +194,8 @@ function SlideView({ slide, index, count, open, legendes, suiteId, onToggle, go 
           sizes="(min-width: 1024px) 486px, (min-width: 768px) 760px, 100vw"
           loading={index === 0 ? "eager" : "lazy"}
           className={cn(
-            "col-span-full row-start-1 block w-full aspect-square object-cover rounded-lg",
-            split && "lg:col-span-3",
+            "col-span-full row-start-1 block w-full aspect-[3/4] object-cover rounded-lg",
+            side && "lg:col-span-3",
           )}
         />
       )}
@@ -186,7 +206,7 @@ function SlideView({ slide, index, count, open, legendes, suiteId, onToggle, go 
             rowLabel,
             "row-start-2 mt-2 min-w-0 px-3 justify-self-center text-center break-words line-clamp-2",
             count > 1 ? "col-start-2" : "col-span-full",
-            count < 2 && split && "lg:col-span-3",
+            count < 2 && side && "lg:col-span-3",
           )}
         >
           {slide.legende}
@@ -225,60 +245,31 @@ function SlideView({ slide, index, count, open, legendes, suiteId, onToggle, go 
         </>
       )}
 
-      {suite && (
-        <button
-          type="button"
-          data-control="suite"
-          aria-expanded={open}
-          aria-controls={suiteId}
-          onClick={onToggle}
-          className={cn(
-            "inline-flex items-center min-h-11 font-mono text-xs tracking-[0.6px] uppercase text-kaki hover:text-kaki-dark transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki",
-            legendes
-              ? "row-start-4 col-span-full justify-self-start mt-1"
-              : cn("row-start-2 mt-2", count > 1 ? "col-start-2 justify-self-center" : "col-start-1 justify-self-start"),
-            split && "lg:row-start-2 lg:col-start-5 lg:col-span-1 lg:justify-self-end lg:mt-2",
-          )}
-        >
-          {open ? "Voir moins −" : "Voir plus +"}
-        </button>
-      )}
-
-      {resume && (
-        // Desktop: sized by the image row only. The clip spares accents and descenders.
+      {source && (
+        // Desktop: sized by the image row only, clipped until fitted. The clip spares accents and descenders.
         <div
           ref={boxRef}
           className={cn(
-            "col-span-full row-start-3 mt-4 md:mt-3",
-            split && "lg:col-start-5 lg:col-span-1 lg:row-start-1 lg:mt-0 lg:self-stretch",
-            fit && "lg:[contain:size] lg:[clip-path:inset(-0.5em_-1em_-0.3em_-1em)]",
+            "relative col-span-full row-start-3 mt-4 md:mt-3",
+            side &&
+              "lg:col-start-5 lg:col-span-1 lg:row-start-1 lg:mt-0 lg:self-stretch lg:[contain:size] lg:[clip-path:inset(-0.5em_-1em_-0.3em_-1em)]",
           )}
         >
-          <RichText
-            ref={textRef}
-            html={resume}
-            className={cn(
-              bodyText,
-              slide.texte_court && "italic italique-inverse text-[14px] leading-[23px] md:text-[14px] md:leading-[23px]",
-              split && "lg:[text-box:trim-both_cap_alphabetic]",
-            )}
+          {side && (
+            <div
+              ref={measureRef}
+              aria-hidden="true"
+              className={cn(textClass, "invisible absolute inset-x-0 top-0 lg:[text-box:trim-both_cap_alphabetic]")}
+            />
+          )}
+          <div
+            aria-hidden={fit?.cut || undefined}
+            className={cn(textClass, side && "lg:[text-box:trim-both_cap_alphabetic]")}
+            style={{ lineHeight: fit?.lineHeight || undefined }}
+            dangerouslySetInnerHTML={{ __html: fit?.html ?? source }}
           />
           {/* The cut text is shown; the whole one is read. */}
-          {cut && <RichText html={resume} className="sr-only" />}
-        </div>
-      )}
-
-      {suite && (
-        <div
-          id={suiteId}
-          hidden={!open}
-          // 16px: room left under the chevron ink, so the seen gap matches image to text.
-          className={cn("col-span-full", legendes ? "row-start-5" : "row-start-4 mt-4", split && "lg:mt-4")}
-        >
-          <RichText
-            html={suite}
-            className={cn(bodyText, split && "lg:[text-box:trim-start_cap_alphabetic]")}
-          />
+          {fit?.cut && <div className="sr-only" dangerouslySetInnerHTML={{ __html: source }} />}
         </div>
       )}
     </div>
@@ -287,16 +278,12 @@ function SlideView({ slide, index, count, open, legendes, suiteId, onToggle, go 
 
 export function Carousel({ slides, label }: CarouselProps) {
   const [index, setIndex] = useState(0);
-  // Shared: a reader who opened one slide's text wants the next ones open too.
-  const [open, setOpen] = useState(false);
   const [height, setHeight] = useState<number>();
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const pendingFocus = useRef<string | null>(null);
-  const baseId = useId();
   const count = slides.length;
-  const legendes = slides.some((s) => s.image && s.legende);
 
   // Stage height follows the active slide (auto until hydrated).
   useEffect(() => {
@@ -395,10 +382,6 @@ export function Carousel({ slides, label }: CarouselProps) {
                 slide={slide}
                 index={i}
                 count={count}
-                open={open}
-                legendes={legendes}
-                suiteId={`${baseId}-suite-${i}`}
-                onToggle={() => setOpen((o) => !o)}
                 go={go}
               />
             </div>
