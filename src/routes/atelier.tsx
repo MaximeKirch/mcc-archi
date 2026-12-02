@@ -174,6 +174,8 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
           formules={formulesOf(bloc)}
           accrocheFormules={bloc.accroche_formules?.trim()}
           lienFormules={bloc.lien_formules?.trim() || undefined}
+          voirPlus={bloc.voir_plus_formules?.trim() || undefined}
+          voirMoins={bloc.voir_moins_formules?.trim() || undefined}
         />
       );
     }
