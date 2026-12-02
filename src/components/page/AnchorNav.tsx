@@ -45,50 +45,96 @@ export function AnchorNav({ anchors }: { anchors: Anchor[] }) {
   );
 }
 
+// Card picture shapes: rectangle, plein cintre, arc surbaissé.
+const CARD_SHAPES = ["", "rounded-t-full", "arc-surbaisse"];
+
+// Fewest lines of at most `max` chars, then the most even ones.
+export function balancedLines(label: string, max: number): string[] {
+  const words = label.split(/\s+/).filter(Boolean);
+  const best: { lines: string[]; widest: number }[] = [];
+  best[words.length] = { lines: [], widest: 0 };
+  for (let i = words.length - 1; i >= 0; i--) {
+    for (let j = i + 1; j <= words.length; j++) {
+      const line = words.slice(i, j).join(" ");
+      if (line.length > max && j > i + 1) break;
+      const rest = best[j];
+      const option = { lines: [line, ...rest.lines], widest: Math.max(line.length, rest.widest) };
+      const current = best[i];
+      if (
+        !current ||
+        option.lines.length < current.lines.length ||
+        (option.lines.length === current.lines.length && option.widest < current.widest)
+      )
+        best[i] = option;
+    }
+  }
+  return best[0]?.lines ?? [];
+}
+
+// Equal-width line: one span per letter, spread by space-between.
+function spread(text: string) {
+  return [...text].map((char, j) => <span key={j}>{char === " " ? "\u00a0" : char}</span>);
+}
+
 // One card per part: picture on top, title below.
 export function AnchorCards({ anchors }: { anchors: Anchor[] }) {
   if (!anchors.length) return null;
+  // Same size on every card: the longest word (14 chars at least) fills the photo.
+  const maxChars = Math.max(14, ...anchors.flatMap((a) => a.label.split(/\s+/).map((w) => w.length)));
 
   return (
     <nav
       aria-label="Sous-parties de la page"
       className="flex flex-col gap-5 md:grid md:grid-cols-3 md:gap-6 lg:gap-8"
     >
-      {anchors.map((anchor) => (
-        <a
-          key={anchor.id}
-          href={`#${anchor.id}`}
-          aria-label={anchor.label}
-          className="js-hero-fade flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
-        >
-          {/* The section's photo, cut round; the logo when it has none. */}
-          <span
-            aria-hidden="true"
-            className="shrink-0 size-12 md:size-auto md:w-1/2 md:self-center md:aspect-square"
+      {anchors.map((anchor, i) => {
+        const shape = CARD_SHAPES[i % CARD_SHAPES.length];
+        return (
+          <a
+            key={anchor.id}
+            href={`#${anchor.id}`}
+            aria-label={anchor.label}
+            className="js-hero-fade flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
           >
-            {anchor.image ? (
-              <ResponsiveImage
-                image={anchor.image}
-                sizes="(min-width: 768px) 20vw, 48px"
-                loading="eager"
-                // Square on the img itself: the box's aspect-ratio height doesn't reach a % height.
-                className="size-full aspect-square rounded-full object-cover"
-              />
-            ) : (
-              <img src="/LOGO%20-%20Fond%20kaki%20-%20FINAL.png" alt="" className="size-full" />
-            )}
-          </span>
-          {/* Equal-width lines: one span per letter, spread by space-between. */}
-          <span
-            aria-hidden="true"
-            className="font-mono flex-1 min-h-12 md:mt-6 lg:mt-8 font-bold flex items-center justify-between text-[13px] md:text-xs lg:text-base uppercase"
-          >
-            {[...anchor.label].map((char, j) => (
-              <span key={j}>{char === " " ? "\u00a0" : char}</span>
-            ))}
-          </span>
-        </a>
-      ))}
+            {/* The section's photo; the logo when it has none. */}
+            <span
+              aria-hidden="true"
+              className="shrink-0 size-12 md:size-auto md:w-3/4 md:self-center md:aspect-[3/4] @container"
+            >
+              {anchor.image ? (
+                <ResponsiveImage
+                  image={anchor.image}
+                  sizes="(min-width: 768px) 30vw, 48px"
+                  loading="eager"
+                  // Ratio on the img itself: the box's aspect-ratio height doesn't reach a % height.
+                  className={`size-full aspect-square md:aspect-[3/4] object-cover ${shape}`}
+                />
+              ) : (
+                <img src="/LOGO%20-%20Fond%20kaki%20-%20FINAL.png" alt="" className={`size-full object-contain ${shape}`} />
+              )}
+            </span>
+            <span
+              aria-hidden="true"
+              className="md:hidden flex-1 min-h-12 flex items-center justify-between text-[13px] uppercase"
+            >
+              {spread(anchor.label)}
+            </span>
+            {/* From md: as wide as the photo, every line spread. Manrope caps ≈ 0.67em, so this fills ~90%. */}
+            <span aria-hidden="true" className="hidden md:block w-3/4 self-center mt-6 lg:mt-8 @container">
+              <span
+                className="block uppercase leading-[1.15]"
+                style={{ fontSize: `${130 / maxChars}cqw` }}
+              >
+                {balancedLines(anchor.label, maxChars).map((line, j) => (
+                  <span key={j} className="flex justify-between">
+                    {spread(line)}
+                  </span>
+                ))}
+              </span>
+            </span>
+          </a>
+        );
+      })}
     </nav>
   );
 }

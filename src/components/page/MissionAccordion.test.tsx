@@ -152,6 +152,21 @@ describe("MissionsRow", () => {
     expect(hidden()).toEqual([true, true]);
   });
 
+  it("uses the Voir plus / Voir moins texts from WordPress", () => {
+    render(
+      <MissionsRow
+        label=""
+        colonnes={colonnes}
+        formules={[formule("A")]}
+        voirPlus="Détails"
+        voirMoins="Masquer"
+      />,
+    );
+    const button = screen.getByRole("button", { name: /Détails/ });
+    fireEvent.click(button);
+    expect(button.textContent).toContain("Masquer");
+  });
+
   it("has no Voir plus on a card without bullets", () => {
     render(<MissionsRow label="" colonnes={colonnes} formules={[{ titre: "A", texte: "Pour qui.", puces: [] }]} />);
     expect(screen.queryByRole("button", { name: /Voir plus/ })).toBeNull();

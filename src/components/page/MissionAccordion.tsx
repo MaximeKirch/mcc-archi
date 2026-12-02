@@ -71,9 +71,11 @@ interface FormuleCardProps {
   // Every card's bullets: one button opens them all.
   allPucesIds: string;
   onToggle: () => void;
+  voirPlus: string;
+  voirMoins: string;
 }
 
-function FormuleCard({ formule: f, open, pucesId, allPucesIds, onToggle }: FormuleCardProps) {
+function FormuleCard({ formule: f, open, pucesId, allPucesIds, onToggle, voirPlus, voirMoins }: FormuleCardProps) {
   return (
     <li className="flex flex-col gap-3 rounded-[4px] border border-line-kaki bg-kaki text-white px-5 pt-5 pb-6 lg:px-6 lg:pt-6 lg:pb-7 [&_h4]:text-current">
       {/* mb-3 + the 12px gap: 24px to the text. */}
@@ -88,7 +90,7 @@ function FormuleCard({ formule: f, open, pucesId, allPucesIds, onToggle }: Formu
             onClick={onToggle}
             className="self-start -my-2 inline-flex items-center gap-1.5 min-h-11 font-mono text-xs tracking-[0.6px] uppercase cursor-pointer hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            {open ? "Voir moins" : "Voir plus"}
+            {open ? voirMoins : voirPlus}
             <ChevronDown
               size={16}
               strokeWidth={1.6}
@@ -113,13 +115,13 @@ function FormuleCard({ formule: f, open, pucesId, allPucesIds, onToggle }: Formu
 }
 
 // Bullets folded behind "Voir plus"; opened together, so a row never has a half-empty card.
-function FormuleCards({ formules, className }: { formules: Formule[]; className?: string }) {
+function FormuleCards({ formules, voirPlus, voirMoins }: { formules: Formule[]; voirPlus: string; voirMoins: string }) {
   const [open, setOpen] = useState(false);
   const baseId = useId();
   const pucesId = (i: number) => `${baseId}-puces-${i}`;
   const allPucesIds = formules.flatMap((f, i) => (f.puces.length ? [pucesId(i)] : [])).join(" ");
   return (
-    <ul className={cn("grid gap-4 lg:grid-cols-3", className)}>
+    <ul className="grid gap-4 lg:grid-cols-3">
       {formules.map((f, i) => (
         <FormuleCard
           key={i}
@@ -128,6 +130,8 @@ function FormuleCards({ formules, className }: { formules: Formule[]; className?
           pucesId={pucesId(i)}
           allPucesIds={allPucesIds}
           onToggle={() => setOpen((o) => !o)}
+          voirPlus={voirPlus}
+          voirMoins={voirMoins}
         />
       ))}
     </ul>
@@ -141,6 +145,8 @@ interface MissionsRowProps {
   formules?: Formule[];
   accrocheFormules?: string;
   lienFormules?: string;
+  voirPlus?: string;
+  voirMoins?: string;
 }
 
 // Desktop (lg): grid stays still, the open definition shows in the label column.
@@ -152,6 +158,8 @@ export function MissionsRow({
   formules = [],
   accrocheFormules,
   lienFormules = "Discuter de votre projet",
+  voirPlus = "Voir plus",
+  voirMoins = "Voir moins",
 }: MissionsRowProps) {
   const baseId = useId();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -303,7 +311,7 @@ export function MissionsRow({
             {accrocheFormules && (
               <h4 className={cn(accrocheClass, accrocheGap, capTop, "md:mt-6 lg:mt-4")}>{accrocheFormules}</h4>
             )}
-            <FormuleCards formules={formules} />
+            <FormuleCards formules={formules} voirPlus={voirPlus} voirMoins={voirMoins} />
             {/* As wide as one card: full width, then a third minus the two 1rem gaps. */}
             <Link to="/contact" className={cn(filledButtonClass, "mt-4 md:mt-6 w-full lg:w-[calc((100%-2rem)/3)]")}>
               {lienFormules} →

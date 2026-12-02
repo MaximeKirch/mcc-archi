@@ -111,6 +111,8 @@ export type AtelierBloc = { titre: string } & (
       accroche_formules?: string;
       formules?: AcfList<{ titre: string; texte: string; puces: string }>;
       lien_formules?: string;
+      voir_plus_formules?: string;
+      voir_moins_formules?: string;
     }
   | { acf_fc_layout: "encadre"; texte: string; texte_bouton: string; email: string }
 );
