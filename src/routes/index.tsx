@@ -99,7 +99,7 @@ function HomeComponent() {
         </h2>
         <ProjectGrid projects={projets} fitScreen />
         <AccompanimentSection
-          title={labels.titre_accompagnement}
+          title={page?.acf.titre_accompagnement?.trim() || labels.titre_accompagnement}
           items={asList(page?.acf.accompagnement)}
         />
       </main>
