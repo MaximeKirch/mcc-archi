@@ -305,7 +305,7 @@ function AtelierComponent() {
       <PageHero
         title={page?.title.rendered ?? "L’atelier"}
         cards
-        anchors={sections.map(({ id, title }) => ({ id, label: title }))}
+        anchors={sections.map(({ id, title, photo }) => ({ id, label: title, image: normalizeImage(photo) }))}
       />
       {sections.map((section) => (
         <Section
