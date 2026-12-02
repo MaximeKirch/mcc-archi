@@ -137,10 +137,24 @@ describe("MissionsRow", () => {
     expect(cartes.every((c) => /\bbg-kaki(\s|$)/.test(c) && c.includes("text-white"))).toBe(true);
   });
 
-  it("shows the bullets of every card, with no toggle", () => {
-    render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B", "C"].map(formule)} />);
-    expect(screen.getAllByText("Visite").every((puce) => puce.checkVisibility?.() ?? !puce.closest("[hidden]"))).toBe(true);
-    expect(screen.queryByRole("button", { name: "En détail" })).toBeNull();
+  it("opens every card's bullets from any Voir plus", () => {
+    render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B"].map(formule)} />);
+    const hidden = () => screen.getAllByText("Visite").map((puce) => Boolean(puce.closest("[hidden]")));
+    expect(hidden()).toEqual([true, true]);
+
+    const [first, second] = screen.getAllByRole("button", { name: /Voir plus/ });
+    fireEvent.click(second);
+    expect(hidden()).toEqual([false, false]);
+    expect(first.getAttribute("aria-expanded")).toBe("true");
+    expect(first.textContent).toContain("Voir moins");
+
+    fireEvent.click(first);
+    expect(hidden()).toEqual([true, true]);
+  });
+
+  it("has no Voir plus on a card without bullets", () => {
+    render(<MissionsRow label="" colonnes={colonnes} formules={[{ titre: "A", texte: "Pour qui.", puces: [] }]} />);
+    expect(screen.queryByRole("button", { name: /Voir plus/ })).toBeNull();
   });
 
   it("puts the missions before the formules, the link under the cards", () => {
