@@ -3,9 +3,10 @@ import type WordPressProject from "#/types/wordpress.ts";
 
 interface ProjectCardProps {
   project: WordPressProject;
+  priority?: boolean;
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, priority = false }: ProjectCardProps) {
   const city = project.acf.architecture_localisation.split(',')[0];
 
   return (
@@ -21,7 +22,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
               src={project.acf.architecture_cover_image}
               alt={project.acf.title}
               className="object-cover w-full h-full group-hover:scale-[1.03] transition-[scale,filter] duration-700 ease-out grayscale-[30%] group-hover:grayscale-0 lg:group-hover:grayscale"
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : undefined}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-neutral-400 font-mono text-xs">

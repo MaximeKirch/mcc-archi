@@ -1,0 +1,112 @@
+/* Pinned file: layout.json depends on these exact word widths. */
+@font-face {
+  font-family: "Manrope Intro";
+  src: url("/fonts/manrope-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Hidden unless the <head> script asked for it: no JS, no overlay. */
+.intro-overlay {
+  display: none;
+}
+
+.intro-on .intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #525f3e;
+  cursor: pointer;
+  /* If JS never takes over, get out of the way. */
+  animation: intro-failsafe 0s 8s forwards;
+}
+
+@keyframes intro-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+html.intro-lock {
+  overflow: hidden;
+}
+
+/* Ratio of the mask viewBox. cqw = 1% of this box. */
+.intro-logo {
+  position: relative;
+  width: min(90vw, calc(70vh * 760 / 620));
+  aspect-ratio: 760 / 620;
+  container-type: inline-size;
+}
+
+/* No minimum font size: it would break the frozen layout. */
+.intro-words {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fffbe6;
+  font: 400 1.9cqw "Manrope Intro", "Manrope", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  word-spacing: 0.25em;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.intro-words span {
+  position: absolute;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.intro-words.is-animating span {
+  will-change: transform, opacity;
+}
+
+.intro-skip-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgb(255 251 230 / 0.45);
+  border-radius: 999px;
+  background: none;
+  color: #fffbe6;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.intro-skip-btn:hover,
+.intro-skip-btn:focus-visible {
+  background: rgb(255 251 230 / 0.15);
+}
+
+.intro-skip-btn:focus-visible {
+  outline: 2px solid #fffbe6;
+  outline-offset: 3px;
+}
+
+.intro-skip-btn small {
+  margin-left: 0.5rem;
+  font-size: inherit;
+  opacity: 0.55;
+  letter-spacing: 0.05em;
+}
+
+/* No keyboard on touch screens. */
+@media (hover: none) {
+  .intro-skip-btn small {
+    display: none;
+  }
+}
