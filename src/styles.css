@@ -3,6 +3,7 @@
 @plugin '@tailwindcss/typography';
 
 @import "tw-animate-css";
+@import "./components/intro/intro-logo.css";
 
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;

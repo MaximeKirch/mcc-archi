@@ -13,6 +13,7 @@ import { contactPageQueryOptions } from '../queries/contact'
 import { jsonLdScript, organizationJsonLd } from '../lib/seo'
 import { trackLinkClicks, umamiScripts } from '../lib/analytics'
 import { useEffect } from 'react'
+import { INTRO_HEAD_SCRIPT } from '../components/intro/intro-state'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -30,7 +31,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       { property: 'og:site_name', content: siteConfig.name },
       { property: 'og:locale', content: 'fr_FR' },
     ],
-    scripts: [jsonLdScript(organizationJsonLd(loaderData?.acf)), ...umamiScripts()],
+    // Intro script first: it must set its class before the first paint.
+    scripts: [{ children: INTRO_HEAD_SCRIPT }, jsonLdScript(organizationJsonLd(loaderData?.acf)), ...umamiScripts()],
     links: [
       { rel: 'stylesheet', href: appCss },
     ],
@@ -42,7 +44,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   useEffect(trackLinkClicks, [])
 
   return (
-    <html lang="fr">
+    // The intro <head> script adds a class before React hydrates.
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

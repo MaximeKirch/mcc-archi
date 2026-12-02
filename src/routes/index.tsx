@@ -13,6 +13,8 @@ import { SiteFooter } from "#/components/page/SiteFooter.tsx";
 import { ProjectGrid, carteVar, largeurPage } from "#/components/project/ProjectGrid.tsx";
 import { cn } from "#/lib/utils.ts";
 import { AccompanimentSection } from "#/components/home/AccompanimentSection.tsx";
+import { IntroLogo } from "#/components/intro/IntroLogo.tsx";
+import { onIntroReveal } from "#/components/intro/intro-state.ts";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
@@ -39,7 +41,8 @@ function HomeComponent() {
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+      // Paused: starts when the intro (if any) fades out.
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } });
 
       tl.from(".js-header-title", {
         y: -30,
@@ -77,33 +80,37 @@ function HomeComponent() {
           },
           "-=1",
         );
+      return onIntroReveal(() => tl.play());
     },
     { scope: containerRef },
   );
 
   return (
-    <div
-      ref={containerRef}
-      className={cn(carteVar, "min-h-screen bg-neutral-50 text-neutral-900 p-4 md:p-8 font-sans antialiased selection:bg-neutral-200")}
-    >
-      <HeroHeader
-        name={siteConfig.name}
-        architect={siteConfig.architect}
-        intro={page?.acf.accroche || undefined}
-        labels={labels}
-        className={largeurPage}
-      />
-      <main className={cn("max-w-7xl min-[120rem]:max-w-[1800px] mx-auto", largeurPage)}>
-        <h2 className="js-header-fade text-kaki leading-none [text-box:trim-both_cap_alphabetic] text-sm md:text-2xl mb-8 mt-4 tracking-widest uppercase font-mono font-medium">
-          {labels.titre_projets}
-        </h2>
-        <ProjectGrid projects={projets} fitScreen />
-        <AccompanimentSection
-          title={page?.acf.titre_accompagnement?.trim() || labels.titre_accompagnement}
-          items={asList(page?.acf.accompagnement)}
+    <>
+      <IntroLogo pageRef={containerRef} />
+      <div
+        ref={containerRef}
+        className={cn(carteVar, "min-h-screen bg-neutral-50 text-neutral-900 p-4 md:p-8 font-sans antialiased selection:bg-neutral-200")}
+      >
+        <HeroHeader
+          name={siteConfig.name}
+          architect={siteConfig.architect}
+          intro={page?.acf.accroche || undefined}
+          labels={labels}
+          className={largeurPage}
         />
-      </main>
-      <SiteFooter className={cn("pb-6 md:pb-4", largeurPage)} />
-    </div>
+        <main className={cn("max-w-7xl min-[120rem]:max-w-[1800px] mx-auto", largeurPage)}>
+          <h2 className="js-header-fade text-kaki leading-none [text-box:trim-both_cap_alphabetic] text-sm md:text-2xl mb-8 mt-4 tracking-widest uppercase font-mono font-medium">
+            {labels.titre_projets}
+          </h2>
+          <ProjectGrid projects={projets} fitScreen priorityFirst />
+          <AccompanimentSection
+            title={page?.acf.titre_accompagnement?.trim() || labels.titre_accompagnement}
+            items={asList(page?.acf.accompagnement)}
+          />
+        </main>
+        <SiteFooter className={cn("pb-6 md:pb-4", largeurPage)} />
+      </div>
+    </>
   );
 }

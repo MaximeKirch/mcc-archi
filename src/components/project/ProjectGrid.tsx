@@ -6,6 +6,8 @@ interface ProjectGridProps {
   projects: WordPressProject[];
   // Needs `carteVar` on an ancestor.
   fitScreen?: boolean;
+  // First card is above the fold (home): load its image first.
+  priorityFirst?: boolean;
 }
 
 // Home, desktop: card width that lets hero + first row fill the screen.
@@ -21,7 +23,7 @@ export const colonnesAccueil =
 const fitScreenClass =
   "lg:[--rab:calc((var(--carte)_-_min(var(--carte),calc((100vw_-_8rem)_/_3)))_/_0.85)] lg:[&>:nth-child(n+4):nth-child(-n+6)]:mt-[var(--rab)]";
 
-export function ProjectGrid({ projects, fitScreen = false }: ProjectGridProps) {
+export function ProjectGrid({ projects, fitScreen = false, priorityFirst = false }: ProjectGridProps) {
   return (
     <div
       className={cn(
@@ -30,8 +32,8 @@ export function ProjectGrid({ projects, fitScreen = false }: ProjectGridProps) {
           : "grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 lg:grid-cols-3 min-[120rem]:grid-cols-4",
       )}
     >
-      {projects.map((project) => (
-        <ProjectCard key={project.id} project={project} />
+      {projects.map((project, i) => (
+        <ProjectCard key={project.id} project={project} priority={priorityFirst && i === 0} />
       ))}
     </div>
   );
