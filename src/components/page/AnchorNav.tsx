@@ -1,6 +1,11 @@
+import type { WordPressImage } from "#/types/wordpress.ts";
+import { ResponsiveImage } from "./ResponsiveImage.tsx";
+
 export interface Anchor {
   id: string;
   label: string;
+  // Atelier cards only.
+  image?: WordPressImage | null;
 }
 
 export function AnchorNav({ anchors }: { anchors: Anchor[] }) {
@@ -56,12 +61,22 @@ export function AnchorCards({ anchors }: { anchors: Anchor[] }) {
           aria-label={anchor.label}
           className="js-hero-fade flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
         >
-          {/* Placeholder until each part has its photo. */}
+          {/* The section's photo, cut round; the logo when it has none. */}
           <span
             aria-hidden="true"
             className="shrink-0 size-12 md:size-auto md:w-1/2 md:self-center md:aspect-square"
           >
-            <img src="/LOGO%20-%20Fond%20kaki%20-%20FINAL.png" alt="" className="size-full" />
+            {anchor.image ? (
+              <ResponsiveImage
+                image={anchor.image}
+                sizes="(min-width: 768px) 20vw, 48px"
+                loading="eager"
+                // Square on the img itself: the box's aspect-ratio height doesn't reach a % height.
+                className="size-full aspect-square rounded-full object-cover"
+              />
+            ) : (
+              <img src="/LOGO%20-%20Fond%20kaki%20-%20FINAL.png" alt="" className="size-full" />
+            )}
           </span>
           {/* Equal-width lines: one span per letter, spread by space-between. */}
           <span
