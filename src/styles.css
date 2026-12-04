@@ -40,6 +40,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Entrance drop-in, in CSS so it plays from the first paint (no JS wait, no SSR flash).
+   --drop-delay / --drop-dur per element; ease ≈ GSAP power4.out. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    translate: 0 -30px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drop-in,
+  .drop-in-cascade > * {
+    animation: drop-in var(--drop-dur, 1.2s) cubic-bezier(0.165, 0.84, 0.44, 1) var(--drop-delay, 0s) both;
+  }
+  /* Children one after the other, from --drop-start, every 0.15 s. */
+  .drop-in-cascade > :nth-child(2) { --drop-delay: calc(var(--drop-start) + 0.15s); }
+  .drop-in-cascade > :nth-child(3) { --drop-delay: calc(var(--drop-start) + 0.3s); }
+  .drop-in-cascade > :nth-child(4) { --drop-delay: calc(var(--drop-start) + 0.45s); }
+  .drop-in-cascade > :nth-child(n + 5) { --drop-delay: calc(var(--drop-start) + 0.6s); }
+  .drop-in-cascade > :first-child { --drop-delay: var(--drop-start); }
+}
+
 /* Field base size, frozen in px so nested sizes don't add up. */
 @property --taille-base {
   syntax: "<length>";

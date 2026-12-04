@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Fragment, useRef } from "react";
+import { Fragment } from "react";
 import { siteConfig } from "#/config/site.ts";
 import { seoHead } from "#/lib/seo.ts";
 import { normalizeImage } from "#/lib/wp.ts";
@@ -9,7 +9,7 @@ import { asList } from "#/queries/pages.ts";
 import { cn, lignesDe, sectionIds, splitLeadingYear, texteSeul } from "#/lib/utils.ts";
 import type { AtelierBloc } from "#/types/wordpress.ts";
 import { PageShell } from "#/components/page/PageShell.tsx";
-import { PageHero, usePageHeroAnimation } from "#/components/page/PageHero.tsx";
+import { PageHero } from "#/components/page/PageHero.tsx";
 import {
   RichText,
   Section,
@@ -295,7 +295,6 @@ function LeadingYear({ text }: { text: string }) {
 
 function AtelierComponent() {
   const { data: page } = useSuspenseQuery(atelierPageQueryOptions);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const visible = asList(page?.acf.sections)
     .map((section) => ({
@@ -306,10 +305,9 @@ function AtelierComponent() {
   const ids = sectionIds(visible);
   const sections = visible.map((section, i) => ({ ...section, id: ids[i], title: section.titre }));
 
-  usePageHeroAnimation(containerRef);
 
   return (
-    <PageShell ref={containerRef} navLabel="L'Atelier">
+    <PageShell navLabel="L'Atelier">
       <PageHero
         title={page?.title.rendered ?? "L’atelier"}
         cards

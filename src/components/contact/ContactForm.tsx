@@ -78,7 +78,7 @@ export function ContactForm({
     <form
       noValidate
       onSubmit={handleSubmit}
-      className="js-contact-details flex flex-col gap-5 md:gap-6 mt-8 max-w-[640px]"
+      className="drop-in [--drop-delay:0.55s] flex flex-col gap-5 md:gap-6 mt-8 max-w-[640px]"
     >
       <label className="block">
         <span className={labelClass}>{labels.champ_nom}</span>
