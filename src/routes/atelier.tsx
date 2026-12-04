@@ -6,7 +6,7 @@ import { seoHead } from "#/lib/seo.ts";
 import { normalizeImage } from "#/lib/wp.ts";
 import { atelierPageQueryOptions } from "#/queries/atelier.ts";
 import { asList } from "#/queries/pages.ts";
-import { cn, lignesDe, sectionIds, splitLeadingYear, texteSeul } from "#/lib/utils.ts";
+import { cn, lignesDe, sectionIds, splitLeadingYear, texteSeul, sansNumero } from "#/lib/utils.ts";
 import type { AtelierBloc } from "#/types/wordpress.ts";
 import { PageShell } from "#/components/page/PageShell.tsx";
 import { PageHero } from "#/components/page/PageHero.tsx";
@@ -69,9 +69,10 @@ function formulesOf(bloc: AtelierBloc) {
   if (bloc.acf_fc_layout !== "missions") return [];
   return asList(bloc.formules)
     .map((f) => ({
-      titre: f.titre?.trim() ?? "",
+      titre: sansNumero(f.titre ?? ""),
       texte: texteSeul(f.texte ?? "") ? f.texte.trim() : "",
       puces: lignesDe(f.puces ?? ""),
+      photo: normalizeImage(f.photo),
     }))
     .filter((f) => f.titre || f.texte || f.puces.length);
 }

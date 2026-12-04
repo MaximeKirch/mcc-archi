@@ -1,8 +1,14 @@
 import type { AccompanimentItem } from "#/types/wordpress.ts";
-import { RichText } from "#/components/page/Section.tsx";
-import { TextLink } from "#/components/page/TextLink.tsx";
-import { colonnesAccueil } from "#/components/project/ProjectGrid.tsx";
-import { cn } from "#/lib/utils.ts";
+import { FormuleCards } from "#/components/formules/FormuleCards.tsx";
+import { normalizeImage } from "#/lib/wp.ts";
+import { lignesDe, sansNumero, texteSeul } from "#/lib/utils.ts";
+
+// Drops blank repeater rows, so the title's number only counts real cards.
+export function accompagnementRempli(items: AccompanimentItem[]) {
+  return items.filter(
+    (item) => item.libelle?.trim() || texteSeul(item.texte ?? "") || lignesDe(item.puces ?? "").length,
+  );
+}
 
 export function AccompanimentSection({
   title,
@@ -13,6 +19,14 @@ export function AccompanimentSection({
 }) {
   if (!items.length) return null;
 
+  const formules = items.map((item) => ({
+    titre: sansNumero(item.libelle ?? ""),
+    texte: texteSeul(item.texte ?? "") ? item.texte.trim() : "",
+    puces: lignesDe(item.puces ?? ""),
+    photo: normalizeImage(item.photo),
+    lien: item.texte_lien && item.cible_lien ? { texte: item.texte_lien, href: item.cible_lien } : undefined,
+  }));
+
   return (
     <section className="mt-14 md:mt-24">
       <div className="border-t border-kaki pt-6">
@@ -20,30 +34,12 @@ export function AccompanimentSection({
           {title}
         </h2>
       </div>
-      <div className={cn(colonnesAccueil, "gap-y-8 mt-6 md:mt-10")}>
-        {items.map((item) => (
-          <div key={item.numero + item.libelle}>
-            <div className="flex items-baseline gap-2.5 md:gap-3 font-mono uppercase text-base font-bold">
-              {item.numero && (
-                <span className="shrink-0 whitespace-nowrap text-neutral-500">{item.numero} /</span>
-              )}
-              <span className="tracking-[0.9px] text-kaki">
-                {item.libelle}
-              </span>
-            </div>
-            {item.texte && (
-              <RichText
-                html={item.texte}
-                className="mt-3 md:mt-4 max-w-[520px] text-base leading-[25px] font-light text-neutral-700"
-              />
-            )}
-            {item.texte_lien && item.cible_lien && (
-              <TextLink href={item.cible_lien} className="md:mt-4">
-                {item.texte_lien}
-              </TextLink>
-            )}
-          </div>
-        ))}
+      <div className="mt-6 md:mt-10">
+        {/* Desktop: same columns as the project cards above. */}
+        <FormuleCards
+          items={formules}
+          className="@min-[50rem]/formules:lg:grid-cols-[repeat(3,min(calc((100%_-_4rem)_/_3),var(--carte)))] @min-[50rem]/formules:lg:justify-between @min-[50rem]/formules:lg:gap-x-8 @min-[50rem]/formules:lg:[&>li:nth-child(n+4)]:mt-8"
+        />
       </div>
     </section>
   );
