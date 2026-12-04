@@ -1,11 +1,19 @@
+import { normalizeImage } from "#/lib/wp.ts";
 import type { WordPressImage } from "#/types/wordpress.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
 
 export interface Anchor {
   id: string;
   label: string;
-  // Atelier cards only.
+  // Hero cards only.
   image?: WordPressImage | null;
+}
+
+// Hero cards of a page's sections (Atelier, Portfolio).
+export function sectionAnchors(
+  sections: { id: string; title: string; photo?: WordPressImage | false | null }[],
+): Anchor[] {
+  return sections.map(({ id, title, photo }) => ({ id, label: title, image: normalizeImage(photo) }));
 }
 
 export function AnchorNav({ anchors }: { anchors: Anchor[] }) {
@@ -94,9 +102,9 @@ export function AnchorCards({ anchors }: { anchors: Anchor[] }) {
             key={anchor.id}
             href={`#${anchor.id}`}
             aria-label={anchor.label}
-            // Atelier cards: slower, one after the other.
+            // Hero cards: slower, one after the other.
             style={{ "--drop-dur": "1.6s", "--drop-delay": `${0.6 + i * 0.35}s` } as React.CSSProperties}
-            className="drop-in flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
+            className="drop-in group flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
           >
             {/* The section's photo; the logo when it has none. */}
             <span
@@ -104,13 +112,18 @@ export function AnchorCards({ anchors }: { anchors: Anchor[] }) {
               className="shrink-0 size-12 md:size-auto md:w-3/4 md:self-center md:aspect-[3/4] @container"
             >
               {anchor.image ? (
-                <ResponsiveImage
-                  image={anchor.image}
-                  sizes="(min-width: 768px) 30vw, 48px"
-                  loading="eager"
-                  // Ratio on the img itself: the box's aspect-ratio height doesn't reach a % height.
-                  className={`size-full aspect-square md:aspect-[3/4] object-cover ${shape}`}
-                />
+                // Shape on the wrapper so the hover tint is cut like the photo.
+                <span className={`relative block size-full ${shape} overflow-hidden`}>
+                  <ResponsiveImage
+                    image={anchor.image}
+                    sizes="(min-width: 768px) 30vw, 48px"
+                    loading="eager"
+                    // Ratio on the img itself: the box's aspect-ratio height doesn't reach a % height.
+                    className="block size-full aspect-square md:aspect-[3/4] object-cover transition-[scale,filter] duration-700 ease-out grayscale-[30%] group-hover:grayscale-0 lg:group-hover:grayscale"
+                  />
+                  {/* Same kaki tint as the project cards, from lg. */}
+                  <span className="absolute inset-0 bg-kaki mix-blend-multiply opacity-0 lg:group-hover:opacity-70 transition-opacity duration-500 pointer-events-none" />
+                </span>
               ) : (
                 <img src="/LOGO%20-%20Fond%20kaki%20-%20FINAL.png" alt="" className={`size-full object-contain ${shape}`} />
               )}
