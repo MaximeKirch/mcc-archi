@@ -5,7 +5,7 @@ import { SOCIAL_LABELS, SocialIcon } from "./SocialIcon.tsx";
 
 function InfoBlock({ label, children, extendedClassName }: { label: string; children?: React.ReactNode; extendedClassName?: string }) {
   return (
-    <div className={`js-contact-details ${extendedClassName || ""}`}>
+    <div className={extendedClassName}>
       <h2 className="font-mono text-[10px] tracking-[1.2px] uppercase text-neutral-500">
         {label}
       </h2>
@@ -33,7 +33,7 @@ export function ContactDetails({
   const reseaux = asList(contact.reseaux).filter((r) => r.url);
 
   return (
-    <div className="mt-12 pt-7 border-t border-line-kaki flex flex-col gap-6 lg:mt-0 lg:pt-2 lg:pb-2 lg:pl-12 lg:border-t-0 lg:border-l lg:gap-7 lg:self-start">
+    <div className="drop-in-cascade [--drop-start:0.7s] mt-12 pt-7 border-t border-line-kaki flex flex-col gap-6 lg:mt-0 lg:pt-2 lg:pb-2 lg:pl-12 lg:border-t-0 lg:border-l lg:gap-7 lg:self-start">
       {contact.email && (
         <InfoBlock label={labels.titre_email}>
           <a href={`mailto:${contact.email}`} className={valueLink}>

@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useRef } from "react";
 import { siteConfig } from "#/config/site.ts";
 import { seoHead } from "#/lib/seo.ts";
 import { normalizeImage } from "#/lib/wp.ts";
@@ -11,7 +10,7 @@ import { sectionIds } from "#/lib/utils.ts";
 import type WordPressProject from "#/types/wordpress.ts";
 import type { PortfolioSection } from "#/types/wordpress.ts";
 import { PageShell } from "#/components/page/PageShell.tsx";
-import { PageHero, usePageHeroAnimation } from "#/components/page/PageHero.tsx";
+import { PageHero } from "#/components/page/PageHero.tsx";
 import { Section } from "#/components/page/Section.tsx";
 import { ProjectGrid } from "#/components/project/ProjectGrid.tsx";
 import {
@@ -86,8 +85,6 @@ function sectionContent(section: PortfolioSection, projets: WordPressProject[]):
 function PortfolioComponent() {
   const { data: page } = useSuspenseQuery(portfolioPageQueryOptions);
   const { data: projets } = useSuspenseQuery(projectsQueryOptions);
-  const containerRef = useRef<HTMLDivElement>(null);
-  usePageHeroAnimation(containerRef);
 
   const configured = asList(page?.acf.sections);
   const visible = (configured.length ? configured : DEFAULT_SECTIONS)
@@ -97,7 +94,7 @@ function PortfolioComponent() {
   const sections = visible.map((section, i) => ({ ...section, id: ids[i], title: section.titre }));
 
   return (
-    <PageShell ref={containerRef} navLabel="Portfolio">
+    <PageShell navLabel="Portfolio">
       <PageHero
         title={page?.title.rendered ?? "Portfolio"}
         image={normalizeImage(page?.acf.photo_hero)}
