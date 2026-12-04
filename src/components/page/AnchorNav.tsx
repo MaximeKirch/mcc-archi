@@ -15,7 +15,7 @@ export function AnchorNav({ anchors }: { anchors: Anchor[] }) {
     // -mb cancels the last link's tap padding, so the gap below is measured from the text.
     <nav
       aria-label="Sous-parties de la page"
-      className="js-hero-fade flex flex-col gap-2 mt-4 -mb-3.5 lg:my-0 lg:gap-8 lg:self-center lg:w-full"
+      className="drop-in [--drop-delay:0.55s] flex flex-col gap-2 mt-4 -mb-3.5 lg:my-0 lg:gap-8 lg:self-center lg:w-full"
     >
       {anchors.map((anchor, i) => (
         <a
@@ -94,7 +94,9 @@ export function AnchorCards({ anchors }: { anchors: Anchor[] }) {
             key={anchor.id}
             href={`#${anchor.id}`}
             aria-label={anchor.label}
-            className="js-hero-fade flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
+            // Atelier cards: slower, one after the other.
+            style={{ "--drop-dur": "1.6s", "--drop-delay": `${0.6 + i * 0.35}s` } as React.CSSProperties}
+            className="drop-in flex items-center gap-4 md:flex-col md:items-stretch md:gap-0 text-kaki hover:text-kaki-dark transition-colors"
           >
             {/* The section's photo; the logo when it has none. */}
             <span

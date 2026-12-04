@@ -137,13 +137,14 @@ export function IntroLogo({ pageRef }: IntroLogoProps) {
         ref={skipBtnRef}
         type="button"
         className="intro-skip-btn"
+        aria-label="Passer l’intro"
         aria-keyshortcuts="Escape"
         onClick={(e) => {
           e.stopPropagation();
           skipRef.current();
         }}
       >
-        Passer l’intro<small aria-hidden="true">Échap</small>
+        Passer
       </button>
       <div ref={logoRef} className="intro-logo">
         <div ref={wordsRef} className="intro-words" aria-hidden="true" />
