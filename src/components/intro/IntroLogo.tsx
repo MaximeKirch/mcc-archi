@@ -114,6 +114,7 @@ export function IntroLogo({ pageRef }: IntroLogoProps) {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") skipRef.current();
+      else overlay.dataset.keyboard = "";
     };
     window.addEventListener("keydown", onKey);
 

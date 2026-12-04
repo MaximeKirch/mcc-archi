@@ -43,6 +43,7 @@ function HomeComponent() {
       if (prefersReducedMotion()) return;
       // Paused: starts when the intro (if any) fades out.
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } });
+      const cards = gsap.utils.toArray<HTMLElement>(".js-project-card", containerRef.current);
 
       tl.from(".js-header-title", {
         y: -30,
@@ -69,16 +70,25 @@ function HomeComponent() {
           "-=0.8",
         )
         // Explicit end: `from` can read a stale y: 60 as the target.
+        // First row: same pace as the Atelier triptych.
         .fromTo(
-          ".js-project-card",
+          cards.slice(0, 3),
           { y: 60, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 1.2,
-            stagger: 0.2,
+            duration: 1.6,
+            stagger: 0.35,
           },
           "-=1",
+        );
+      // The rest follows right after the third card starts.
+      if (cards.length > 3)
+        tl.fromTo(
+          cards.slice(3),
+          { y: 60, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1.2, stagger: 0.2 },
+          "<+=0.9",
         );
       return onIntroReveal(() => tl.play());
     },

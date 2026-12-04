@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { AnchorCards, balancedLines } from "./AnchorNav.tsx";
+import { AnchorCards, balancedLines, sectionAnchors } from "./AnchorNav.tsx";
 
 afterEach(cleanup);
 
@@ -21,6 +21,21 @@ describe("AnchorCards", () => {
     expect(srcs[0]).toBe("/photo.jpg");
     expect(srcs[1]).toContain("FINAL");
     expect(screen.getByRole("link", { name: "Avec photo" }).getAttribute("href")).toBe("#a");
+  });
+});
+
+describe("sectionAnchors", () => {
+  it("keeps the section photo, null when missing", () => {
+    const anchors = sectionAnchors([
+      { id: "a", title: "Projets", photo: image },
+      { id: "b", title: "Recherches", photo: false },
+      { id: "c", title: "Savoir-faire" },
+    ]);
+    expect(anchors.map((a) => [a.id, a.label, a.image?.url ?? null])).toEqual([
+      ["a", "Projets", "/photo.jpg"],
+      ["b", "Recherches", null],
+      ["c", "Savoir-faire", null],
+    ]);
   });
 });
 

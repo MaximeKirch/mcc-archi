@@ -81,6 +81,8 @@ export interface CarouselSlide {
 interface AcfSection {
   titre: string;
   ancre: string;
+  // Card photo in the page hero. Missing before the backend field exists.
+  photo?: AcfImage;
 }
 
 export type AtelierBloc = { titre: string } & (
@@ -119,8 +121,6 @@ export type AtelierBloc = { titre: string } & (
 
 export interface AtelierSection extends AcfSection {
   acf_fc_layout: "section";
-  // Round photo in the page hero. Missing before the backend field exists.
-  photo?: AcfImage;
   blocs: AcfList<AtelierBloc>;
 }
 
