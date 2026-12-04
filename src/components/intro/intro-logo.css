@@ -85,6 +85,7 @@ html.intro-lock {
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  font-style: italic;
   cursor: pointer;
   outline: none;
   transition: color 0.2s;
