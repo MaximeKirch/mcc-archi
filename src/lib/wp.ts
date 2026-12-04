@@ -12,9 +12,10 @@ export function normalizeUrl(url: string | false): string | false {
 export function normalizeImage(
   image: WordPressImage | false | null | undefined,
 ): WordPressImage | null {
-  if (!image) return null;
+  // An ID instead of an array: the field's return format is wrong.
+  if (!image || typeof image !== "object" || !image.url) return null;
   const sizes = Object.fromEntries(
-    Object.entries(image.sizes).map(([key, value]) => [
+    Object.entries(image.sizes ?? {}).map(([key, value]) => [
       key,
       typeof value === "string" ? (normalizeUrl(value) as string) : value,
     ]),

@@ -11,6 +11,7 @@ import type WordPressProject from "#/types/wordpress.ts";
 import type { PortfolioSection } from "#/types/wordpress.ts";
 import { PageShell } from "#/components/page/PageShell.tsx";
 import { PageHero } from "#/components/page/PageHero.tsx";
+import { sectionAnchors } from "#/components/page/AnchorNav.tsx";
 import { Section } from "#/components/page/Section.tsx";
 import { ProjectGrid } from "#/components/project/ProjectGrid.tsx";
 import {
@@ -97,8 +98,8 @@ function PortfolioComponent() {
     <PageShell navLabel="Portfolio">
       <PageHero
         title={page?.title.rendered ?? "Portfolio"}
-        image={normalizeImage(page?.acf.photo_hero)}
-        anchors={sections.map(({ id, title }) => ({ id, label: title }))}
+        cards
+        anchors={sectionAnchors(sections)}
       />
       {sections.map((section, i) => (
         <Section

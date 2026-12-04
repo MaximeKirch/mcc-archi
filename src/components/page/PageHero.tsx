@@ -7,7 +7,7 @@ interface PageHeroProps {
   title: string;
   image?: WordPressImage | null;
   anchors: Anchor[];
-  // Atelier: a row of cards instead of the photo beside the links.
+  // A row of cards instead of the photo beside the links.
   cards?: boolean;
 }
 

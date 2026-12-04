@@ -70,7 +70,7 @@ html.intro-lock {
 }
 
 /* Discreet but always there: WCAG 2.2.2 (motion > 5 s must be stoppable).
-   Cream at 0.85 on the green stays above 4.5:1 contrast. */
+   Cream at 0.78 on the green ≈ 4.8:1, just above the 4.5:1 minimum. */
 .intro-skip-btn {
   position: absolute;
   right: max(0.5rem, env(safe-area-inset-right));
@@ -81,16 +81,13 @@ html.intro-lock {
   padding: 0.75rem 1rem;
   border: 0;
   background: none;
-  color: rgb(255 251 230 / 0.85);
+  color: rgb(255 251 230 / 0.78);
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  text-decoration: underline;
-  text-decoration-color: rgb(255 251 230 / 0.35);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.45em;
   cursor: pointer;
-  transition: color 0.2s, text-decoration-color 0.2s;
+  outline: none;
+  transition: color 0.2s;
   animation: intro-skip-in 0.3s ease-out both;
 }
 
@@ -100,13 +97,13 @@ html.intro-lock {
   }
 }
 
-.intro-skip-btn:hover,
-.intro-skip-btn:focus-visible {
+.intro-skip-btn:hover {
   color: #fffbe6;
-  text-decoration-color: currentColor;
 }
 
-.intro-skip-btn:focus-visible {
+/* Frame only once a key was pressed: the button gets focus on load. */
+.intro-overlay[data-keyboard] .intro-skip-btn:focus-visible {
+  color: #fffbe6;
   outline: 2px solid #fffbe6;
   outline-offset: -2px;
 }

@@ -10,6 +10,7 @@ import { cn, lignesDe, sectionIds, splitLeadingYear, texteSeul } from "#/lib/uti
 import type { AtelierBloc } from "#/types/wordpress.ts";
 import { PageShell } from "#/components/page/PageShell.tsx";
 import { PageHero } from "#/components/page/PageHero.tsx";
+import { sectionAnchors } from "#/components/page/AnchorNav.tsx";
 import {
   RichText,
   Section,
@@ -311,7 +312,7 @@ function AtelierComponent() {
       <PageHero
         title={page?.title.rendered ?? "L’atelier"}
         cards
-        anchors={sections.map(({ id, title, photo }) => ({ id, label: title, image: normalizeImage(photo) }))}
+        anchors={sectionAnchors(sections)}
       />
       {sections.map((section) => (
         <Section
