@@ -6,13 +6,14 @@ import { HOME_LABELS, withDefaults } from "#/config/labels.ts";
 import { projectsQueryOptions } from "#/queries/projects.ts";
 import { homePageQueryOptions } from "#/queries/home.ts";
 import { asList } from "#/queries/pages.ts";
+import { titreAvecNombre } from "#/lib/nombre.ts";
 import { gsap, prefersReducedMotion, useGSAP } from "#/lib/gsap.ts";
 import { seoHead } from "#/lib/seo.ts";
 import { HeroHeader } from "#/components/page/HeroHeader.tsx";
 import { SiteFooter } from "#/components/page/SiteFooter.tsx";
 import { ProjectGrid, carteVar, largeurPage } from "#/components/project/ProjectGrid.tsx";
 import { cn } from "#/lib/utils.ts";
-import { AccompanimentSection } from "#/components/home/AccompanimentSection.tsx";
+import { AccompanimentSection, accompagnementRempli } from "#/components/home/AccompanimentSection.tsx";
 import { IntroLogo } from "#/components/intro/IntroLogo.tsx";
 import { onIntroReveal } from "#/components/intro/intro-state.ts";
 
@@ -36,6 +37,7 @@ function HomeComponent() {
   const { data: projets } = useSuspenseQuery(projectsQueryOptions);
   const { data: page } = useSuspenseQuery(homePageQueryOptions);
   const labels = withDefaults(page?.acf.libelles, HOME_LABELS);
+  const accompagnement = accompagnementRempli(asList(page?.acf.accompagnement));
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -115,8 +117,11 @@ function HomeComponent() {
           </h2>
           <ProjectGrid projects={projets} fitScreen priorityFirst />
           <AccompanimentSection
-            title={page?.acf.titre_accompagnement?.trim() || labels.titre_accompagnement}
-            items={asList(page?.acf.accompagnement)}
+            title={titreAvecNombre(
+              page?.acf.titre_accompagnement?.trim() || labels.titre_accompagnement,
+              accompagnement.length,
+            )}
+            items={accompagnement}
           />
         </main>
         <SiteFooter className={cn("pb-6 md:pb-4", largeurPage)} />

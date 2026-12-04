@@ -26,7 +26,7 @@ const colonnes = [
   { titre: "", missions: items.slice(2) },
 ];
 
-const formule = (titre: string) => ({ titre, texte: "Pour qui.", puces: ["Visite", "Relevé"] });
+const formule = (titre: string) => ({ titre, texte: "Pour qui.", puces: ["Visite", "Relevé"], photo: null });
 
 // The missions grid only (formules also use ul).
 const missionColumns = (container: HTMLElement) =>
@@ -111,7 +111,7 @@ describe("MissionsRow", () => {
       <MissionsRow
         label=""
         colonnes={[{ titre: "", missions: [{ libelle: "Conseil", definition: '<p style="text-align: center;">Analyse <strong>du site</strong></p><ul><li>Plans</li><li>Coupes</li></ul>' }] }]}
-        formules={[{ titre: "Essentielle", texte: "<p>Pour <em>qui</em>.</p>", puces: ["Visite <strong>sur site</strong>"] }]}
+        formules={[{ titre: "Essentielle", texte: "<p>Pour <em>qui</em>.</p>", puces: ["Visite <strong>sur site</strong>"], photo: null }]}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Conseil" }));
@@ -127,29 +127,14 @@ describe("MissionsRow", () => {
     expect(container.querySelectorAll("h4")).toHaveLength(0);
 
     rerender(<MissionsRow label="" colonnes={colonnes} formules={[formule("Essentielle"), formule("Complète")]} />);
-    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Essentielle", "Complète"]);
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent?.trim())).toEqual(["Essentielle", "Complète"]);
     expect(screen.getAllByText("Visite")).toHaveLength(2);
   });
 
-  it("gives every card the same kaki background and white text", () => {
+  it("gives every card the same kaki background and cream text", () => {
     render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B", "C", "D"].map(formule)} />);
     const cartes = screen.getAllByRole("heading", { level: 4 }).map((h) => h.closest("li")!.className);
-    expect(cartes.every((c) => /\bbg-kaki(\s|$)/.test(c) && c.includes("text-white"))).toBe(true);
-  });
-
-  it("opens every card's bullets from any Voir plus", () => {
-    render(<MissionsRow label="" colonnes={colonnes} formules={["A", "B"].map(formule)} />);
-    const hidden = () => screen.getAllByText("Visite").map((puce) => Boolean(puce.closest("[hidden]")));
-    expect(hidden()).toEqual([true, true]);
-
-    const [first, second] = screen.getAllByRole("button", { name: /Voir plus/ });
-    fireEvent.click(second);
-    expect(hidden()).toEqual([false, false]);
-    expect(first.getAttribute("aria-expanded")).toBe("true");
-    expect(first.textContent).toContain("Voir moins");
-
-    fireEvent.click(first);
-    expect(hidden()).toEqual([true, true]);
+    expect(cartes.every((c) => /\bbg-kaki(\s|$)/.test(c) && c.includes("text-cream"))).toBe(true);
   });
 
   it("uses the Voir plus / Voir moins texts from WordPress", () => {
@@ -168,7 +153,7 @@ describe("MissionsRow", () => {
   });
 
   it("has no Voir plus on a card without bullets", () => {
-    render(<MissionsRow label="" colonnes={colonnes} formules={[{ titre: "A", texte: "Pour qui.", puces: [] }]} />);
+    render(<MissionsRow label="" colonnes={colonnes} formules={[{ titre: "A", texte: "Pour qui.", puces: [], photo: null }]} />);
     expect(screen.queryByRole("button", { name: /Voir plus/ })).toBeNull();
   });
 
@@ -183,12 +168,12 @@ describe("MissionsRow", () => {
 
   it("shows the formules accroche above the cards, only when given", () => {
     const { rerender } = render(<MissionsRow label="" colonnes={colonnes} formules={[formule("Essentielle")]} />);
-    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Essentielle"]);
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent?.trim())).toEqual(["Essentielle"]);
 
     rerender(
       <MissionsRow label="" colonnes={colonnes} formules={[formule("Essentielle")]} accrocheFormules="Nos formules" />,
     );
-    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Nos formules", "Essentielle"]);
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent?.trim())).toEqual(["Nos formules", "Essentielle"]);
   });
 
   it("links to contact under the formules only", () => {

@@ -2,8 +2,9 @@ import { useId, useState } from "react";
 import { cn, texteMinimalHtml } from "#/lib/utils.ts";
 import { accrocheClass, capTop, rowBase, rowLabel } from "./Section.tsx";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
 import { filledButtonClass } from "./buttonStyles.ts";
+import { FormuleCards } from "#/components/formules/FormuleCards.tsx";
+import type { WordPressImage } from "#/types/wordpress.ts";
 
 export interface Mission {
   libelle: string;
@@ -19,6 +20,7 @@ export interface Formule {
   titre: string;
   texte: string;
   puces: string[];
+  photo: WordPressImage | null;
 }
 
 // Html cleaned by WordPress (plain text is escaped).
@@ -63,80 +65,6 @@ const word = "py-[9px] md:py-0 md:pb-3 font-semibold text-[15px] leading-6 md:te
 
 // Small "LIVRABLES" paragraph: line height follows its smaller text.
 const livrables = "[&_p:has(.taille-petit)]:leading-[calc(var(--taille-base)*0.85*1.5)]";
-
-interface FormuleCardProps {
-  formule: Formule;
-  open: boolean;
-  pucesId: string;
-  // Every card's bullets: one button opens them all.
-  allPucesIds: string;
-  onToggle: () => void;
-  voirPlus: string;
-  voirMoins: string;
-}
-
-function FormuleCard({ formule: f, open, pucesId, allPucesIds, onToggle, voirPlus, voirMoins }: FormuleCardProps) {
-  return (
-    <li className="flex flex-col gap-3 rounded-[4px] border border-line-kaki bg-kaki text-white px-5 pt-5 pb-6 lg:px-6 lg:pt-6 lg:pb-7 [&_h4]:text-current">
-      {/* mb-3 + the 12px gap: 24px to the text. */}
-      {f.titre && <h4 className="mb-3 text-base leading-6 font-bold">{f.titre}</h4>}
-      {f.texte && <TexteMinimal valeur={f.texte} className="texte-justifie text-sm leading-[22px]" />}
-      {f.puces.length > 0 && (
-        <>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={allPucesIds}
-            onClick={onToggle}
-            className="self-start -my-2 inline-flex items-center gap-1.5 min-h-11 font-mono text-xs tracking-[0.6px] uppercase cursor-pointer hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {open ? voirMoins : voirPlus}
-            <ChevronDown
-              size={16}
-              strokeWidth={1.6}
-              aria-hidden="true"
-              className={cn("transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
-            />
-          </button>
-          {/* Tighter wrapped lines, same 28px from one bullet to the next. */}
-          <ul
-            id={pucesId}
-            hidden={!open}
-            className="texte-justifie italique-inverse list-disc pl-[18px] text-sm leading-5 italic"
-          >
-            {f.puces.map((puce, j) => (
-              <li key={j} className="texte-minimal mb-2" dangerouslySetInnerHTML={{ __html: puce }} />
-            ))}
-          </ul>
-        </>
-      )}
-    </li>
-  );
-}
-
-// Bullets folded behind "Voir plus"; opened together, so a row never has a half-empty card.
-function FormuleCards({ formules, voirPlus, voirMoins }: { formules: Formule[]; voirPlus: string; voirMoins: string }) {
-  const [open, setOpen] = useState(false);
-  const baseId = useId();
-  const pucesId = (i: number) => `${baseId}-puces-${i}`;
-  const allPucesIds = formules.flatMap((f, i) => (f.puces.length ? [pucesId(i)] : [])).join(" ");
-  return (
-    <ul className="grid gap-4 lg:grid-cols-3">
-      {formules.map((f, i) => (
-        <FormuleCard
-          key={i}
-          formule={f}
-          open={open}
-          pucesId={pucesId(i)}
-          allPucesIds={allPucesIds}
-          onToggle={() => setOpen((o) => !o)}
-          voirPlus={voirPlus}
-          voirMoins={voirMoins}
-        />
-      ))}
-    </ul>
-  );
-}
 
 interface MissionsRowProps {
   label: string;
@@ -208,7 +136,7 @@ export function MissionsRow({
     </div>
   );
 
-  // Framed like the formule cards, no fill. Bottom padding counts the last mission's own.
+  // Bottom padding counts the last mission's own.
   const columns = (
     <div
       className={cn(
@@ -307,13 +235,16 @@ export function MissionsRow({
         <>
           {!asideOnBox && aside}
           {/* With an accroche: 40px above it, the grid gap included. */}
-          <div className={cn(accrocheFormules ? "mt-7" : "mt-4", "md:mt-0 md:col-start-2 md:row-start-2")}>
+          <div className={cn(accrocheFormules ? "mt-7" : "mt-4", "min-w-0 md:mt-0 md:col-start-2 md:row-start-2 @container/offre")}>
             {accrocheFormules && (
               <h4 className={cn(accrocheClass, accrocheGap, capTop, "md:mt-6 lg:mt-4")}>{accrocheFormules}</h4>
             )}
-            <FormuleCards formules={formules} voirPlus={voirPlus} voirMoins={voirMoins} />
+            <FormuleCards items={formules} voirPlus={voirPlus} voirMoins={voirMoins} titreAs="h4" />
             {/* As wide as one card: full width, then a third minus the two 1rem gaps. */}
-            <Link to="/contact" className={cn(filledButtonClass, "mt-4 md:mt-6 w-full lg:w-[calc((100%-2rem)/3)]")}>
+            <Link
+              to="/contact"
+              className={cn(filledButtonClass, "mt-4 md:mt-6 w-full px-4 text-center @min-[50rem]/offre:w-[calc((100%-2rem)/3)]")}
+            >
               {lienFormules} →
             </Link>
           </div>

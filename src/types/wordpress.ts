@@ -46,6 +46,10 @@ export interface AccompanimentItem {
   texte: string;
   texte_lien: string;
   cible_lien: string;
+  // Both missing before the backend fields exist.
+  photo?: AcfImage;
+  // Minimal WYSIWYG html, one bullet per line.
+  puces?: string;
 }
 
 export interface HomeAcf {
@@ -111,7 +115,7 @@ export type AtelierBloc = { titre: string } & (
       colonnes?: AcfList<{ titre: string; missions: AcfList<{ libelle: string; definition: string }> }>;
       // definition, texte, puces: minimal WYSIWYG html (bold, italic), or plain text before it. puces: one bullet per line.
       accroche_formules?: string;
-      formules?: AcfList<{ titre: string; texte: string; puces: string }>;
+      formules?: AcfList<{ titre: string; texte: string; puces: string; photo?: AcfImage }>;
       lien_formules?: string;
       voir_plus_formules?: string;
       voir_moins_formules?: string;
