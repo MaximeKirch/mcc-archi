@@ -62,6 +62,9 @@ export function splitLeadingYear(text: string): [string, string] {
   return [year, text.slice(year.length)]
 }
 
+// "1 | Analyse" -> "Analyse": the cards number themselves.
+export const sansNumero = (titre: string) => titre.replace(/^\s*\d{1,2}\s*[|/.)–-]\s+/, "").trim();
+
 const balise = /<[a-z][^>]*>/i;
 
 export const estHtml = (valeur: string) => balise.test(valeur);

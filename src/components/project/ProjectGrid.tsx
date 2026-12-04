@@ -16,8 +16,8 @@ export const carteVar = "lg:[--carte:max(260px,calc((100svh_-_515px)_*_0.85))]";
 // Page wide enough for three such cards.
 export const largeurPage =
   "lg:max-w-[max(80rem,calc(3_*_var(--carte)_+_4rem))] min-[120rem]:max-w-[max(1800px,calc(3_*_var(--carte)_+_4rem))]";
-// Home columns: three cards of --carte, outer ones on the page edges. Reused under the projects.
-export const colonnesAccueil =
+// Home columns: three cards of --carte, outer ones on the page edges. The formules below repeat them.
+const colonnesAccueil =
   "grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 lg:grid-cols-[repeat(3,min(calc((100%_-_4rem)_/_3),var(--carte)))] lg:justify-between";
 // Tall screens: width caps the cards below --carte, so row 2 drops by the missing image height.
 const fitScreenClass =
