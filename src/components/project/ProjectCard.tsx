@@ -3,17 +3,16 @@ import type WordPressProject from "#/types/wordpress.ts";
 
 interface ProjectCardProps {
   project: WordPressProject;
-  priority?: boolean;
 }
 
-export function ProjectCard({ project, priority = false }: ProjectCardProps) {
+export function ProjectCard({ project }: ProjectCardProps) {
   const city = project.acf.architecture_localisation.split(',')[0];
 
   return (
     <Link
       to="/projets/$slug"
       params={{ slug: project.slug }}
-      className="js-project-card group no-underline text-inherit flex flex-col"
+      className="group no-underline text-inherit flex flex-col"
     >
       <article className="flex flex-col h-full">
         <div className="aspect-[8.5/10] w-full bg-neutral-100 overflow-hidden relative rounded-sm shadow-sm border border-neutral-200/40">
@@ -22,8 +21,7 @@ export function ProjectCard({ project, priority = false }: ProjectCardProps) {
               src={project.acf.architecture_cover_image}
               alt={project.acf.title}
               className="object-cover w-full h-full group-hover:scale-[1.03] transition-[scale,filter] duration-700 ease-out grayscale-[30%] group-hover:grayscale-0 lg:group-hover:grayscale"
-              loading={priority ? "eager" : "lazy"}
-              fetchPriority={priority ? "high" : undefined}
+              loading="lazy"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-neutral-400 font-mono text-xs">
@@ -52,7 +50,6 @@ export function ProjectCard({ project, priority = false }: ProjectCardProps) {
           </div>
 
           <div className="flex items-center justify-between pt-1 mt-1 border-t border-line-kaki text-[11px] font-mono text-neutral-400">
-            {/* Keeps its line when empty: the home grid is sized for it. */}
             <span className="min-h-[1lh]">
               {project.acf.architecture_surface ? `${project.acf.architecture_surface} m²` : null}
             </span>

@@ -56,6 +56,12 @@ export function sectionIds(sections: { titre: string; ancre: string }[]): string
   })
 }
 
+// Id of the first "projets" section on /portfolio, or null.
+export function projetsAncre(sections: ({ acf_fc_layout: string } & { titre: string; ancre: string })[]): string | null {
+  const i = sections.findIndex((s) => s.acf_fc_layout === 'projets')
+  return i === -1 ? null : sectionIds(sections)[i]
+}
+
 // "2019-2021 - Licence" -> ["2019-2021", " - Licence"]; no leading year -> ["", text].
 export function splitLeadingYear(text: string): [string, string] {
   const year = /^\s*\d{4}(?:\s*[-–/]\s*\d{4})?(?!\d)/.exec(text)?.[0] ?? ''

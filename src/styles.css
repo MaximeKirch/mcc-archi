@@ -235,3 +235,20 @@ body {
     radial-gradient(circle 62.5cqw at 50% 62.5cqw, #000 calc(100% - 0.5px), transparent) no-repeat,
     linear-gradient(#000 0 0) 0 25cqw / 100% 100% no-repeat;
 }
+
+/* Home project strip: two identical groups, slide one group's width. */
+@keyframes marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+
+.marquee-track {
+  animation: marquee var(--marquee-dur, 100s) linear infinite;
+}
+
+@media (hover: hover) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
