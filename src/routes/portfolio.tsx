@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { siteConfig } from "#/config/site.ts";
 import { seoHead } from "#/lib/seo.ts";
-import { normalizeImage } from "#/lib/wp.ts";
 import { portfolioPageQueryOptions } from "#/queries/portfolio.ts";
 import { projectsQueryOptions } from "#/queries/projects.ts";
 import { asList } from "#/queries/pages.ts";
@@ -33,7 +32,6 @@ export const Route = createFileRoute("/portfolio")({
       description:
         "Projets d'architecture, recherches, mémoires et savoir-faire de l'atelier Cuccà[sa], en Corse et à Marseille.",
       path: "/portfolio",
-      image: normalizeImage(loaderData?.seo?.photo_hero)?.url,
     }),
   component: PortfolioComponent,
 });
@@ -46,7 +44,7 @@ const DEFAULT_SECTIONS: PortfolioSection[] = [
   { acf_fc_layout: "projets", titre: "Projets & Réalisations", ancre: "projets" },
 ];
 
-// Null when the section has nothing to show.
+// Null when the section has nothing yet: the title still shows.
 function sectionContent(section: PortfolioSection, projets: WordPressProject[]): React.ReactNode {
   switch (section.acf_fc_layout) {
     case "projets":
@@ -88,9 +86,10 @@ function PortfolioComponent() {
   const { data: projets } = useSuspenseQuery(projectsQueryOptions);
 
   const configured = asList(page?.acf.sections);
-  const visible = (configured.length ? configured : DEFAULT_SECTIONS)
-    .map((section) => ({ ...section, content: sectionContent(section, projets) }))
-    .filter((section) => section.content);
+  const visible = (configured.length ? configured : DEFAULT_SECTIONS).map((section) => ({
+    ...section,
+    content: sectionContent(section, projets),
+  }));
   const ids = sectionIds(visible);
   const sections = visible.map((section, i) => ({ ...section, id: ids[i], title: section.titre }));
 

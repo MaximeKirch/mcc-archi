@@ -159,7 +159,6 @@ export type PortfolioSection = AcfSection &
   );
 
 export interface PortfolioAcf {
-  photo_hero: AcfImage;
   sections: AcfList<PortfolioSection>;
   libelles_projet?: Partial<ProjectLabels>;
 }
