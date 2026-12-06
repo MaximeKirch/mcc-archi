@@ -1,7 +1,7 @@
 import type { AccompanimentItem } from "#/types/wordpress.ts";
 import { FormuleCards } from "#/components/formules/FormuleCards.tsx";
 import { normalizeImage } from "#/lib/wp.ts";
-import { lignesDe, sansNumero, texteSeul } from "#/lib/utils.ts";
+import { cn, lignesDe, sansNumero, texteSeul } from "#/lib/utils.ts";
 
 // Drops blank repeater rows, so the title's number only counts real cards.
 export function accompagnementRempli(items: AccompanimentItem[]) {
@@ -13,9 +13,11 @@ export function accompagnementRempli(items: AccompanimentItem[]) {
 export function AccompanimentSection({
   title,
   items,
+  className,
 }: {
   title: string;
   items: AccompanimentItem[];
+  className?: string;
 }) {
   if (!items.length) return null;
 
@@ -28,7 +30,7 @@ export function AccompanimentSection({
   }));
 
   return (
-    <section className="mt-14 md:mt-24">
+    <section className={cn("mt-14 md:mt-24", className)}>
       <div className="border-t border-kaki pt-6">
         <h2 className="font-mono text-lg leading-[26px] tracking-[1.8px] md:text-2xl md:leading-8 md:tracking-[2.4px] font-medium uppercase text-kaki">
           {title}
