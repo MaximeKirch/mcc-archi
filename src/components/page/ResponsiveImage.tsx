@@ -5,6 +5,7 @@ interface ResponsiveImageProps {
   sizes: string;
   className?: string;
   loading?: "eager" | "lazy";
+  ariaHidden?: boolean;
 }
 
 const SIZE_NAMES = ["medium_large", "large", "1536x1536", "2048x2048"];
@@ -14,6 +15,7 @@ export function ResponsiveImage({
   sizes,
   className,
   loading = "lazy",
+  ariaHidden,
 }: ResponsiveImageProps) {
   const candidates = SIZE_NAMES.flatMap((name) => {
     const url = image.sizes[name];
@@ -33,6 +35,7 @@ export function ResponsiveImage({
       width={image.width}
       height={image.height}
       loading={loading}
+      aria-hidden={ariaHidden || undefined}
       className={className}
     />
   );
