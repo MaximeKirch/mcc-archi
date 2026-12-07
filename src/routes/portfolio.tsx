@@ -100,13 +100,8 @@ function PortfolioComponent() {
         cards
         anchors={sectionAnchors(sections)}
       />
-      {sections.map((section, i) => (
-        <Section
-          key={section.id}
-          id={section.id}
-          num={String(i + 1).padStart(2, "0")}
-          title={section.title}
-        >
+      {sections.map((section) => (
+        <Section key={section.id} id={section.id} title={section.title}>
           {section.content}
         </Section>
       ))}
