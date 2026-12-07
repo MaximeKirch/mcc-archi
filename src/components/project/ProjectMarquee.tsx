@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type WordPressProject from "#/types/wordpress.ts";
+import { cn } from "#/lib/utils.ts";
 
 interface ProjectMarqueeProps {
   projects: WordPressProject[];
@@ -7,6 +8,7 @@ interface ProjectMarqueeProps {
   hash?: string;
   // Needs `carteVar` on an ancestor (lg card width).
   priorityFirst?: boolean;
+  className?: string;
 }
 
 const cardWidth = "w-[260px] md:w-[300px] lg:w-[var(--carte)]";
@@ -60,7 +62,7 @@ function MarqueeCard({
   );
 }
 
-export function ProjectMarquee({ projects, hash, priorityFirst = false }: ProjectMarqueeProps) {
+export function ProjectMarquee({ projects, hash, priorityFirst = false, className }: ProjectMarqueeProps) {
   if (!projects.length) return null;
   // Each group must be wider than the column for a seamless loop.
   const reps = Math.max(1, Math.ceil(8 / projects.length));
@@ -84,7 +86,7 @@ export function ProjectMarquee({ projects, hash, priorityFirst = false }: Projec
   );
 
   return (
-    <div className="js-marquee marquee overflow-hidden motion-reduce:overflow-x-auto py-1">
+    <div className={cn("js-marquee marquee overflow-hidden motion-reduce:overflow-x-auto py-1", className)}>
       <div className="marquee-track flex w-max motion-reduce:animate-none">
         {group(false)}
         {group(true)}
