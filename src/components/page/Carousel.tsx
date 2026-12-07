@@ -19,9 +19,9 @@ interface CarouselProps {
 
 const SWIPE_MIN = 50;
 const DESKTOP = "(min-width: 1024px)";
-const pad = (n: number) => String(n).padStart(2, "0");
+export const pad = (n: number) => String(n).padStart(2, "0");
 // Ring drawn inside: the stage clips vertically.
-const button =
+export const controlButton =
   "inline-flex items-center justify-center size-11 rounded text-kaki hover:text-kaki-dark transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-kaki";
 const textClass =
   "texte-riche cesure-mots-longs italic italique-inverse text-[14px] leading-[23px] text-neutral-700";
@@ -227,7 +227,7 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
               type="button"
               data-control="prev"
               aria-label="Diapositive précédente"
-              className={button}
+              className={controlButton}
               onClick={() => go(-1)}
             >
               <ChevronLeft size={24} strokeWidth={1.6} aria-hidden="true" />
@@ -236,7 +236,7 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
               type="button"
               data-control="next"
               aria-label="Diapositive suivante"
-              className={button}
+              className={controlButton}
               onClick={() => go(1)}
             >
               <ChevronRight size={24} strokeWidth={1.6} aria-hidden="true" />

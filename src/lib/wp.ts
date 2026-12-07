@@ -22,3 +22,11 @@ export function normalizeImage(
   );
   return { ...image, url: normalizeUrl(image.url) as string, sizes };
 }
+
+// A gallery field, or a single image field not yet turned into one.
+export function normalizeImages(
+  value: WordPressImage[] | WordPressImage | false | "" | null | undefined,
+): WordPressImage[] {
+  const list = Array.isArray(value) ? value : [value];
+  return list.map((image) => normalizeImage(image || null)).filter((image) => image !== null);
+}

@@ -138,7 +138,8 @@ export interface RechercheFiche {
   annee: string;
   etiquette: string;
   pdf: { url: string; filename: string } | false | null;
-  couverture: AcfImage;
+  // Gallery; a single image before the backend change.
+  couverture: AcfList<WordPressImage> | AcfImage;
   resume: string;
 }
 
@@ -147,7 +148,7 @@ export interface SavoirFaireFiche {
   dates: string;
   etiquette: string;
   lieu: string;
-  photo: AcfImage;
+  photo: AcfList<WordPressImage> | AcfImage;
   description: string;
 }
 
