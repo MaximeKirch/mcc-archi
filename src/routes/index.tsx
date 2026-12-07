@@ -51,6 +51,9 @@ function HomeComponent() {
       if (prefersReducedMotion()) return;
       // Paused: starts when the intro (if any) fades out.
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } });
+      // The strip scrolls only once it has dropped in.
+      const track = gsap.utils.toArray<HTMLElement>(".marquee-track", containerRef.current);
+      gsap.set(track, { animationPlayState: "paused" });
 
       tl.from(".js-header-title", {
         y: -30,
@@ -62,7 +65,14 @@ function HomeComponent() {
           y: -30,
           opacity: 0,
           duration: 1.2,
-          stagger: 0.15,
+          // Runs for each element.
+          stagger: {
+            each: 0.15,
+            onComplete(this: gsap.core.Tween) {
+              if (this.targets<HTMLElement>()[0].classList.contains("js-marquee"))
+                gsap.set(track, { clearProps: "animationPlayState" });
+            },
+          },
         },
         "-=0.8",
       )
@@ -107,7 +117,7 @@ function HomeComponent() {
               <h2 className="js-header-fade text-kaki leading-none [text-box:trim-both_cap_alphabetic] text-sm md:text-2xl mb-8 mt-4 lg:mt-0 tracking-widest uppercase font-mono font-medium">
                 {labels.titre_projets}
               </h2>
-              <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst />
+              <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst className="js-header-fade" />
             </div>
           </div>
           {/* lg: second screen = missions + wall, the wall centred in what is left. */}
