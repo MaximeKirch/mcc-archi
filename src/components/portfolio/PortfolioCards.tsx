@@ -1,15 +1,15 @@
-import { normalizeImage, normalizeUrl } from "#/lib/wp.ts";
+import { normalizeImages, normalizeUrl } from "#/lib/wp.ts";
 import type {
   RechercheFiche,
   SavoirFaireFiche,
   WordPressImage,
 } from "#/types/wordpress.ts";
 import { RichText } from "#/components/page/Section.tsx";
-import { ResponsiveImage } from "#/components/page/ResponsiveImage.tsx";
+import { PhotoCarousel } from "#/components/page/PhotoCarousel.tsx";
 import { TextLink } from "#/components/page/TextLink.tsx";
 
 interface CardProps {
-  image: WordPressImage | null;
+  images: WordPressImage[];
   imageClass: string;
   sizes: string;
   meta: [string, string];
@@ -18,17 +18,17 @@ interface CardProps {
   children?: React.ReactNode;
 }
 
-function Card({ image, imageClass, sizes, meta, title, text, children }: CardProps) {
+function Card({ images, imageClass, sizes, meta, title, text, children }: CardProps) {
   return (
     <article>
-      {image && (
-        <ResponsiveImage
-          image={image}
-          sizes={sizes}
-          className={`w-full object-cover rounded-lg ${imageClass}`}
-        />
-      )}
-      <div className="flex justify-between gap-4 mt-3 md:mt-3.5 font-mono text-[11px] tracking-[0.9px] uppercase text-neutral-500">
+      <PhotoCarousel
+        images={images}
+        sizes={sizes}
+        imageClass={imageClass}
+        label={title ? `Photos : ${title}` : "Photos"}
+      />
+      {/* Under the arrows' row, its own padding already makes the gap. */}
+      <div className={`flex justify-between gap-4 ${images.length > 1 ? "mt-1" : "mt-3 md:mt-3.5"} font-mono text-[11px] tracking-[0.9px] uppercase text-neutral-500`}>
         <span>{meta[0]}</span>
         <span>{meta[1]}</span>
       </div>
@@ -53,7 +53,7 @@ export function RechercheCard({
   const pdf = fiche.pdf ? normalizeUrl(fiche.pdf.url) : false;
   return (
     <Card
-      image={normalizeImage(fiche.couverture)}
+      images={normalizeImages(fiche.couverture)}
       imageClass="aspect-[3/2]"
       sizes="(min-width: 768px) 624px, 100vw"
       meta={[fiche.etiquette, fiche.annee]}
@@ -72,7 +72,7 @@ export function RechercheCard({
 export function SavoirFaireCard({ fiche }: { fiche: SavoirFaireFiche }) {
   return (
     <Card
-      image={normalizeImage(fiche.photo)}
+      images={normalizeImages(fiche.photo)}
       imageClass="aspect-[4/3]"
       sizes="(min-width: 1024px) 405px, (min-width: 768px) 50vw, 100vw"
       meta={[fiche.etiquette, fiche.dates]}
