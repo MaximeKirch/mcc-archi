@@ -11,12 +11,25 @@ interface PageHeroProps {
   cards?: boolean;
 }
 
+// Left side bearing of Manrope 600 capitals, in em (others: 0.07).
+const APPROCHE: Record<string, number> = { A: 0.02, Æ: 0.02, C: 0.03, G: 0.03, O: 0.03, Q: 0.03, Œ: 0.03, S: 0.04, Z: 0.05, I: 0.08, L: 0.08, J: 0, V: 0, Y: 0, T: 0.01, W: 0.01, X: 0.01 };
+
+// Pulls the first letter's stem onto the column edge; accents ignored.
+export function approche(titre: string): number {
+  const lettre = titre.trim().normalize("NFD").charAt(0).toLocaleUpperCase("fr-FR");
+  return APPROCHE[lettre] ?? 0.07;
+}
+
 function HeroTitle({ title }: { title: string }) {
   return (
-    // Trim box to cap height; clip-path lets accents overflow the top.
+    // Trim box to cap height.
     <h1 className="drop-in mt-6 md:mt-12 text-[44px] leading-[52px] tracking-[-2px] md:text-7xl md:leading-[86px] md:tracking-[-3.6px] font-semibold uppercase text-kaki [font-kerning:none] [text-box:trim-both_cap_alphabetic]">
       {title.split(" ").map((word, i) => (
-        <span key={i} className={`inline-block [clip-path:inset(-0.4em_0_-0.05em_0)] [text-box:trim-both_cap_alphabetic] ${i === 0 ? "-ml-[0.04em]" : ""} mr-[0.3em] last:mr-0`}>
+        <span
+          key={i}
+          className="inline-block [text-box:trim-both_cap_alphabetic] mr-[0.3em] last:mr-0"
+          style={i === 0 ? { marginLeft: `-${approche(title)}em` } : undefined}
+        >
           <span className="inline-block [text-box:trim-both_cap_alphabetic]">{word}</span>
         </span>
       ))}

@@ -16,6 +16,7 @@ import { ProjectMarquee } from "#/components/project/ProjectMarquee.tsx";
 import { portfolioPageQueryOptions } from "#/queries/portfolio.ts";
 import { cn, projetsAncre } from "#/lib/utils.ts";
 import { AccompanimentSection, accompagnementRempli } from "#/components/home/AccompanimentSection.tsx";
+import { MurValeurs, motsDuMur } from "#/components/home/MurValeurs.tsx";
 import { IntroLogo } from "#/components/intro/IntroLogo.tsx";
 import { onIntroReveal } from "#/components/intro/intro-state.ts";
 
@@ -109,7 +110,8 @@ function HomeComponent() {
               <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst />
             </div>
           </div>
-          <div className={cn("max-w-7xl min-[120rem]:max-w-[1800px] mx-auto", largeurPage)}>
+          {/* lg: second screen = missions + wall, the wall centred in what is left. */}
+          <div className={cn("max-w-7xl min-[120rem]:max-w-[1800px] mx-auto flex flex-col lg:min-h-svh", largeurPage)}>
             <AccompanimentSection
               className="lg:mt-0"
               title={titreAvecNombre(
@@ -118,6 +120,7 @@ function HomeComponent() {
               )}
               items={accompagnement}
             />
+            <MurValeurs mots={motsDuMur(asList(page?.acf.mots_cles))} className="mt-12 md:mt-16 lg:mt-0 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-6" />
           </div>
         </main>
         <SiteFooter className={cn("pb-6 md:pb-4", largeurPage)} />

@@ -57,6 +57,8 @@ export interface HomeAcf {
   // Moved out of `libelles` into the Contenu tab; the old value still counts.
   titre_accompagnement?: string;
   accompagnement: AcfList<AccompanimentItem>;
+  // Words carved on the wall under the missions, most important first.
+  mots_cles?: AcfList<{ mot?: string }>;
   libelles?: Partial<HomeLabels>;
 }
 
