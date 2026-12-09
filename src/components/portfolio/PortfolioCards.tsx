@@ -69,12 +69,22 @@ export function RechercheCard({
   );
 }
 
-export function SavoirFaireCard({ fiche }: { fiche: SavoirFaireFiche }) {
+export function SavoirFaireCard({
+  fiche,
+  wide,
+}: {
+  fiche: SavoirFaireFiche;
+  wide?: boolean;
+}) {
   return (
     <Card
       images={normalizeImages(fiche.photo)}
       imageClass="aspect-[4/3]"
-      sizes="(min-width: 1024px) 405px, (min-width: 768px) 50vw, 100vw"
+      sizes={
+        wide
+          ? "(min-width: 768px) 624px, 100vw"
+          : "(min-width: 1024px) 405px, (min-width: 768px) 50vw, 100vw"
+      }
       meta={[fiche.etiquette, fiche.dates]}
       title={fiche.titre}
       text={fiche.description}

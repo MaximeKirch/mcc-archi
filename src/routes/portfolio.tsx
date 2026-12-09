@@ -69,9 +69,11 @@ function sectionContent(section: PortfolioSection, projets: WordPressProject[]):
       const fiches = asList(section.fiches);
       if (!fiches.length) return null;
       return (
-        <div className={`${gridSpacing} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8`}>
+        <div
+          className={`${gridSpacing} grid grid-cols-1 md:grid-cols-2 ${fiches.length === 2 ? "" : "lg:grid-cols-3"} gap-8`}
+        >
           {fiches.map((fiche, i) => (
-            <SavoirFaireCard key={i} fiche={fiche} />
+            <SavoirFaireCard key={i} fiche={fiche} wide={fiches.length === 2} />
           ))}
         </div>
       );
