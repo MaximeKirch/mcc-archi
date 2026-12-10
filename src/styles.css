@@ -131,7 +131,7 @@ body {
   }
 }
 
-/* Missions accordion (atelier). */
+/* Minimal WYSIWYG content. */
 @layer components {
   /* Old textarea: a blank line between paragraphs. The editor's Enter is a <br>. */
   .texte-minimal > * + * {
@@ -158,67 +158,6 @@ body {
   /* Italic text: the italic button sets a passage back to roman. */
   .italique-inverse :is(em, i) {
     font-style: normal;
-  }
-  .mission {
-    --accent: var(--color-kaki);
-    color: #404040;
-  }
-  /* Open: white on solid kaki, contrast 6.9:1. */
-  .mission[aria-expanded="true"] {
-    --accent: #fafafa;
-    color: var(--accent);
-  }
-  .mission-mot {
-    padding: 2px 6px;
-    margin-left: -6px;
-    border-radius: 4px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    transition: background-color 150ms;
-  }
-  .mission[aria-expanded="true"] .mission-mot,
-  .mission-pastille {
-    background-color: var(--color-kaki);
-    color: #fafafa;
-  }
-  .mission:focus-visible {
-    outline: 2px solid var(--color-kaki);
-    outline-offset: 2px;
-  }
-  .mission-ch {
-    display: inline-block;
-    vertical-align: -2px;
-    margin-left: 6px;
-    color: var(--accent);
-    transition: transform 150ms;
-  }
-  .mission[aria-expanded="true"] .mission-ch {
-    transform: rotate(90deg);
-  }
-  /* Underline drawn left to right, text only. */
-  .mission-u {
-    background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0 1px;
-    padding-bottom: 2px;
-    transition: background-size 250ms ease;
-  }
-  /* No underline once open: the fill says it. */
-  .mission:focus-visible .mission-u {
-    background-size: 100% 1px;
-  }
-  @media (hover: hover) {
-    .mission:not([aria-expanded="true"]):hover {
-      color: var(--color-kaki);
-    }
-    .mission:not([aria-expanded="true"]):hover .mission-u {
-      background-size: 100% 1px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mission-ch,
-    .mission-u,
-    .mission-mot {
-      transition: none;
-    }
   }
 }
 
