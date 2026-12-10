@@ -114,13 +114,16 @@ export type AtelierBloc = { titre: string } & (
   | {
       acf_fc_layout: "missions";
       accroche?: string;
+      // Card layout (blocks with formules).
+      grand_titre?: string;
+      introduction?: string;
+      conclusion?: string;
+      libelle_focus?: string;
+      aide_definition?: string;
       colonnes?: AcfList<{ titre: string; missions: AcfList<{ libelle: string; definition: string }> }>;
-      // definition, texte, puces: minimal WYSIWYG html (bold, italic), or plain text before it. puces: one bullet per line.
-      accroche_formules?: string;
-      formules?: AcfList<{ titre: string; texte: string; puces: string; photo?: AcfImage }>;
+      // definition, texte: minimal WYSIWYG html (bold, italic), or plain text before it.
+      formules?: AcfList<{ titre: string; texte: string; photo?: AcfImage }>;
       lien_formules?: string;
-      voir_plus_formules?: string;
-      voir_moins_formules?: string;
     }
   | { acf_fc_layout: "encadre"; texte: string; texte_bouton: string; email: string }
 );
