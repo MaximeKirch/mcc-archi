@@ -21,7 +21,7 @@ export const CONTACT_LABELS = {
   profil_agence: "Professionnel(s)",
   champ_message: "Votre demande",
   champ_placeholder_message:
-    "Dites-nous en plus sur vos besoins ou votre projet : type de mission souhaitée, localisation, surface, calendrier, budget…",
+    "Dites-nous en plus sur vos besoins ou votre projet : type de mission souhaitée, intervention envisagée, localisation, surface, calendrier, budget…",
   bouton: "Envoyer le message",
   mention_donnees: "Vos données nous servent uniquement à vous répondre.",
   confirmation:

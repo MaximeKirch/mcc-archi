@@ -168,9 +168,9 @@ export function MissionCards({
                   </h5>
                 )}
                 <ul>
-                  {missions.map(({ libelle, definition, index, numero }) => {
+                  {missions.map(({ libelle, definition, index, numero }, i) => {
                     const court = sansParentheses(libelle);
-                    const row = cn(index % 4 !== 0 && "border-t", dark ? "border-cream/30" : "border-line-kaki/60");
+                    const row = cn(i > 0 && "border-t", dark ? "border-cream/30" : "border-line-kaki/60");
                     const text = "flex-1 min-w-0 text-[15px] leading-5 lg:text-[13.5px]";
                     if (!definition) {
                       return (
