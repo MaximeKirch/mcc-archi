@@ -2,11 +2,11 @@ import { useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { cn, texteMinimalHtml } from "#/lib/utils.ts";
-import { livrablesDe } from "#/lib/livrables.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
 import { accrocheClass, capTopDown, rowBase, rowLabel } from "./Section.tsx";
 import { filledButtonClass } from "./buttonStyles.ts";
 import type { Mission, MissionColumn } from "./MissionAccordion.tsx";
+import { FocusMission, Html, roman } from "./FocusMission.tsx";
 import type { WordPressImage } from "#/types/wordpress.ts";
 
 export interface CarteOffre {
@@ -33,33 +33,8 @@ type Numbered = Mission & { index: number; numero: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-const mono = "font-mono uppercase tracking-[1.4px] text-kaki";
-
-function Html({ html, className }: { html: string; className?: string }) {
-  return <div className={cn("texte-minimal", className)} dangerouslySetInnerHTML={{ __html: html }} />;
-}
-
-function Focus({ mission, libelle }: { mission: Numbered; libelle: string }) {
-  const { texte, livrables } = livrablesDe(mission.definition);
-  return (
-    <>
-      <p className="mt-2 text-[21px] leading-[27px] font-bold tracking-[-0.5px] break-words uppercase text-neutral-900">
-        <span className="text-kaki">{mission.numero}.</span> {mission.libelle}
-      </p>
-      <Html html={texte} className="mt-3.5 text-sm leading-[23px] text-neutral-800" />
-      {livrables.length > 0 && (
-        <>
-          <p className="mt-5 mb-2 text-xs font-bold uppercase text-neutral-900">{libelle}</p>
-          <ul className="list-disc pl-[17px] text-[13px] leading-5 text-neutral-800">
-            {livrables.map((livrable, i) => (
-              <li key={i} className="mb-1.5" dangerouslySetInnerHTML={{ __html: livrable }} />
-            ))}
-          </ul>
-        </>
-      )}
-    </>
-  );
-}
+// Cards drop what is in parentheses; the definition keeps the full title.
+const sansParentheses = (libelle: string) => libelle.replace(/\s*\([^()]*\)/g, "").trim() || libelle;
 
 function Photo({ image }: { image: WordPressImage | null }) {
   if (!image) {
@@ -95,8 +70,8 @@ export function MissionCards({
   cartes,
   conclusion,
   lien = "Discuter de votre projet",
-  libelleFocus = "Focus mission",
-  aide = "Sélectionnez une mission ci-contre pour afficher sa définition.",
+  libelleFocus,
+  aide,
 }: MissionCardsProps) {
   const baseId = useId();
   let next = 0;
@@ -136,15 +111,13 @@ export function MissionCards({
         className="relative hidden self-stretch lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-5 lg:block"
       >
         {/* Out of the flow: a long definition never pushes the button down. */}
-        <div className="absolute inset-x-0 top-0 border-l-[3px] border-kaki pl-5">
-          <p className={cn(mono, "text-xs leading-[18px]")}>{libelleFocus}</p>
-          {opened && openIndex !== null && (
-            <div role="region" aria-labelledby={buttonId(openIndex)}>
-              <Focus mission={opened} libelle="Livrables :" />
-            </div>
-          )}
-          <p className="mt-[22px] text-xs leading-[18px] text-neutral-600">{aide}</p>
-        </div>
+        <FocusMission
+          mission={opened}
+          buttonId={openIndex === null ? "" : buttonId(openIndex)}
+          titre={libelleFocus}
+          aide={aide}
+          className="absolute inset-x-0 top-0"
+        />
       </div>
 
       <ul className="mt-2.5 flex flex-col gap-4 md:col-span-2 md:mt-5 md:max-w-[560px] lg:col-span-1 lg:col-start-2 lg:row-start-2 lg:grid lg:max-w-none lg:grid-cols-3 lg:gap-y-0">
@@ -186,7 +159,7 @@ export function MissionCards({
                 )}
               </div>
               <div className="px-5 pt-3 lg:px-[18px]">
-                {carte?.texte && <Html html={texteMinimalHtml(carte.texte)} className="text-sm leading-[21px]" />}
+                {carte?.texte && <Html html={texteMinimalHtml(carte.texte)} className="texte-justifie text-sm leading-[21px]" />}
               </div>
               <div className="px-5 pt-[22px] pb-4 lg:px-[18px]">
                 {listeTitre && (
@@ -196,13 +169,14 @@ export function MissionCards({
                 )}
                 <ul>
                   {missions.map(({ libelle, definition, index, numero }) => {
+                    const court = sansParentheses(libelle);
                     const row = cn("border-t", dark ? "border-cream/30" : "border-line-kaki/60");
                     const text = "flex-1 min-w-0 text-[15px] leading-5 lg:text-[13.5px]";
                     if (!definition) {
                       return (
                         <li key={index} className={cn(row, "flex min-h-11 items-center py-2 font-medium")}>
                           <span className={text}>
-                            {numero}. {libelle}
+                            {numero}. {court}
                           </span>
                         </li>
                       );
@@ -224,7 +198,7 @@ export function MissionCards({
                           )}
                         >
                           <span className={text}>
-                            {numero}. {libelle}
+                            {numero}. {court}
                           </span>
                           {open ? (
                             <span aria-hidden="true" className="mx-0.5 size-2.5 shrink-0 rounded-full bg-current" />
@@ -244,9 +218,10 @@ export function MissionCards({
                           hidden={!open}
                           className="pt-0.5 pb-4 pl-3.5 lg:hidden"
                         >
+                          {court !== libelle && <p className="mb-1.5 text-[13px] leading-5 font-bold">{libelle}</p>}
                           <Html
                             html={texteMinimalHtml(definition)}
-                            className="italique-inverse text-[13px] leading-[22px] italic [&_h4]:text-current"
+                            className={cn(roman, "text-[13px] leading-[22px] [&_h4]:text-current")}
                           />
                         </div>
                       </li>
