@@ -62,4 +62,13 @@ describe("MissionCards", () => {
     expect(screen.getByText("Unique.")).toBeTruthy();
     expect(screen.getByRole("link").getAttribute("href")).toBe("/contact");
   });
+
+  it("hides the parentheses on the card, not in the definition", () => {
+    const missions = [{ libelle: "Esquisse (ESQ)", definition: "<p>Hypothèses.</p>" }];
+    const { container } = render(<MissionCards colonnes={[{ titre: "", missions }]} cartes={cartes} />);
+    expect(screen.getByRole("button").textContent).toBe("01. Esquisse");
+    expect(aside(container).textContent).toContain("01. Esquisse (ESQ)");
+    // Below lg, the unfolded definition carries the full title.
+    expect(screen.getAllByRole("region").every((r) => r.textContent?.includes("Esquisse (ESQ)"))).toBe(true);
+  });
 });
