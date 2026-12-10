@@ -20,17 +20,15 @@ interface FocusMissionProps {
 export function FocusMission({
   mission,
   buttonId,
-  titre = "Focus mission",
   aide = "Sélectionnez une mission ci-contre pour afficher sa définition.",
   className,
 }: FocusMissionProps) {
   const { texte, livrables } = livrablesDe(mission?.definition ?? "");
   return (
     <div className={cn("border-l-[3px] border-kaki pl-5", className)}>
-      <p className="font-mono text-xs leading-[18px] uppercase tracking-[1.4px] text-kaki">{titre}</p>
       {mission && (
         <div role="region" aria-labelledby={buttonId}>
-          <p className="mt-2 text-[21px] leading-[27px] font-bold tracking-[-0.5px] break-words uppercase text-neutral-900">
+          <p className="text-[21px] leading-[27px] font-bold tracking-[-0.5px] break-words uppercase text-neutral-900 [text-box:trim-start_cap_alphabetic]">
             {mission.numero && <span className="text-kaki">{mission.numero}. </span>}
             {mission.libelle}
           </p>
@@ -47,7 +45,7 @@ export function FocusMission({
           )}
         </div>
       )}
-      <p className="mt-[22px] text-xs leading-[18px] text-neutral-600">{aide}</p>
+      <p className="mt-[22px] first:mt-0 text-xs leading-[18px] text-neutral-600">{aide}</p>
     </div>
   );
 }
