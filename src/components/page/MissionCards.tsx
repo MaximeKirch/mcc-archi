@@ -161,16 +161,16 @@ export function MissionCards({
               <div className="px-5 pt-3 lg:px-[18px]">
                 {carte?.texte && <Html html={texteMinimalHtml(carte.texte)} className="texte-justifie text-sm leading-[21px]" />}
               </div>
-              <div className="px-5 pt-[22px] pb-4 lg:px-[18px]">
+              <div className="px-5 pt-4 lg:px-[18px]">
                 {listeTitre && (
-                  <h5 className={cn("mb-2.5 text-xs leading-[17px] font-bold uppercase", !dark && "text-kaki")}>
+                  <h5 className={cn("mb-0 text-xs leading-[17px] font-bold uppercase", !dark && "text-kaki")}>
                     {listeTitre}
                   </h5>
                 )}
                 <ul>
                   {missions.map(({ libelle, definition, index, numero }) => {
                     const court = sansParentheses(libelle);
-                    const row = cn("border-t", dark ? "border-cream/30" : "border-line-kaki/60");
+                    const row = cn(index % 4 !== 0 && "border-t", dark ? "border-cream/30" : "border-line-kaki/60");
                     const text = "flex-1 min-w-0 text-[15px] leading-5 lg:text-[13.5px]";
                     if (!definition) {
                       return (
