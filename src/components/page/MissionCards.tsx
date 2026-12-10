@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { cn, texteMinimalHtml } from "#/lib/utils.ts";
 import { livrablesDe } from "#/lib/livrables.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
-import { accrocheClass, rowBase } from "./Section.tsx";
+import { accrocheClass, capTopDown, rowBase, rowLabel, titleGap } from "./Section.tsx";
 import { filledButtonClass } from "./buttonStyles.ts";
 import type { Mission, MissionColumn } from "./MissionAccordion.tsx";
 import type { WordPressImage } from "#/types/wordpress.ts";
@@ -113,16 +113,17 @@ export function MissionCards({
   const asideId = `${baseId}-definition`;
 
   return (
-    <div className={cn(rowBase, "lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-x-12 lg:items-start")}>
-      <header className="lg:col-start-2">
-        {surtitre && <p className={cn(mono, "text-xs leading-5 md:text-[13px]")}>{surtitre}</p>}
+    <div className={cn(rowBase, "md:grid md:grid-cols-[240px_minmax(0,1fr)] md:gap-x-12 md:items-start")}>
+      {/* Label and title share the same cap top, like the other rows. */}
+      {surtitre && <p className={cn(rowLabel, "mb-3.5 md:mb-0", capTopDown)}>{surtitre}</p>}
+      <header className={cn("md:col-start-2 md:row-start-1", capTopDown)}>
         {titre && (
-          <h3 className={cn(accrocheClass, "mt-2.5 md:mt-3.5 text-balance")}>
+          <h3 className={cn(accrocheClass, titleGap, "text-balance")}>
             {titre}
           </h3>
         )}
         {introduction && (
-          <p className="texte-justifie mt-3 md:mt-3.5 max-w-[760px] text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700">
+          <p className="texte-justifie max-w-[760px] text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700">
             {introduction}
           </p>
         )}
@@ -131,7 +132,7 @@ export function MissionCards({
       <div
         id={asideId}
         aria-live="polite"
-        className="relative hidden self-stretch lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-12 lg:block"
+        className="relative hidden self-stretch lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-10 lg:block"
       >
         {/* Out of the flow: a long definition never pushes the button down. */}
         <div className="absolute inset-x-0 top-0 border-l-[3px] border-kaki pl-5">
@@ -145,7 +146,7 @@ export function MissionCards({
         </div>
       </div>
 
-      <ul className="mt-7 flex flex-col gap-4 md:max-w-[560px] lg:col-start-2 lg:row-start-2 lg:mt-12 lg:grid lg:max-w-none lg:grid-cols-3 lg:gap-y-0">
+      <ul className="mt-7 flex flex-col gap-4 md:col-span-2 md:max-w-[560px] lg:col-span-1 lg:col-start-2 lg:row-start-2 lg:mt-10 lg:grid lg:max-w-none lg:grid-cols-3 lg:gap-y-0">
         {numbered.map((missions, c) => {
           const carte = cartes[c];
           // Every third card is solid kaki.
@@ -258,7 +259,7 @@ export function MissionCards({
       </ul>
 
       {/* Same columns as the cards: the button is as wide as the third one. */}
-      <div className="mt-7 flex flex-col gap-4 md:max-w-[560px] lg:col-start-2 lg:mt-8 lg:grid lg:max-w-none lg:grid-cols-3 lg:items-center">
+      <div className="mt-7 flex flex-col gap-4 md:col-span-2 md:max-w-[560px] lg:col-span-1 lg:col-start-2 lg:mt-8 lg:grid lg:max-w-none lg:grid-cols-3 lg:items-center">
         {conclusion && <p className="text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700 lg:col-span-2">{conclusion}</p>}
         <Link to="/contact" className={cn(filledButtonClass, "px-4 text-center lg:col-start-3")}>
           {lien} →
