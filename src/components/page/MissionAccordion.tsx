@@ -1,11 +1,6 @@
 import { useId, useState } from "react";
 import { cn, texteMinimalHtml } from "#/lib/utils.ts";
 import { accrocheClass, capTop, rowBase, rowLabel } from "./Section.tsx";
-import { Link } from "@tanstack/react-router";
-import { filledButtonClass } from "./buttonStyles.ts";
-import { FormuleCards } from "#/components/formules/FormuleCards.tsx";
-import type { WordPressImage } from "#/types/wordpress.ts";
-
 export interface Mission {
   libelle: string;
   definition: string;
@@ -14,13 +9,6 @@ export interface Mission {
 export interface MissionColumn {
   titre: string;
   missions: Mission[];
-}
-
-export interface Formule {
-  titre: string;
-  texte: string;
-  puces: string[];
-  photo: WordPressImage | null;
 }
 
 // Html cleaned by WordPress (plain text is escaped).
@@ -70,25 +58,11 @@ interface MissionsRowProps {
   label: string;
   accroche?: string;
   colonnes: MissionColumn[];
-  formules?: Formule[];
-  accrocheFormules?: string;
-  lienFormules?: string;
-  voirPlus?: string;
-  voirMoins?: string;
 }
 
-// Desktop (lg): grid stays still, the open definition shows in the label column.
+// Blocks without cards. Desktop (lg): grid stays still, the open definition shows in the label column.
 // Below lg: classic accordion, definition under its mission.
-export function MissionsRow({
-  label,
-  accroche,
-  colonnes,
-  formules = [],
-  accrocheFormules,
-  lienFormules = "Discuter de votre projet",
-  voirPlus = "Voir plus",
-  voirMoins = "Voir moins",
-}: MissionsRowProps) {
+export function MissionsRow({ label, accroche, colonnes }: MissionsRowProps) {
   const baseId = useId();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const all = colonnes.flatMap((colonne) => colonne.missions);
@@ -101,27 +75,12 @@ export function MissionsRow({
     })),
   }));
   const opened = openIndex === null ? null : all[openIndex];
-  const hasFormules = formules.length > 0;
   const hasHeaders = colonnes.some((colonne) => colonne.titre);
   const buttonId = (i: number) => `${baseId}-mission-${i}`;
   const asideId = `${baseId}-definition`;
 
-  // With an accroche, the label sits above the box: the definition can line up with the box top.
-  const asideOnBox = hasFormules && !!accroche;
-
   const aside = (
-    <div
-      id={asideId}
-      aria-live="polite"
-      className={cn(
-        "hidden lg:block",
-        asideOnBox
-          ? "lg:absolute lg:top-0 lg:right-full lg:mr-12 lg:w-[240px]"
-          : hasFormules
-            ? "lg:col-start-1 lg:row-start-2"
-            : "mt-4",
-      )}
-    >
+    <div id={asideId} aria-live="polite" className="hidden lg:block mt-4">
       {opened && openIndex !== null && (
         <div role="region" aria-labelledby={buttonId(openIndex)}>
           <p className="text-base leading-[26px] font-semibold">
@@ -214,42 +173,14 @@ export function MissionsRow({
     >
       <div>
         {label && <h3 className={cn(rowLabel, "mb-3.5 md:mb-0", capTop)}>{label}</h3>}
-        {!hasFormules && aside}
+        {aside}
       </div>
 
       <div className="md:col-start-2 md:row-start-1">
         {/* Half the usual titleGap: 14px, 20px from md. */}
         {accroche && <h4 className={cn(accrocheClass, accrocheGap, capTop)}>{accroche}</h4>}
-        {asideOnBox ? (
-          // Out in the label column (240px + 48px gap), top on the box.
-          <div className="relative">
-            {columns}
-            {aside}
-          </div>
-        ) : (
-          columns
-        )}
+        {columns}
       </div>
-
-      {hasFormules && (
-        <>
-          {!asideOnBox && aside}
-          {/* With an accroche: 40px above it, the grid gap included. */}
-          <div className={cn(accrocheFormules ? "mt-7" : "mt-4", "min-w-0 md:mt-0 md:col-start-2 md:row-start-2 @container/offre")}>
-            {accrocheFormules && (
-              <h4 className={cn(accrocheClass, accrocheGap, capTop, "md:mt-6 lg:mt-4")}>{accrocheFormules}</h4>
-            )}
-            <FormuleCards items={formules} voirPlus={voirPlus} voirMoins={voirMoins} titreAs="h4" />
-            {/* As wide as one card: full width, then a third minus the two 1rem gaps. */}
-            <Link
-              to="/contact"
-              className={cn(filledButtonClass, "mt-4 md:mt-6 w-full px-4 text-center @min-[50rem]/offre:w-[calc((100%-2rem)/3)]")}
-            >
-              {lienFormules} →
-            </Link>
-          </div>
-        </>
-      )}
     </div>
   );
 }

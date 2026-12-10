@@ -6,7 +6,7 @@ import { seoHead } from "#/lib/seo.ts";
 import { normalizeImage } from "#/lib/wp.ts";
 import { atelierPageQueryOptions } from "#/queries/atelier.ts";
 import { asList } from "#/queries/pages.ts";
-import { cn, lignesDe, sectionIds, splitLeadingYear, texteSeul, sansNumero } from "#/lib/utils.ts";
+import { cn, sectionIds, splitLeadingYear, texteSeul, sansNumero } from "#/lib/utils.ts";
 import type { AtelierBloc } from "#/types/wordpress.ts";
 import { PageShell } from "#/components/page/PageShell.tsx";
 import { PageHero } from "#/components/page/PageHero.tsx";
@@ -24,6 +24,7 @@ import { TextLink } from "#/components/page/TextLink.tsx";
 import { filledButtonClass } from "#/components/page/buttonStyles.ts";
 import { Carousel, toHtml } from "#/components/page/Carousel.tsx";
 import { MissionsRow } from "#/components/page/MissionAccordion.tsx";
+import { MissionCards } from "#/components/page/MissionCards.tsx";
 import type { MissionColumn } from "#/components/page/MissionAccordion.tsx";
 
 export const Route = createFileRoute("/atelier")({
@@ -71,10 +72,9 @@ function formulesOf(bloc: AtelierBloc) {
     .map((f) => ({
       titre: sansNumero(f.titre ?? ""),
       texte: texteSeul(f.texte ?? "") ? f.texte.trim() : "",
-      puces: lignesDe(f.puces ?? ""),
       photo: normalizeImage(f.photo),
     }))
-    .filter((f) => f.titre || f.texte || f.puces.length);
+    .filter((f) => f.titre || f.texte || f.photo);
 }
 
 // Null when the block has nothing to show.
@@ -174,16 +174,21 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
     case "missions": {
       const colonnes = colonnesOf(bloc);
       if (!colonnes.length) return null;
+      const cartes = formulesOf(bloc);
+      // With cards filled in WordPress: the card layout, else the plain list.
+      if (!cartes.length)
+        return <MissionsRow label={bloc.titre} accroche={bloc.accroche?.trim()} colonnes={colonnes} />;
       return (
-        <MissionsRow
-          label={bloc.titre}
-          accroche={bloc.accroche?.trim()}
+        <MissionCards
+          surtitre={bloc.titre}
+          titre={bloc.grand_titre?.trim()}
+          introduction={bloc.introduction?.trim()}
           colonnes={colonnes}
-          formules={formulesOf(bloc)}
-          accrocheFormules={bloc.accroche_formules?.trim()}
-          lienFormules={bloc.lien_formules?.trim() || undefined}
-          voirPlus={bloc.voir_plus_formules?.trim() || undefined}
-          voirMoins={bloc.voir_moins_formules?.trim() || undefined}
+          cartes={cartes}
+          conclusion={bloc.conclusion?.trim()}
+          lien={bloc.lien_formules?.trim() || undefined}
+          libelleFocus={bloc.libelle_focus?.trim() || undefined}
+          aide={bloc.aide_definition?.trim() || undefined}
         />
       );
     }
