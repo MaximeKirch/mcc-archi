@@ -24,7 +24,7 @@ export const pad = (n: number) => String(n).padStart(2, "0");
 export const controlButton =
   "inline-flex items-center justify-center size-11 rounded text-kaki hover:text-kaki-dark transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-kaki";
 const textClass =
-  "texte-riche cesure-mots-longs italic italique-inverse text-[14px] leading-[23px] text-neutral-700";
+  "texte-riche cesure-mots-longs text-[14px] leading-[23px] text-neutral-700";
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 

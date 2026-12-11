@@ -60,7 +60,7 @@ describe("Carousel", () => {
     expect(titles[0].nextElementSibling?.firstElementChild?.tagName).toBe("IMG");
   });
 
-  it("puts the caption between counter and arrows, all text in italic", () => {
+  it("puts the caption between counter and arrows, no forced italic", () => {
     const image = { url: "/a.jpg", alt: "", width: 800, height: 800, sizes: {} };
     const withCaption = slides.map((s, i) => ({
       ...s,
@@ -70,7 +70,9 @@ describe("Carousel", () => {
     }));
     const { container } = render(<Carousel slides={withCaption} label="Test" />);
     expect(screen.getByText("Halle de 1920").className).toContain("col-start-2");
-    expect(container.querySelector(".italique-inverse:not([aria-hidden])")?.textContent).toBe("Court droit");
+    const text = container.querySelector(".texte-riche:not([aria-hidden])");
+    expect(text?.textContent).toBe("Court droit");
+    expect(text?.classList.contains("italic")).toBe(false);
   });
 
   it("keeps a short text whole, without Voir plus", () => {
