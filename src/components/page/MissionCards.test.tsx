@@ -49,6 +49,16 @@ describe("MissionCards", () => {
     expect(screen.queryAllByRole("region")).toHaveLength(0);
   });
 
+  it("shows the hint until a click, and again once closed", () => {
+    const { container } = render(<MissionCards colonnes={colonnes} cartes={cartes} aide="Aide." />);
+    expect(aside(container).textContent).toContain("Aide.");
+    const esquisse = screen.getByRole("button", { name: "03. Esquisse" });
+    fireEvent.click(esquisse);
+    expect(aside(container).textContent).not.toContain("Aide.");
+    fireEvent.click(esquisse);
+    expect(aside(container).textContent).toBe("Aide.");
+  });
+
   it("shows a mission without definition as plain text", () => {
     render(<MissionCards colonnes={colonnes} cartes={cartes} />);
     expect(screen.queryByRole("button", { name: /Relevé/ })).toBeNull();

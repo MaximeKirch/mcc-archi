@@ -84,6 +84,7 @@ export function MissionCards({
   const all = numbered.flat();
   const [openIndex, setOpenIndex] = useState<number | null>(() => all.find((m) => m.definition)?.index ?? null);
   const opened = openIndex === null ? null : all[openIndex];
+  const [touched, setTouched] = useState(false);
   const buttonId = (i: number) => `${baseId}-mission-${i}`;
   const asideId = `${baseId}-definition`;
 
@@ -116,6 +117,7 @@ export function MissionCards({
           buttonId={openIndex === null ? "" : buttonId(openIndex)}
           titre={libelleFocus}
           aide={aide}
+          montrerAide={!touched || !opened}
           className="absolute inset-x-0 top-0"
         />
       </div>
@@ -190,7 +192,10 @@ export function MissionCards({
                           id={buttonId(index)}
                           aria-expanded={open}
                           aria-controls={`${panelId} ${asideId}`}
-                          onClick={() => setOpenIndex(open ? null : index)}
+                          onClick={() => {
+                            setTouched(true);
+                            setOpenIndex(open ? null : index);
+                          }}
                           className={cn(
                             "flex min-h-11 w-full cursor-pointer items-center gap-2 py-2 text-left underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2",
                             dark ? "focus-visible:outline-cream" : "focus-visible:outline-kaki",
