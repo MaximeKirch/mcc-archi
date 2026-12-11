@@ -3,7 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Fragment } from "react";
 import { siteConfig } from "#/config/site.ts";
 import { seoHead } from "#/lib/seo.ts";
-import { normalizeImage } from "#/lib/wp.ts";
+import { normalizeImage, normalizeImages } from "#/lib/wp.ts";
+import { BookPreview } from "#/components/page/BookPreview.tsx";
 import { atelierPageQueryOptions } from "#/queries/atelier.ts";
 import { asList } from "#/queries/pages.ts";
 import { cn, sectionIds, splitLeadingYear, texteSeul, sansNumero } from "#/lib/utils.ts";
@@ -193,21 +194,32 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
       );
     }
 
-    case "encadre":
-      if (!bloc.texte) return null;
+    case "encadre": {
+      const pages = normalizeImages(bloc.apercu_pages);
+      if (!bloc.texte && !pages.length) return null;
       return (
-        // Frame removed; its padding stays so the text keeps its place.
-        <div className="p-5 md:px-8 md:py-7 md:flex md:items-center md:justify-between md:gap-6">
-          <p className="texte-justifie text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700">
-            {bloc.texte}
-          </p>
-          {bloc.email && (
-            <a href={`mailto:${bloc.email}`} className={cn(filledButtonClass, "mt-4 md:mt-0 whitespace-nowrap shrink-0")}>
-              {bloc.texte_bouton || "Demander le portfolio"} →
-            </a>
+        <>
+          {pages.length > 0 && (
+            <div className="px-5 md:px-8 mb-2">
+              <BookPreview pages={pages} label="Aperçu du portfolio" />
+            </div>
           )}
-        </div>
+          {bloc.texte && (
+            // Frame removed; its padding stays so the text keeps its place.
+            <div className="p-5 md:px-8 md:py-7 md:flex md:items-center md:justify-between md:gap-6">
+              <p className="texte-justifie text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700">
+                {bloc.texte}
+              </p>
+              {bloc.email && (
+                <a href={`mailto:${bloc.email}`} className={cn(filledButtonClass, "mt-4 md:mt-0 whitespace-nowrap shrink-0")}>
+                  {bloc.texte_bouton || "Demander le portfolio"} →
+                </a>
+              )}
+            </div>
+          )}
+        </>
       );
+    }
 
     default:
       return null;

@@ -125,7 +125,13 @@ export type AtelierBloc = { titre: string } & (
       formules?: AcfList<{ titre: string; texte: string; photo?: AcfImage }>;
       lien_formules?: string;
     }
-  | { acf_fc_layout: "encadre"; texte: string; texte_bouton: string; email: string }
+  | {
+      acf_fc_layout: "encadre";
+      texte: string;
+      texte_bouton: string;
+      email: string;
+      apercu_pages?: WordPressImage[] | false | "";
+    }
 );
 
 export interface AtelierSection extends AcfSection {
