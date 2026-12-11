@@ -13,6 +13,7 @@ interface FocusMissionProps {
   buttonId: string;
   titre?: string;
   aide?: string;
+  montrerAide?: boolean;
   className?: string;
 }
 
@@ -21,6 +22,7 @@ export function FocusMission({
   mission,
   buttonId,
   aide = "Sélectionnez une mission ci-contre pour afficher sa définition.",
+  montrerAide = true,
   className,
 }: FocusMissionProps) {
   const { texte, livrables } = livrablesDe(mission?.definition ?? "");
@@ -45,7 +47,7 @@ export function FocusMission({
           )}
         </div>
       )}
-      <p className="mt-[22px] first:mt-0 text-xs leading-[18px] text-neutral-600">{aide}</p>
+      {montrerAide && <p className="mt-[22px] first:mt-0 text-xs leading-[18px] text-neutral-600">{aide}</p>}
     </div>
   );
 }
