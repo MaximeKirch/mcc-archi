@@ -78,74 +78,37 @@ export function cutAt(root: HTMLElement, [n, offset]: [number, number]) {
   (block && root.contains(block) ? block : root).style.textAlignLast = "justify";
 }
 
-const lineCount = (root: HTMLElement) => {
-  const range = document.createRange();
-  const tops = new Set<number>();
-  for (const node of textNodes(root)) {
-    range.selectNodeContents(node);
-    for (const rect of range.getClientRects()) if (rect.width) tops.add(Math.round(rect.top));
-  }
-  return Math.max(tops.size, 1);
-};
-
 export interface Fit {
   html: string;
-  lineHeight: string;
   cut: boolean;
 }
 
-// Fits `source` in `target` px: cut after a word with "…" if too long, then lines spread or
-// squeezed so the last one lands on the bottom. Done by hand: Safari's line-clamp drops the "…".
+// Cuts `source` after a word with "…" if taller than `target` px.
+// Done by hand: Safari's line-clamp drops the "…".
 export function fitText(el: HTMLElement, source: string, target: number): Fit | null {
   el.innerHTML = source;
-  el.style.lineHeight = "";
   if (!target) return null;
-  const height = () => el.getBoundingClientRect().height;
-  const base = parseFloat(getComputedStyle(el).lineHeight);
-  const squeeze = base * 0.6;
-
-  const fitLines = () => {
-    let h = height();
-    const lines = lineCount(el);
-    // A short text keeps its spacing: stretched, its lines would drift apart.
-    if ((target - h) / lines > base * 0.25) return "";
-    for (let i = 0; i < 4 && Math.abs(target - h) > 0.5; i++) {
-      const current = parseFloat(getComputedStyle(el).lineHeight);
-      el.style.lineHeight = `${current + (target - h) / lines}px`;
-      h = height();
-    }
-    return el.style.lineHeight;
-  };
-
-  // Under a line too many: the whole text, squeezed.
-  if (height() <= target + squeeze) return { html: source, lineHeight: fitLines(), cut: false };
+  const heightNow = () => el.getBoundingClientRect().height;
+  // 1px: rounding.
+  if (heightNow() <= target + 1) return { html: source, cut: false };
 
   const ends = wordEnds(el);
   if (!ends.length) return null;
-  const heightAt = (i: number) => {
+  const cutTo = (i: number) => {
     el.innerHTML = source;
     cutAt(el, ends[i]);
-    return height();
   };
-  // Last cut whose height stays under `limit` (heights grow with the cut).
-  const lastUnder = (limit: number) => {
-    let lo = 0;
-    let hi = ends.length - 1;
-    while (lo < hi) {
-      const mid = Math.ceil((lo + hi) / 2);
-      if (heightAt(mid) <= limit) lo = mid;
-      else hi = mid - 1;
-    }
-    return lo;
-  };
-  // One more line squeezed, or these lines stretched: whichever moves less.
-  let best = lastUnder(target);
-  const underHeight = heightAt(best);
-  const more = lastUnder(target + squeeze);
-  if (heightAt(more) - target < target - underHeight) best = more;
-  heightAt(best);
-  const lineHeight = fitLines();
-  return { html: el.innerHTML, lineHeight, cut: true };
+  // Last cut that fits (heights grow with the cut).
+  let lo = 0;
+  let hi = ends.length - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    cutTo(mid);
+    if (heightNow() <= target + 1) lo = mid;
+    else hi = mid - 1;
+  }
+  cutTo(lo);
+  return { html: el.innerHTML, cut: true };
 }
 
 const sameFit = (a: Fit | null, b: Fit | null) => JSON.stringify(a) === JSON.stringify(b);
@@ -172,7 +135,6 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
     const run = () => {
       const next = window.matchMedia(DESKTOP).matches ? fitText(measure, source, box.clientHeight) : null;
       measure.innerHTML = "";
-      measure.style.lineHeight = "";
       setFit((prev) => (sameFit(prev, next) ? prev : next));
     };
     const observer = new ResizeObserver(run);
@@ -265,7 +227,6 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
           <div
             aria-hidden={fit?.cut || undefined}
             className={cn(textClass, side && "lg:[text-box:trim-both_cap_alphabetic]")}
-            style={{ lineHeight: fit?.lineHeight || undefined }}
             dangerouslySetInnerHTML={{ __html: fit?.html ?? source }}
           />
           {/* The cut text is shown; the whole one is read. */}
