@@ -105,10 +105,6 @@ describe("Carousel text beside the image", () => {
     };
     const clientHeight = Object.getOwnPropertyDescriptor(Element.prototype, "clientHeight")!;
     Object.defineProperty(Element.prototype, "clientHeight", { configurable: true, get: () => 115 });
-    const rects = Range.prototype.getClientRects;
-    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
-    const style = window.getComputedStyle;
-    window.getComputedStyle = (el: Element) => Object.assign(style(el), { lineHeight: "23px" });
     window.matchMedia = ((query: string) => ({ matches: desktop, media: query })) as typeof window.matchMedia;
     globalThis.ResizeObserver = class {
       constructor(private callback: ResizeObserverCallback) {}
@@ -122,8 +118,6 @@ describe("Carousel text beside the image", () => {
     restore.push(() => {
       HTMLElement.prototype.getBoundingClientRect = rect;
       Object.defineProperty(Element.prototype, "clientHeight", clientHeight);
-      Range.prototype.getClientRects = rects;
-      window.getComputedStyle = style;
     });
   };
 
