@@ -196,25 +196,36 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
 
     case "encadre": {
       const pages = normalizeImages(bloc.apercu_pages);
-      if (!bloc.texte && !pages.length) return null;
+      if (!bloc.texte && !bloc.email && !pages.length) return null;
+      const texte = bloc.texte && (
+        <p className="texte-justifie text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700">
+          {bloc.texte}
+        </p>
+      );
+      const bouton = bloc.email && (
+        <a href={`mailto:${bloc.email}`} className={cn(filledButtonClass, "whitespace-nowrap shrink-0")}>
+          {bloc.texte_bouton || "Demander le portfolio"} →
+        </a>
+      );
+      // Frame removed; its padding stays so the text keeps its place.
+      const cadre = "p-5 md:px-8 md:py-7";
+      if (!pages.length)
+        return (
+          <div className={cn(cadre, "flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between md:gap-6")}>
+            {texte}
+            {bouton}
+          </div>
+        );
       return (
         <>
-          {pages.length > 0 && (
-            <div className="px-5 md:px-8 mb-2">
-              <BookPreview pages={pages} label="Aperçu du portfolio" />
-            </div>
-          )}
-          {bloc.texte && (
-            // Frame removed; its padding stays so the text keeps its place.
-            <div className="p-5 md:px-8 md:py-7 md:flex md:items-center md:justify-between md:gap-6">
-              <p className="texte-justifie text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700">
-                {bloc.texte}
-              </p>
-              {bloc.email && (
-                <a href={`mailto:${bloc.email}`} className={cn(filledButtonClass, "mt-4 md:mt-0 whitespace-nowrap shrink-0")}>
-                  {bloc.texte_bouton || "Demander le portfolio"} →
-                </a>
-              )}
+          <div className="px-5 md:px-8">
+            <BookPreview pages={pages} label="Aperçu du portfolio" />
+          </div>
+          {/* Under the book, the button is centred. */}
+          {(texte || bouton) && (
+            <div className={cn(cadre, "flex flex-col items-center gap-5")}>
+              {texte}
+              {bouton}
             </div>
           )}
         </>
