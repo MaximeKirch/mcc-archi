@@ -18,11 +18,11 @@ const subscribe = (onChange: () => void) => {
 };
 const isSpread = () => window.matchMedia?.(SPREAD).matches ?? true;
 
-// Two pages side by side from md, one at a time below. The first image is the cover.
+// Two pages side by side from md, one at a time below. The first image is the cover, skipped on open.
 export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: string }) {
   const spread = useSyncExternalStore(subscribe, isSpread, () => true);
   // Index of the page on screen; in a spread, of its right-hand page or the one before.
-  const [page, setPage] = useState(0);
+  const [turned, setPage] = useState<number | null>(null);
   const [moving, setMoving] = useState(-1);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
@@ -30,6 +30,8 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
 
   if (!count) return null;
 
+  // Until the first turn, it opens on page 2 (pages 2-3 in a spread), not the cover.
+  const page = turned ?? (count > (spread ? 2 : 1) ? 1 : 0);
   const last = spread ? Math.floor(count / 2) : count - 1;
   const step = spread ? Math.ceil(page / 2) : page;
   const shown = spread ? [step * 2 - 1, step * 2].filter((i) => i >= 0 && i < count) : [step];
