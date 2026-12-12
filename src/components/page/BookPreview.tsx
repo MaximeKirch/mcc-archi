@@ -102,7 +102,6 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
           <>
             <div className={cn(face, "right-auto w-1/2")}>
               {picture(0)}
-              <div aria-hidden="true" className="absolute inset-y-0 right-0 w-7 bg-linear-to-l from-black/15 to-transparent" />
             </div>
             <div aria-hidden="true" className="absolute inset-y-0 right-0 w-1/2 bg-cream" />
           </>
@@ -122,11 +121,9 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
             >
               <div className={face}>
                 {picture(i * 2 + 1)}
-                <div aria-hidden="true" className="absolute inset-y-0 left-0 w-7 bg-linear-to-r from-black/15 to-transparent" />
               </div>
               <div className={cn(face, "[transform:rotateY(180deg)]", i * 2 + 2 >= count && "bg-cream")}>
                 {picture(i * 2 + 2)}
-                <div aria-hidden="true" className="absolute inset-y-0 right-0 w-7 bg-linear-to-l from-black/15 to-transparent" />
               </div>
             </div>
           ) : (
