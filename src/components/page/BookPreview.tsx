@@ -18,11 +18,11 @@ const subscribe = (onChange: () => void) => {
 };
 const isSpread = () => window.matchMedia?.(SPREAD).matches ?? true;
 
-// Two pages side by side from md, one at a time below. The first image is the cover, skipped on open.
+// Two pages side by side from md (01-02 on open), one at a time below.
 export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: string }) {
   const spread = useSyncExternalStore(subscribe, isSpread, () => true);
-  // Index of the page on screen; in a spread, of its right-hand page or the one before.
-  const [turned, setPage] = useState<number | null>(null);
+  // Index of the first page on screen.
+  const [page, setPage] = useState(0);
   const [moving, setMoving] = useState(-1);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
@@ -30,17 +30,16 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
 
   if (!count) return null;
 
-  // Until the first turn, it opens on page 2 (pages 2-3 in a spread), not the cover.
-  const page = turned ?? (count > (spread ? 2 : 1) ? 1 : 0);
-  const last = spread ? Math.floor(count / 2) : count - 1;
-  const step = spread ? Math.ceil(page / 2) : page;
-  const shown = spread ? [step * 2 - 1, step * 2].filter((i) => i >= 0 && i < count) : [step];
+  const single = !spread || count === 1;
+  const last = single ? count - 1 : Math.ceil(count / 2) - 1;
+  const step = single ? page : Math.floor(page / 2);
+  const shown = single ? [step] : [step * 2, step * 2 + 1].filter((i) => i < count);
 
   const go = (delta: number) => {
     const next = Math.max(0, Math.min(last, step + delta));
     if (next === step) return;
     setMoving(delta > 0 ? next - 1 : next);
-    setPage(spread ? Math.max(0, next * 2 - 1) : next);
+    setPage(single ? next : next * 2);
   };
 
   // Only the pages around the open ones are downloaded.
@@ -54,11 +53,9 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
       />
     ) : null;
 
-  // Closed book: the lone cover sits in the middle.
-  const closedFront = spread && step === 0;
-  const closedBack = spread && step === last && count % 2 === 0;
   const { width, height } = pages[0];
-  const leaves = spread ? Math.ceil(count / 2) : count;
+  // Spread: page 0 stays on the left, leaf j carries pages 2j+1 (front) and 2j+2 (back).
+  const leaves = single ? count : Math.floor(count / 2);
 
   return (
     <div
@@ -75,8 +72,7 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
       <div
         className={cn("relative isolate touch-pan-y select-none", turn, count > 1 && "cursor-pointer")}
         style={{
-          aspectRatio: `${width * (spread ? 2 : 1)} / ${height}`,
-          transform: closedFront ? "translateX(-25%)" : closedBack ? "translateX(25%)" : undefined,
+          aspectRatio: `${width * (single ? 1 : 2)} / ${height}`,
         }}
         onPointerDown={(e) => {
           swiped.current = false;
@@ -97,14 +93,23 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
         onClick={(e) => {
           if (swiped.current) return;
           const box = e.currentTarget.getBoundingClientRect();
-          go(e.clientX - box.left < box.width * (spread ? 0.5 : 0.33) ? -1 : 1);
+          go(e.clientX - box.left < box.width * (single ? 0.33 : 0.5) ? -1 : 1);
         }}
       >
+        {/* Bottom shadow only: a blurred bar, inset so it stays off the sides. */}
+        <div aria-hidden="true" className="absolute inset-x-[3%] bottom-0 h-3 translate-y-1.5 bg-black/30 blur-[10px]" />
+        {!single && (
+          <>
+            <div className={cn(face, "right-auto w-1/2")}>
+              {picture(0)}
+              <div aria-hidden="true" className="absolute inset-y-0 right-0 w-7 bg-linear-to-l from-black/15 to-transparent" />
+            </div>
+            <div aria-hidden="true" className="absolute inset-y-0 right-0 w-1/2 bg-cream" />
+          </>
+        )}
         {Array.from({ length: leaves }, (_, i) => {
           const turned = i < step;
-          // Top of each pile only, or the shadows add up.
-          const shadow = (i === step || i === step - 1) && "shadow-lg";
-          return spread ? (
+          return !single ? (
             <div
               key={`spread-${i}`}
               data-leaf
@@ -115,12 +120,12 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
                 zIndex: i === moving ? leaves + 1 : turned ? i + 1 : leaves - i,
               }}
             >
-              <div className={cn(face, shadow)}>
-                {picture(i * 2)}
+              <div className={face}>
+                {picture(i * 2 + 1)}
                 <div aria-hidden="true" className="absolute inset-y-0 left-0 w-7 bg-linear-to-r from-black/15 to-transparent" />
               </div>
-              <div className={cn(face, shadow, "[transform:rotateY(180deg)]", i * 2 + 1 >= count && "bg-cream")}>
-                {picture(i * 2 + 1)}
+              <div className={cn(face, "[transform:rotateY(180deg)]", i * 2 + 2 >= count && "bg-cream")}>
+                {picture(i * 2 + 2)}
                 <div aria-hidden="true" className="absolute inset-y-0 right-0 w-7 bg-linear-to-l from-black/15 to-transparent" />
               </div>
             </div>
@@ -129,7 +134,7 @@ export function BookPreview({ pages, label }: { pages: WordPressImage[]; label: 
               key={`single-${i}`}
               data-leaf
               data-turned={turned || undefined}
-              className={cn("absolute inset-0 origin-left bg-white", shadow, turn, turned && "opacity-0")}
+              className={cn("absolute inset-0 origin-left bg-white", turn, turned && "opacity-0")}
               style={{
                 transform: `perspective(1400px) rotateY(${turned ? -100 : 0}deg)`,
                 zIndex: leaves - i,
