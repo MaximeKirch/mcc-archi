@@ -69,19 +69,19 @@ function HomeComponent() {
         },
         "-=0.8",
       )
-        // Same drop as the /atelier hero (-30px, 1.2 s, 0.15 s apart), one card after the other.
+        // Same pace as the /atelier hero's nav: from 0.6 s, 1.6 s each, ends at ~2.9 s.
         .from(
           ".js-carte",
           {
             y: -30,
             opacity: 0,
-            duration: 1.2,
-            stagger: 0.15,
+            duration: 1.6,
+            stagger: { amount: 0.7 },
             onComplete: () => {
               gsap.set(track, { clearProps: "animationPlayState" });
             },
           },
-          "-=0.6",
+          0.6,
         )
         .from(
           ".js-header-line",
