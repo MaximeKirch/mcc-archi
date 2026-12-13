@@ -3,12 +3,12 @@ import { FormuleCards } from "#/components/formules/FormuleCards.tsx";
 import { normalizeImage } from "#/lib/wp.ts";
 import { cn, lignesDe, sansNumero, texteSeul } from "#/lib/utils.ts";
 
-// Card n opens on the atelier's card n, with its first definition (1, 5, 9) unfolded.
+// Card n opens the atelier's missions at their title (cards and button in view), with definition 1, 5 or 9 unfolded.
 // WordPress overrides it only with a link that carries its own ?query.
 export const lienMission = (cible: string, rang: number) => {
   const c = cible?.trim();
   if (c?.includes("?")) return c;
-  return `/atelier?mission=${rang * 4 + 1}#carte-mission-${rang + 1}`;
+  return `/atelier?mission=${rang * 4 + 1}#missions-titre`;
 };
 
 // Drops blank repeater rows, so the title's number only counts real cards.

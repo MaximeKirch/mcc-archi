@@ -25,15 +25,15 @@ describe("formule titles", () => {
 });
 
 describe("lienMission", () => {
-  it("sends card n to atelier card n with its first definition open", () => {
+  it("sends each card to the missions title with its first definition open", () => {
     expect([0, 1, 2].map((i) => lienMission("/atelier", i))).toEqual([
-      "/atelier?mission=1#carte-mission-1",
-      "/atelier?mission=5#carte-mission-2",
-      "/atelier?mission=9#carte-mission-3",
+      "/atelier?mission=1#missions-titre",
+      "/atelier?mission=5#missions-titre",
+      "/atelier?mission=9#missions-titre",
     ]);
   });
   it("ignores plain anchors from WordPress, keeps links with their own query", () => {
-    expect(lienMission("/atelier#agences", 1)).toBe("/atelier?mission=5#carte-mission-2");
+    expect(lienMission("/atelier#agences", 1)).toBe("/atelier?mission=5#missions-titre");
     expect(lienMission("/atelier?mission=3#x", 0)).toBe("/atelier?mission=3#x");
   });
 });
