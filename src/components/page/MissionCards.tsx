@@ -90,12 +90,11 @@ export function MissionCards({
     () => demande ?? all.find((m) => m.definition)?.index ?? null,
   );
   const opened = openIndex === null ? null : all[openIndex];
-  const [touched, setTouched] = useState(demande !== null);
+  const [touched, setTouched] = useState(false);
   // Same page, new link: follow it.
   useEffect(() => {
     if (demande === null) return;
     setOpenIndex(demande);
-    setTouched(true);
   }, [demande]);
   const buttonId = (i: number) => `${baseId}-mission-${i}`;
   const asideId = `${baseId}-definition`;
