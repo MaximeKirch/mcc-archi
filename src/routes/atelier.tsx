@@ -40,6 +40,10 @@ export const Route = createFileRoute("/atelier")({
       path: "/atelier",
       image: normalizeImage(loaderData?.seo?.photo_hero)?.url,
     }),
+  validateSearch: (search: Record<string, unknown>): { mission?: number } => {
+    const n = Number(search.mission);
+    return Number.isInteger(n) && n > 0 ? { mission: n } : {};
+  },
   component: AtelierComponent,
 });
 
@@ -80,7 +84,7 @@ function formulesOf(bloc: AtelierBloc) {
 }
 
 // Null when the block has nothing to show.
-function blocContent(bloc: AtelierBloc): React.ReactNode {
+function blocContent(bloc: AtelierBloc, mission?: number): React.ReactNode {
   switch (bloc.acf_fc_layout) {
     case "presentation":
     case "presentation_carrousel": {
@@ -191,6 +195,7 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
           lien={bloc.lien_formules?.trim() || undefined}
           libelleFocus={bloc.libelle_focus?.trim() || undefined}
           aide={bloc.aide_definition?.trim() || undefined}
+          ouvrir={mission}
         />
       );
     }
@@ -291,7 +296,7 @@ interface Row {
 }
 
 // Two diploma blocks in a row share one row.
-function rowsOf(blocs: AtelierBloc[]): Row[] {
+function rowsOf(blocs: AtelierBloc[], mission?: number): Row[] {
   const kept = blocs.filter((b) => !isDiplomes(b) || asList(b.elements).length);
   const rows: Row[] = [];
   for (let i = 0; i < kept.length; i++) {
@@ -309,7 +314,7 @@ function rowsOf(blocs: AtelierBloc[]): Row[] {
     }
     rows.push({
       label: bloc.titre,
-      content: blocContent(bloc),
+      content: blocContent(bloc, mission),
       custom: bloc.acf_fc_layout === "missions",
     });
   }
@@ -330,11 +335,12 @@ function LeadingYear({ text }: { text: string }) {
 
 function AtelierComponent() {
   const { data: page } = useSuspenseQuery(atelierPageQueryOptions);
+  const { mission } = Route.useSearch();
 
   const visible = asList(page?.acf.sections)
     .map((section) => ({
       ...section,
-      rows: rowsOf(asList(section.blocs)),
+      rows: rowsOf(asList(section.blocs), mission),
     }))
     .filter((section) => section.rows.length > 0);
   const ids = sectionIds(visible);

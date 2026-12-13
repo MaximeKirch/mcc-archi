@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sansNumero } from "./utils.ts";
 import { deuxLignes } from "#/components/formules/FormuleCards.tsx";
-import { accompagnementRempli } from "#/components/home/AccompanimentSection.tsx";
+import { accompagnementRempli, lienMission } from "#/components/home/AccompanimentSection.tsx";
 
 describe("formule titles", () => {
   it("drops a typed number prefix", () => {
@@ -21,5 +21,19 @@ describe("formule titles", () => {
   it("ignores blank home rows", () => {
     const vide = { numero: "", libelle: " ", texte: "<p></p>", texte_lien: "", cible_lien: "" };
     expect(accompagnementRempli([vide, { ...vide, libelle: "Analyse" }])).toHaveLength(1);
+  });
+});
+
+describe("lienMission", () => {
+  it("sends card n to atelier card n with its first definition open", () => {
+    expect([0, 1, 2].map((i) => lienMission("/atelier", i))).toEqual([
+      "/atelier?mission=1#carte-mission-1",
+      "/atelier?mission=5#carte-mission-2",
+      "/atelier?mission=9#carte-mission-3",
+    ]);
+  });
+  it("ignores plain anchors from WordPress, keeps links with their own query", () => {
+    expect(lienMission("/atelier#agences", 1)).toBe("/atelier?mission=5#carte-mission-2");
+    expect(lienMission("/atelier?mission=3#x", 0)).toBe("/atelier?mission=3#x");
   });
 });
