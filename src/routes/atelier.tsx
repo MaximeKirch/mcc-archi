@@ -38,7 +38,6 @@ export const Route = createFileRoute("/atelier")({
     seoHead(loaderData?.seo, {
       title: `L'atelier | ${siteConfig.name}`,
       path: "/atelier",
-      image: normalizeImage(loaderData?.seo?.photo_hero)?.url,
     }),
   component: AtelierComponent,
 });
