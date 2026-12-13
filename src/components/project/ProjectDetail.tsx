@@ -18,23 +18,13 @@ export interface Photo {
   legende: string;
 }
 
-// The ordered gallery; the old image_1..6 fields while a project has not been migrated.
+// The ordered gallery, without the rows that have no photo.
 export function getGallery(project: WordPressProject): Photo[] {
   const { galerie } = project.acf;
-  if (Array.isArray(galerie) && galerie.length)
-    return galerie
-      .filter((p) => typeof p.image === "string" && p.image !== "")
-      .map((p) => ({ url: p.image as string, legende: p.legende?.trim() ?? "" }));
-  return [
-    project.acf.image_1,
-    project.acf.image_2,
-    project.acf.image_3,
-    project.acf.image_4,
-    project.acf.image_5,
-    project.acf.image_6,
-  ]
-    .filter((img): img is string => typeof img === "string" && img !== "")
-    .map((url) => ({ url, legende: "" }));
+  if (!Array.isArray(galerie)) return [];
+  return galerie
+    .filter((p) => typeof p.image === "string" && p.image !== "")
+    .map((p) => ({ url: p.image as string, legende: p.legende?.trim() ?? "" }));
 }
 
 export function ProjectDetail({ project, labels }: ProjectDetailProps) {
