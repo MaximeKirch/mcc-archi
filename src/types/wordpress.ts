@@ -144,7 +144,6 @@ export interface AtelierSection extends AcfSection {
 }
 
 export interface AtelierAcf {
-  photo_hero: AcfImage;
   sections: AcfList<AtelierSection>;
 }
 
