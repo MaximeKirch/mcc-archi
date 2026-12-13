@@ -19,6 +19,8 @@ export default interface WordPressProject {
     photo_couverture?: string | false;
     // Free key/value rows of the spec card, in the order the client set.
     infos?: { cle: string; valeur: string }[] | false;
+    // Ordered photos with their caption. Replaces image_1..image_10.
+    galerie?: { image: string | false; legende?: string }[] | false;
     image_1: string | false;
     image_2: string | false;
     image_3: string | false;

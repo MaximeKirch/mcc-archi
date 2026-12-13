@@ -1,8 +1,9 @@
 import { useRef } from 'react';
+import type { Photo } from './ProjectDetail.tsx';
 import { gsap, prefersReducedMotion, useGSAP } from '#/lib/gsap.ts';
 
 interface ProjectGalleryProps {
-  images: string[];
+  images: Photo[];
   projectTitle: string;
 }
 
@@ -36,22 +37,28 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
         Documentation Visuelle ({images.length})
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-        {images.map((imageUrl, index) => {
+        {images.map(({ url, legende }, index) => {
           const isFullWidth = index === 2;
           return (
-            <div
-              key={index}
-              className={`gallery-item bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${
-                isFullWidth ? "md:col-span-2 aspect-[21/9]" : "aspect-[4/3]"
-              }`}
-            >
-              <img
-                src={imageUrl}
-                alt={`Détail du projet ${projectTitle} - ${index + 1}`}
-                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
-                loading="lazy"
-              />
-            </div>
+            <figure key={index} className={`gallery-item m-0 ${isFullWidth ? "md:col-span-2" : ""}`}>
+              <div
+                className={`bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${
+                  isFullWidth ? "aspect-[21/9]" : "aspect-[4/3]"
+                }`}
+              >
+                <img
+                  src={url}
+                  alt={legende || `Détail du projet ${projectTitle} - ${index + 1}`}
+                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
+                  loading="lazy"
+                />
+              </div>
+              {legende && (
+                <figcaption className="mt-3 text-left text-xs font-mono uppercase tracking-widest text-neutral-400">
+                  {legende}
+                </figcaption>
+              )}
+            </figure>
           );
         })}
       </div>
