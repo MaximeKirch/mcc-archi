@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Fragment } from "react";
 import { siteConfig } from "#/config/site.ts";
+import { MESSAGE_PORTFOLIO } from "#/lib/contact.ts";
 import { seoHead } from "#/lib/seo.ts";
 import { normalizeImage, normalizeImages } from "#/lib/wp.ts";
 import { BookPreview } from "#/components/page/BookPreview.tsx";
@@ -205,7 +206,7 @@ function blocContent(bloc: AtelierBloc): React.ReactNode {
       const bouton = bloc.email && (
         <Link
           to="/contact"
-          search={{ profil: "agence", message: "Demande Portfolio" }}
+          search={{ profil: "agence", message: MESSAGE_PORTFOLIO }}
           className={cn(filledButtonClass, "whitespace-nowrap shrink-0")}
         >
           {bloc.texte_bouton || "Demander le portfolio"} →

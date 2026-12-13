@@ -23,7 +23,7 @@ export const Route = createFileRoute("/contact")({
     }),
   validateSearch: (search: Record<string, unknown>): { profil?: "particulier" | "agence"; message?: string } => ({
     profil: search.profil === "particulier" || search.profil === "agence" ? search.profil : undefined,
-    message: typeof search.message === "string" ? search.message.slice(0, 200) : undefined,
+    message: typeof search.message === "string" ? search.message.slice(0, 1000) : undefined,
   }),
   component: ContactComponent,
 });
