@@ -6,13 +6,7 @@ export const PROFILS = {
 } as const;
 
 // Pre-filled when the atelier page's portfolio button opens the form.
-export const MESSAGE_PORTFOLIO = `Bonjour,
-
-Je souhaite recevoir le portfolio de l'atelier. Je suis professionnel(le) et j'aimerais découvrir vos réalisations et votre manière de travailler.
-
-Pourriez-vous me l'envoyer par mail ?
-
-Merci d'avance.`;
+export const MESSAGE_PORTFOLIO = "Objet : demande de portfolio\n\n";
 
 // Shared by the form and the server function.
 export const contactSchema = z.object({
