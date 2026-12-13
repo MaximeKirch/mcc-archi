@@ -29,6 +29,8 @@ interface MissionCardsProps {
   aide?: string;
   // Mission number (1-based) to unfold on arrival, from the home page links.
   ouvrir?: number;
+  // Id of the title, when the home page links there.
+  ancre?: string;
 }
 
 type Numbered = Mission & { index: number; numero: string };
@@ -75,6 +77,7 @@ export function MissionCards({
   libelleFocus,
   aide,
   ouvrir,
+  ancre,
 }: MissionCardsProps) {
   const baseId = useId();
   let next = 0;
@@ -104,7 +107,7 @@ export function MissionCards({
       {/* Label and title share the same cap top, like the other rows. */}
       {surtitre && <p className={cn(rowLabel, "mb-3.5 md:mb-0", capTopDown)}>{surtitre}</p>}
       {/* Visible gaps under title and intro: 20px, 17px on mobile (line spacing included). */}
-      <header className={cn("md:col-start-2 md:row-start-1", capTopDown)}>
+      <header id={ancre} className={cn("scroll-mt-6 md:col-start-2 md:row-start-1", capTopDown)}>
         {titre && (
           <h3 className={cn(accrocheClass, "mb-1 text-balance md:mb-1.5")}>
             {titre}
@@ -142,9 +145,8 @@ export function MissionCards({
           return (
             <li
               key={c}
-              id={`carte-mission-${c + 1}`}
               className={cn(
-                "scroll-mt-6 flex min-w-0 flex-col overflow-hidden rounded-lg border lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:[&:nth-child(n+4)]:mt-4",
+                "flex min-w-0 flex-col overflow-hidden rounded-lg border lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:[&:nth-child(n+4)]:mt-4",
                 dark ? "border-kaki bg-kaki text-cream" : "border-line-kaki bg-white text-neutral-700",
               )}
             >

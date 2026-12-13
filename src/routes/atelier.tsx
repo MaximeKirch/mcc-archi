@@ -83,7 +83,8 @@ function formulesOf(bloc: AtelierBloc) {
 }
 
 // Null when the block has nothing to show.
-function blocContent(bloc: AtelierBloc, mission?: number): React.ReactNode {
+// `ancre`: id the home page links to (the missions title, or the heading right above them).
+function blocContent(bloc: AtelierBloc, mission?: number, ancre?: string): React.ReactNode {
   switch (bloc.acf_fc_layout) {
     case "presentation":
     case "presentation_carrousel": {
@@ -133,7 +134,11 @@ function blocContent(bloc: AtelierBloc, mission?: number): React.ReactNode {
       if (!accroche && !bloc.texte && !hasLink) return null;
       return (
         <>
-          {accroche && <h4 className={`${titleGap} ${accrocheClass}`}>{accroche}</h4>}
+          {accroche && (
+            <h4 id={ancre} className={cn(titleGap, accrocheClass, ancre && "scroll-mt-6")}>
+              {accroche}
+            </h4>
+          )}
           {bloc.texte && <RichText html={bloc.texte} className={bodyText} />}
           {hasLink && (
             <TextLink href={bloc.cible_lien} className="mt-2 md:mt-4">
@@ -195,6 +200,7 @@ function blocContent(bloc: AtelierBloc, mission?: number): React.ReactNode {
           libelleFocus={bloc.libelle_focus?.trim() || undefined}
           aide={bloc.aide_definition?.trim() || undefined}
           ouvrir={mission}
+          ancre={ancre}
         />
       );
     }
@@ -295,7 +301,18 @@ interface Row {
 }
 
 // Two diploma blocks in a row share one row.
-function rowsOf(blocs: AtelierBloc[], mission?: number): Row[] {
+const ANCRE_MISSIONS = "missions-titre";
+
+// The heading right above the missions carries the anchor; without one, the missions' own title does.
+const aUnTitre = (b?: AtelierBloc) => b?.acf_fc_layout === "texte" && !!b.accroche?.trim();
+function ancreDe(bloc: AtelierBloc, avant?: AtelierBloc, apres?: AtelierBloc): string | undefined {
+  if (bloc.acf_fc_layout === "texte" && apres?.acf_fc_layout === "missions") return ANCRE_MISSIONS;
+  if (bloc.acf_fc_layout === "missions" && !aUnTitre(avant)) return ANCRE_MISSIONS;
+  return undefined;
+}
+
+// `ancrer`: only the first missions of the page takes the anchor (ids are unique).
+function rowsOf(blocs: AtelierBloc[], mission?: number, ancrer = false): Row[] {
   const kept = blocs.filter((b) => !isDiplomes(b) || asList(b.elements).length);
   const rows: Row[] = [];
   for (let i = 0; i < kept.length; i++) {
@@ -313,7 +330,7 @@ function rowsOf(blocs: AtelierBloc[], mission?: number): Row[] {
     }
     rows.push({
       label: bloc.titre,
-      content: blocContent(bloc, mission),
+      content: blocContent(bloc, mission, ancrer ? ancreDe(bloc, kept[i - 1], next) : undefined),
       custom: bloc.acf_fc_layout === "missions",
     });
   }
@@ -336,10 +353,12 @@ function AtelierComponent() {
   const { data: page } = useSuspenseQuery(atelierPageQueryOptions);
   const { mission } = Route.useSearch();
 
-  const visible = asList(page?.acf.sections)
-    .map((section) => ({
+  const sectionsBrutes = asList(page?.acf.sections);
+  const premiereMissions = sectionsBrutes.findIndex((s) => asList(s.blocs).some((b) => b.acf_fc_layout === "missions"));
+  const visible = sectionsBrutes
+    .map((section, i) => ({
       ...section,
-      rows: rowsOf(asList(section.blocs), mission),
+      rows: rowsOf(asList(section.blocs), mission, i === premiereMissions),
     }))
     .filter((section) => section.rows.length > 0);
   const ids = sectionIds(visible);
