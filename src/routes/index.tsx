@@ -65,17 +65,25 @@ function HomeComponent() {
           y: -30,
           opacity: 0,
           duration: 1.2,
-          // Runs for each element.
-          stagger: {
-            each: 0.15,
-            onComplete(this: gsap.core.Tween) {
-              if (this.targets<HTMLElement>()[0].classList.contains("js-marquee"))
-                gsap.set(track, { clearProps: "animationPlayState" });
-            },
-          },
+          stagger: 0.15,
         },
         "-=0.8",
       )
+        // Same pace as the triptychs of /atelier and /portfolio: from 0.6 s, 1.6 s each, 0.35 s apart.
+        // Past the 4th card (off screen) they share a delay.
+        .from(
+          ".js-carte",
+          {
+            y: -30,
+            opacity: 0,
+            duration: 1.6,
+            delay: (i: number) => Math.min(i, 3) * 0.35,
+            onComplete: () => {
+              gsap.set(track, { clearProps: "animationPlayState" });
+            },
+          },
+          0.6,
+        )
         .from(
           ".js-header-line",
           {
@@ -117,7 +125,7 @@ function HomeComponent() {
               <h2 className="js-header-fade text-kaki leading-none [text-box:trim-both_cap_alphabetic] text-sm md:text-2xl mb-8 mt-4 lg:mt-0 tracking-widest uppercase font-mono font-medium">
                 {labels.titre_projets}
               </h2>
-              <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst className="js-header-fade" />
+              <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst />
             </div>
           </div>
           {/* lg: second screen = missions + wall, the wall centred in what is left. */}

@@ -97,6 +97,7 @@ export function ProjectDetail({ project, labels }: ProjectDetailProps) {
             localisation={project.acf.architecture_localisation}
             annee={project.acf.annee}
             surface={project.acf.architecture_surface}
+            infos={project.acf.infos}
             labels={labels}
           />
         </div>

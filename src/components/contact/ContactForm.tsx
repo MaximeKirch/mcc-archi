@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { contactSchema } from "#/lib/contact.ts";
 import type { ContactInput, ContactStatus } from "#/lib/contact.ts";
 import { sendContactMessage } from "#/server/contact.ts";
@@ -25,11 +25,22 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 export function ContactForm({
   fallbackEmail,
   labels,
+  defaultProfil,
+  defaultMessage,
 }: {
+  defaultProfil?: "particulier" | "agence";
+  defaultMessage?: string;
   fallbackEmail: string;
   labels: ContactLabels;
 }) {
   const [errors, setErrors] = useState<Errors>({});
+  const nomRef = useRef<HTMLInputElement>(null);
+  const prerempli = !!(defaultProfil || defaultMessage);
+
+  // Arrived from a button that filled the form in: the name is all that is left to type.
+  useEffect(() => {
+    if (prerempli) nomRef.current?.focus({ preventScroll: true });
+  }, [prerempli]);
   const [status, setStatus] = useState<ContactStatus | "sending" | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -85,6 +96,7 @@ export function ContactForm({
         <input
           type="text"
           name="nom"
+          ref={nomRef}
           autoComplete="name"
           placeholder={labels.champ_nom}
           aria-invalid={!!errors.nom}
@@ -120,6 +132,7 @@ export function ContactForm({
                 type="radio"
                 name="profil"
                 value={value}
+                defaultChecked={value === defaultProfil}
                 aria-invalid={!!errors.profil}
                 className="m-0 size-[18px] accent-kaki"
               />
@@ -134,6 +147,7 @@ export function ContactForm({
         <span className={labelClass}>{labels.champ_message}</span>
         <textarea
           name="message"
+          defaultValue={defaultMessage}
           rows={4}
           placeholder={labels.champ_placeholder_message}
           aria-invalid={!!errors.message}

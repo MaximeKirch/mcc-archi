@@ -51,7 +51,7 @@ export function ErrorPage({ error }: ErrorComponentProps) {
   return (
     <StatusPage
       code="Erreur"
-      navLabel="Cuccà[sa] Architettura"
+      navLabel="Cuccà[sa] Architecture"
       title="Un problème est survenu"
       text="La page n'a pas pu s'afficher. Réessayez dans un instant ou revenez à l'accueil."
     >

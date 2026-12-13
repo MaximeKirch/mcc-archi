@@ -4,7 +4,7 @@ import { prefersReducedMotion } from "#/lib/gsap.ts";
 import { cn } from "#/lib/utils.ts";
 import { murPierre, type Mesure, type Mur } from "./mur-pierre.ts";
 
-const PAS = 2600;
+const PAS = 2000;
 const PAR_DEFAUT = WORDS.map((w) => w[0] + w.slice(1).toLocaleLowerCase("fr-FR"));
 
 // WordPress list, or the intro's words when it is empty.
@@ -76,7 +76,7 @@ export function MurValeurs({ mots, className }: { mots: string[]; className?: st
     if (!mur || !el || prefersReducedMotion()) return;
     const ids = mur.pierres.flatMap((p) => (p.mot === undefined ? [] : [p.mot]));
     if (!ids.length) return;
-    let sac: number[] = [], dernier = -1, minuteur = 0, visible = false, survol = false;
+    let sac: number[] = [], dernier = -1, minuteur = 0, visible = false;
     // Each word once per round, never twice in a row.
     const suivant = () => {
       if (!sac.length) sac = melange(ids);
@@ -91,12 +91,12 @@ export function MurValeurs({ mots, className }: { mots: string[]; className?: st
     };
     const tic = () => {
       minuteur = 0;
-      if (!visible || survol) return;
+      if (!visible) return;
       setAllume(suivant());
       minuteur = window.setTimeout(tic, PAS);
     };
     const reprendre = () => {
-      if (!minuteur && visible && !survol) tic();
+      if (!minuteur && visible) tic();
     };
     const io = new IntersectionObserver(
       ([e]) => {
@@ -107,21 +107,22 @@ export function MurValeurs({ mots, className }: { mots: string[]; className?: st
       { threshold: 0.4 },
     );
     io.observe(el);
-    const entre = () => {
-      survol = true;
+    // A hovered stone turns kaki at once; the cycle then goes on from there.
+    const survole = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const m = (e.target as Element).closest?.("[data-mot]")?.getAttribute("data-mot");
+      if (m == null || +m === dernier) return;
+      dernier = +m;
+      sac = sac.filter((id) => id !== dernier);
+      setAllume(dernier);
       arreter();
+      if (visible) minuteur = window.setTimeout(tic, PAS);
     };
-    const sort = () => {
-      survol = false;
-      reprendre();
-    };
-    el.addEventListener("pointerenter", entre);
-    el.addEventListener("pointerleave", sort);
+    el.addEventListener("pointerover", survole);
     return () => {
       io.disconnect();
       arreter();
-      el.removeEventListener("pointerenter", entre);
-      el.removeEventListener("pointerleave", sort);
+      el.removeEventListener("pointerover", survole);
     };
   }, [mur]);
 
@@ -142,10 +143,10 @@ export function MurValeurs({ mots, className }: { mots: string[]; className?: st
           <svg width={mur.largeur * mur.echelle} height={mur.hauteur * mur.echelle} viewBox={`0 0 ${mur.largeur} ${mur.hauteur}`} className="block overflow-visible">
             <g fill="#fafafa" stroke="currentColor" strokeWidth={1.9} strokeLinejoin="round">
               {mur.pierres.map((p, i) => (
-                <path key={i} d={p.d} className={cn("transition-[fill] duration-[900ms]", p.mot !== undefined && p.mot === allume && "fill-kaki")} />
+                <path key={i} d={p.d} data-mot={p.mot} className={cn("transition-[fill] duration-[900ms]", p.mot !== undefined && p.mot === allume && "fill-kaki")} />
               ))}
             </g>
-            <g fontSize={mur.taille} textAnchor="middle" dominantBaseline="central" className="font-sans font-semibold tracking-[0.09em]">
+            <g fontSize={mur.taille} pointerEvents="none" textAnchor="middle" dominantBaseline="central" className="font-sans font-semibold tracking-[0.09em]">
               {mur.pierres.map((p, i) =>
                 p.lignes ? (
                   <text

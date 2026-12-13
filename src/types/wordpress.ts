@@ -15,6 +15,8 @@ export default interface WordPressProject {
     architecture_localisation: string;
     architecture_cover_image: string;
     architecture_surface: number;
+    // Free key/value rows of the spec card, in the order the client set.
+    infos?: { cle: string; valeur: string }[] | false;
     image_1: string | false;
     image_2: string | false;
     image_3: string | false;

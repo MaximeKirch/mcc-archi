@@ -21,6 +21,10 @@ export const Route = createFileRoute("/contact")({
         "Contactez l'atelier Cuccà[sa] à Évisa, en Corse : projets de particuliers et collaborations avec les agences d'architecture.",
       path: "/contact",
     }),
+  validateSearch: (search: Record<string, unknown>): { profil?: "particulier" | "agence"; message?: string } => ({
+    profil: search.profil === "particulier" || search.profil === "agence" ? search.profil : undefined,
+    message: typeof search.message === "string" ? search.message.slice(0, 1000) : undefined,
+  }),
   component: ContactComponent,
 });
 
@@ -28,13 +32,14 @@ function ContactComponent() {
   const { data: page } = useSuspenseQuery(contactPageQueryOptions);
   const contact = page?.acf ?? null;
   const labels = withDefaults(contact?.libelles, CONTACT_LABELS);
+  const { profil, message } = Route.useSearch();
 
   return (
     <PageShell navLabel="Contact">
       <div className="mt-14 md:mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="lg:pr-16">
           <ContactHero contact={contact} />
-          <ContactForm fallbackEmail={contact?.email ?? ""} labels={labels} />
+          <ContactForm fallbackEmail={contact?.email ?? ""} labels={labels} defaultProfil={profil} defaultMessage={message} />
         </div>
         <ContactDetails contact={contact} labels={labels} />
       </div>
