@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { contactSchema } from "#/lib/contact.ts";
 import type { ContactInput, ContactStatus } from "#/lib/contact.ts";
 import { sendContactMessage } from "#/server/contact.ts";
@@ -34,6 +34,13 @@ export function ContactForm({
   labels: ContactLabels;
 }) {
   const [errors, setErrors] = useState<Errors>({});
+  const nomRef = useRef<HTMLInputElement>(null);
+  const prerempli = !!(defaultProfil || defaultMessage);
+
+  // Arrived from a button that filled the form in: the name is all that is left to type.
+  useEffect(() => {
+    if (prerempli) nomRef.current?.focus({ preventScroll: true });
+  }, [prerempli]);
   const [status, setStatus] = useState<ContactStatus | "sending" | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -89,6 +96,7 @@ export function ContactForm({
         <input
           type="text"
           name="nom"
+          ref={nomRef}
           autoComplete="name"
           placeholder={labels.champ_nom}
           aria-invalid={!!errors.nom}
