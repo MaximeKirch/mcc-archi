@@ -16,16 +16,6 @@ function normalizeProjectUrls(project: WordPressProject): WordPressProject {
       galerie: Array.isArray(project.acf.galerie)
         ? project.acf.galerie.map((p) => ({ ...p, image: normalizeUrl(p.image || false) }))
         : false,
-      image_1: normalizeUrl(project.acf.image_1),
-      image_2: normalizeUrl(project.acf.image_2),
-      image_3: normalizeUrl(project.acf.image_3),
-      image_4: normalizeUrl(project.acf.image_4),
-      image_5: normalizeUrl(project.acf.image_5),
-      image_6: normalizeUrl(project.acf.image_6),
-      image_7: normalizeUrl(project.acf.image_7),
-      image_8: normalizeUrl(project.acf.image_8),
-      image_9: normalizeUrl(project.acf.image_9),
-      image_10: normalizeUrl(project.acf.image_10),
     },
   };
 }

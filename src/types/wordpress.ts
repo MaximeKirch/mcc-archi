@@ -19,18 +19,8 @@ export default interface WordPressProject {
     photo_couverture?: string | false;
     // Free key/value rows of the spec card, in the order the client set.
     infos?: { cle: string; valeur: string }[] | false;
-    // Ordered photos with their caption. Replaces image_1..image_10.
+    // Ordered photos with their caption.
     galerie?: { image: string | false; legende?: string }[] | false;
-    image_1: string | false;
-    image_2: string | false;
-    image_3: string | false;
-    image_4: string | false;
-    image_5: string | false;
-    image_6: string | false;
-    image_7: string | false;
-    image_8: string | false;
-    image_9: string | false;
-    image_10: string | false;
   };
 }
 

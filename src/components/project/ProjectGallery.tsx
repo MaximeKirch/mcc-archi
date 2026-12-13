@@ -8,7 +8,7 @@ interface ProjectGalleryProps {
   projectTitle: string;
 }
 
-// Desktop (lg), 6 columns, repeating every 6 photos: 3 portrait, 1 wide landscape, 2 portrait.
+// Desktop (lg), 6 columns, repeating every 6 photos: 3 portrait, 1 wide landscape, 2 landscape 4/3 (the original ratio).
 // Below lg: 1 column, then 2 columns on tablet with every 3rd photo of a group full width (as before).
 function cellule(index: number): { item: string; cadre: string } {
   switch (index % 6) {
@@ -16,7 +16,7 @@ function cellule(index: number): { item: string; cadre: string } {
       return { item: "md:col-span-2 lg:col-span-6", cadre: "aspect-[4/3] md:aspect-[21/9]" };
     case 4:
     case 5:
-      return { item: "lg:col-span-3", cadre: "aspect-[4/3] lg:aspect-[4/5]" };
+      return { item: "lg:col-span-3", cadre: "aspect-[4/3]" };
     case 2:
       return { item: "md:col-span-2 lg:col-span-2", cadre: "aspect-[4/3] md:aspect-[21/9] lg:aspect-[3/4]" };
     default:

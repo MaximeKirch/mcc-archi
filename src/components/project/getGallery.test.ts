@@ -13,7 +13,6 @@ describe("getGallery", () => {
           { image: false, legende: "vide" },
           { image: "a.jpg" },
         ],
-        image_1: "old.jpg",
       }),
     );
     expect(photos).toEqual([
@@ -22,9 +21,8 @@ describe("getGallery", () => {
     ]);
   });
 
-  it("falls back to image_1..6 before migration", () => {
-    expect(getGallery(projet({ galerie: false, image_1: "x.jpg", image_2: false }))).toEqual([
-      { url: "x.jpg", legende: "" },
-    ]);
+  it("is empty when the project has no gallery", () => {
+    expect(getGallery(projet({ galerie: false }))).toEqual([]);
+    expect(getGallery(projet({}))).toEqual([]);
   });
 });
