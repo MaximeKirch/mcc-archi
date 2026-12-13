@@ -27,6 +27,8 @@ function getGallery(project: WordPressProject): string[] {
 export function ProjectDetail({ project, labels }: ProjectDetailProps) {
   const gallery = getGallery(project);
   const title = project.acf.title || project.title.rendered;
+  // Own hero photo, or the card thumbnail when none was set.
+  const hero = project.acf.photo_couverture || project.acf.architecture_cover_image;
 
   const coverRef = useRef<HTMLElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -65,10 +67,10 @@ export function ProjectDetail({ project, labels }: ProjectDetailProps) {
         ref={coverRef}
         className="w-full h-[65vh] bg-neutral-200 overflow-hidden relative"
       >
-        {project.acf.architecture_cover_image ? (
+        {hero ? (
           <img
             ref={imgRef}
-            src={project.acf.architecture_cover_image}
+            src={hero}
             alt={title}
             className="w-full h-full object-cover"
           />

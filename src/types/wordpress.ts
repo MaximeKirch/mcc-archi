@@ -13,7 +13,10 @@ export default interface WordPressProject {
     description: string;
     annee: number;
     architecture_localisation: string;
+    // Thumbnail of the cards.
     architecture_cover_image: string;
+    // Hero of the project page; empty = the thumbnail.
+    photo_couverture?: string | false;
     architecture_surface: number;
     // Free key/value rows of the spec card, in the order the client set.
     infos?: { cle: string; valeur: string }[] | false;

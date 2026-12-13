@@ -12,6 +12,7 @@ function normalizeProjectUrls(project: WordPressProject): WordPressProject {
     acf: {
       ...project.acf,
       architecture_cover_image: normalizeUrl(project.acf.architecture_cover_image) as string,
+      photo_couverture: normalizeUrl(project.acf.photo_couverture || false),
       image_1: normalizeUrl(project.acf.image_1),
       image_2: normalizeUrl(project.acf.image_2),
       image_3: normalizeUrl(project.acf.image_3),

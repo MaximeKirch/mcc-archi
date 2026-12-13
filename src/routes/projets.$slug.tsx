@@ -22,7 +22,7 @@ export const Route = createFileRoute("/projets/$slug")({
         title: `${title} | ${siteConfig.name}`,
         description: project ? toDescription(project.acf.description) || undefined : undefined,
         path,
-        image: project?.acf.architecture_cover_image,
+        image: project?.acf.photo_couverture || project?.acf.architecture_cover_image,
         type: "article",
       }),
       scripts: [
