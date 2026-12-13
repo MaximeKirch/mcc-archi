@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { cn, texteMinimalHtml } from "#/lib/utils.ts";
@@ -27,6 +27,8 @@ interface MissionCardsProps {
   lien?: string;
   libelleFocus?: string;
   aide?: string;
+  // Mission number (1-based) to unfold on arrival, from the home page links.
+  ouvrir?: number;
 }
 
 type Numbered = Mission & { index: number; numero: string };
@@ -72,6 +74,7 @@ export function MissionCards({
   lien = "Discuter de votre projet",
   libelleFocus,
   aide,
+  ouvrir,
 }: MissionCardsProps) {
   const baseId = useId();
   let next = 0;
@@ -82,9 +85,18 @@ export function MissionCards({
     }),
   );
   const all = numbered.flat();
-  const [openIndex, setOpenIndex] = useState<number | null>(() => all.find((m) => m.definition)?.index ?? null);
+  const demande = ouvrir && all[ouvrir - 1]?.definition ? ouvrir - 1 : null;
+  const [openIndex, setOpenIndex] = useState<number | null>(
+    () => demande ?? all.find((m) => m.definition)?.index ?? null,
+  );
   const opened = openIndex === null ? null : all[openIndex];
-  const [touched, setTouched] = useState(false);
+  const [touched, setTouched] = useState(demande !== null);
+  // Same page, new link: follow it.
+  useEffect(() => {
+    if (demande === null) return;
+    setOpenIndex(demande);
+    setTouched(true);
+  }, [demande]);
   const buttonId = (i: number) => `${baseId}-mission-${i}`;
   const asideId = `${baseId}-definition`;
 
@@ -131,8 +143,9 @@ export function MissionCards({
           return (
             <li
               key={c}
+              id={`carte-mission-${c + 1}`}
               className={cn(
-                "flex min-w-0 flex-col overflow-hidden rounded-lg border lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:[&:nth-child(n+4)]:mt-4",
+                "scroll-mt-6 flex min-w-0 flex-col overflow-hidden rounded-lg border lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:[&:nth-child(n+4)]:mt-4",
                 dark ? "border-kaki bg-kaki text-cream" : "border-line-kaki bg-white text-neutral-700",
               )}
             >

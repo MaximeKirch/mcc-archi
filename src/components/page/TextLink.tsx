@@ -26,9 +26,14 @@ export function TextLink({ href, children, className, newTab }: TextLinkProps) {
       </a>
     );
   }
-  const [path, hash] = href.split("#");
+  const [chemin, hash] = href.split("#");
+  const [path, query] = chemin.split("?");
+  // Numbers stay numbers, or the router writes them as "5" with quotes.
+  const search = query
+    ? Object.fromEntries([...new URLSearchParams(query)].map(([k, v]) => [k, /^\d+$/.test(v) ? Number(v) : v]))
+    : undefined;
   return (
-    <Link to={path as LinkProps["to"]} hash={hash} className={classes}>
+    <Link to={path as LinkProps["to"]} search={search as LinkProps["search"]} hash={hash} className={classes}>
       {children} →
     </Link>
   );

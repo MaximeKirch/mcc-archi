@@ -3,11 +3,12 @@ import { FormuleCards } from "#/components/formules/FormuleCards.tsx";
 import { normalizeImage } from "#/lib/wp.ts";
 import { cn, lignesDe, sansNumero, texteSeul } from "#/lib/utils.ts";
 
-// Missions point to the atelier's missions section, unless WordPress gives a precise anchor.
-export const LIEN_MISSIONS = "/atelier#particuliers";
-export const lienMission = (cible: string) => {
+// Card n opens on the atelier's card n, with its first definition (1, 5, 9) unfolded.
+// WordPress overrides it only with a link that carries its own ?query.
+export const lienMission = (cible: string, rang: number) => {
   const c = cible?.trim();
-  return !c || c === "/atelier" || c === "/atelier/" ? LIEN_MISSIONS : c;
+  if (c?.includes("?")) return c;
+  return `/atelier?mission=${rang * 4 + 1}#carte-mission-${rang + 1}`;
 };
 
 // Drops blank repeater rows, so the title's number only counts real cards.
@@ -28,12 +29,12 @@ export function AccompanimentSection({
 }) {
   if (!items.length) return null;
 
-  const formules = items.map((item) => ({
+  const formules = items.map((item, rang) => ({
     titre: sansNumero(item.libelle ?? ""),
     texte: texteSeul(item.texte ?? "") ? item.texte.trim() : "",
     puces: lignesDe(item.puces ?? ""),
     photo: normalizeImage(item.photo),
-    lien: item.texte_lien?.trim() ? { texte: item.texte_lien, href: lienMission(item.cible_lien) } : undefined,
+    lien: item.texte_lien?.trim() ? { texte: item.texte_lien, href: lienMission(item.cible_lien, rang) } : undefined,
   }));
 
   return (
