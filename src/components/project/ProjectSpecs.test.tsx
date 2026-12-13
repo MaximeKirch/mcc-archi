@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { PROJECT_LABELS } from "#/config/labels.ts";
 import { ProjectSpecs } from "./ProjectSpecs.tsx";
 
-const base = { localisation: "Évisa", annee: 2024, surface: 80, labels: PROJECT_LABELS };
+const base = { localisation: "Évisa", labels: PROJECT_LABELS };
 
 describe("ProjectSpecs", () => {
   afterEach(cleanup);
-  it("shows the free rows after the surface, in order, skipping incomplete ones", () => {
+  it("shows the free rows after the location, in order, skipping incomplete ones", () => {
     render(
       <ProjectSpecs
         {...base}
@@ -21,12 +21,12 @@ describe("ProjectSpecs", () => {
       />,
     );
     const termes = screen.getAllByRole("term").map((t) => t.textContent);
-    expect(termes.slice(-2)).toEqual(["Maître d'ouvrage", "Statut"]);
+    expect(termes).toEqual(["Localisation", "Maître d'ouvrage", "Statut"]);
     expect(termes).not.toContain("Budget");
   });
 
   it("copes with ACF returning false", () => {
     render(<ProjectSpecs {...base} infos={false} />);
-    expect(screen.getAllByRole("term")).toHaveLength(3);
+    expect(screen.getAllByRole("term")).toHaveLength(1);
   });
 });

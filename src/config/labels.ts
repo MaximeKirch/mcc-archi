@@ -34,8 +34,6 @@ export const PROJECT_LABELS = {
   prefixe: "Projet",
   fiche_technique: "Fiche Technique",
   localisation: "Localisation",
-  annee: "Année de livraison",
-  superficie: "Superficie",
   sans_couverture: "Aucun visuel de couverture disponible",
 };
 

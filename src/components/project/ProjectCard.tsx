@@ -50,9 +50,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
 
           <div className="flex items-center justify-between pt-1 mt-1 border-t border-line-kaki text-[11px] font-mono text-neutral-400">
-            <span className="min-h-[1lh]">
-              {project.acf.architecture_surface ? `${project.acf.architecture_surface} m²` : null}
-            </span>
+            <span className="min-h-[1lh]" />
             <span className="lg:hidden ml-auto opacity-0 group-hover:opacity-100 translate-y-2 group-hover:-translate-y-0 transition-all duration-300">
               VOIR LE PROJET →
             </span>
