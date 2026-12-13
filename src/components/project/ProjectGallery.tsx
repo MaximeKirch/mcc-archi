@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { Lightbox } from './Lightbox.tsx';
 import type { Photo } from './ProjectDetail.tsx';
 import { gsap, prefersReducedMotion, useGSAP } from '#/lib/gsap.ts';
 
@@ -9,6 +10,7 @@ interface ProjectGalleryProps {
 
 export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [ouverte, setOuverte] = useState<number | null>(null);
 
   useGSAP(() => {
     if (prefersReducedMotion()) return;
@@ -41,8 +43,11 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
           const isFullWidth = index === 2;
           return (
             <figure key={index} className={`gallery-item m-0 ${isFullWidth ? "md:col-span-2" : ""}`}>
-              <div
-                className={`bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${
+              <button
+                type="button"
+                onClick={() => setOuverte(index)}
+                aria-label={`Agrandir la photo ${index + 1}${legende ? ` : ${legende}` : ""}`}
+                className={`block w-full p-0 border-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${
                   isFullWidth ? "aspect-[21/9]" : "aspect-[4/3]"
                 }`}
               >
@@ -52,7 +57,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
                   loading="lazy"
                 />
-              </div>
+              </button>
               {legende && (
                 <figcaption className="mt-3 text-left text-xs font-mono uppercase tracking-widest text-neutral-400">
                   {legende}
@@ -62,6 +67,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
           );
         })}
       </div>
+      <Lightbox photos={images} index={ouverte} projectTitle={projectTitle} onChange={setOuverte} />
     </section>
   );
 }
