@@ -69,14 +69,14 @@ function HomeComponent() {
         },
         "-=0.8",
       )
-        // Cards drop in one by one from above, behind the strip's edge.
+        // Same drop as the /atelier hero (-30px, 1.2 s, 0.15 s apart), one card after the other.
         .from(
           ".js-carte",
           {
-            yPercent: -115,
+            y: -30,
             opacity: 0,
-            duration: 1,
-            stagger: 0.12,
+            duration: 1.2,
+            stagger: 0.15,
             onComplete: () => {
               gsap.set(track, { clearProps: "animationPlayState" });
             },
