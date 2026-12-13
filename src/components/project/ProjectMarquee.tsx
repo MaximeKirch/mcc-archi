@@ -33,7 +33,7 @@ function MarqueeCard({
       hash={hash}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
-      className={`group no-underline text-inherit flex flex-col shrink-0 ${cardWidth}`}
+      className={`group no-underline text-inherit flex flex-col shrink-0 ${cardWidth}${hidden ? "" : " js-carte"}`}
     >
       <div className="aspect-[8.5/10] w-full bg-neutral-100 overflow-hidden relative rounded-sm shadow-sm border border-neutral-200/40">
         {cover ? (

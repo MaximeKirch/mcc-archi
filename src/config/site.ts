@@ -1,7 +1,7 @@
 import { env } from "#/env.ts";
 
 export const siteConfig = {
-  name: "Cuccà[sa] Architettura",
+  name: "Cuccà[sa] Architecture",
   architect: "Marie Coulombon-Casanova",
   description:
     "Un atelier pluridisciplinaire pour accompagner, analyser, et réaliser vos projets en faveur d'une architecture locale et singulière.",

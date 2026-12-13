@@ -3,6 +3,13 @@ import { FormuleCards } from "#/components/formules/FormuleCards.tsx";
 import { normalizeImage } from "#/lib/wp.ts";
 import { cn, lignesDe, sansNumero, texteSeul } from "#/lib/utils.ts";
 
+// Missions point to the atelier's missions section, unless WordPress gives a precise anchor.
+export const LIEN_MISSIONS = "/atelier#particuliers";
+export const lienMission = (cible: string) => {
+  const c = cible?.trim();
+  return !c || c === "/atelier" || c === "/atelier/" ? LIEN_MISSIONS : c;
+};
+
 // Drops blank repeater rows, so the title's number only counts real cards.
 export function accompagnementRempli(items: AccompanimentItem[]) {
   return items.filter(
@@ -26,7 +33,7 @@ export function AccompanimentSection({
     texte: texteSeul(item.texte ?? "") ? item.texte.trim() : "",
     puces: lignesDe(item.puces ?? ""),
     photo: normalizeImage(item.photo),
-    lien: item.texte_lien && item.cible_lien ? { texte: item.texte_lien, href: item.cible_lien } : undefined,
+    lien: item.texte_lien?.trim() ? { texte: item.texte_lien, href: lienMission(item.cible_lien) } : undefined,
   }));
 
   return (

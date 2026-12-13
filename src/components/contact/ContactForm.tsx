@@ -25,7 +25,11 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 export function ContactForm({
   fallbackEmail,
   labels,
+  defaultProfil,
+  defaultMessage,
 }: {
+  defaultProfil?: "particulier" | "agence";
+  defaultMessage?: string;
   fallbackEmail: string;
   labels: ContactLabels;
 }) {
@@ -120,6 +124,7 @@ export function ContactForm({
                 type="radio"
                 name="profil"
                 value={value}
+                defaultChecked={value === defaultProfil}
                 aria-invalid={!!errors.profil}
                 className="m-0 size-[18px] accent-kaki"
               />
@@ -134,6 +139,7 @@ export function ContactForm({
         <span className={labelClass}>{labels.champ_message}</span>
         <textarea
           name="message"
+          defaultValue={defaultMessage}
           rows={4}
           placeholder={labels.champ_placeholder_message}
           aria-invalid={!!errors.message}

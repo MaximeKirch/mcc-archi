@@ -41,7 +41,7 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
         <div className="flex flex-col items-end lg:justify-self-end">
           <img
             src="/LOGO-Kaki-transparent-final.png"
-            alt="Cuccasa"
+            alt="Cuccà[sa] Architecture"
             className="js-header-title h-16 md:h-22 w-auto"
             style={{ borderRadius: 0 }}
           />
