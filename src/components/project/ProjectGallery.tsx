@@ -8,6 +8,22 @@ interface ProjectGalleryProps {
   projectTitle: string;
 }
 
+// Desktop (lg), 6 columns, repeating every 6 photos: 3 portrait, 1 wide landscape, 2 portrait.
+// Below lg: 1 column, then 2 columns on tablet with every 3rd photo of a group full width (as before).
+function cellule(index: number): { item: string; cadre: string } {
+  switch (index % 6) {
+    case 3:
+      return { item: "md:col-span-2 lg:col-span-6", cadre: "aspect-[4/3] md:aspect-[21/9]" };
+    case 4:
+    case 5:
+      return { item: "lg:col-span-3", cadre: "aspect-[4/3] lg:aspect-[4/5]" };
+    case 2:
+      return { item: "md:col-span-2 lg:col-span-2", cadre: "aspect-[4/3] md:aspect-[21/9] lg:aspect-[3/4]" };
+    default:
+      return { item: "lg:col-span-2", cadre: "aspect-[4/3] lg:aspect-[3/4]" };
+  }
+}
+
 export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [ouverte, setOuverte] = useState<number | null>(null);
@@ -38,18 +54,16 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
       <h2 className="text-xs font-mono uppercase tracking-widest text-neutral-400">
         Documentation Visuelle ({images.length})
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-8">
         {images.map(({ url, legende }, index) => {
-          const isFullWidth = index === 2;
+          const { item, cadre } = cellule(index);
           return (
-            <figure key={index} className={`gallery-item m-0 ${isFullWidth ? "md:col-span-2" : ""}`}>
+            <figure key={index} className={`gallery-item m-0 ${item}`}>
               <button
                 type="button"
                 onClick={() => setOuverte(index)}
                 aria-label={`Agrandir la photo ${index + 1}${legende ? ` : ${legende}` : ""}`}
-                className={`block w-full p-0 border-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${
-                  isFullWidth ? "aspect-[21/9]" : "aspect-[4/3]"
-                }`}
+                className={`block w-full p-0 border-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${cadre}`}
               >
                 <img
                   src={url}
