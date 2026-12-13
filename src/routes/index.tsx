@@ -69,14 +69,15 @@ function HomeComponent() {
         },
         "-=0.8",
       )
-        // Same pace as the /atelier hero's nav: from 0.6 s, 1.6 s each, ends at ~2.9 s.
+        // Same pace as the triptychs of /atelier and /portfolio: from 0.6 s, 1.6 s each, 0.35 s apart.
+        // Past the 4th card (off screen) they share a delay.
         .from(
           ".js-carte",
           {
             y: -30,
             opacity: 0,
             duration: 1.6,
-            stagger: { amount: 0.7 },
+            delay: (i: number) => Math.min(i, 3) * 0.35,
             onComplete: () => {
               gsap.set(track, { clearProps: "animationPlayState" });
             },
