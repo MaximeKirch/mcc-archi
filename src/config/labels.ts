@@ -35,6 +35,7 @@ export const PROJECT_LABELS = {
   fiche_technique: "Fiche Technique",
   localisation: "Localisation",
   sans_couverture: "Aucun visuel de couverture disponible",
+  en_cours: "En cours",
 };
 
 export type HomeLabels = typeof HOME_LABELS;
