@@ -11,6 +11,7 @@ import { AnimatedTitle } from "./AnimatedTitle.tsx";
 interface ProjectDetailProps {
   project: WordPressProject;
   labels: ProjectLabels;
+  backHash?: string;
 }
 
 export interface Photo {
@@ -27,7 +28,7 @@ export function getGallery(project: WordPressProject): Photo[] {
     .map((p) => ({ url: p.image as string, legende: p.legende?.trim() ?? "" }));
 }
 
-export function ProjectDetail({ project, labels }: ProjectDetailProps) {
+export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps) {
   const gallery = getGallery(project);
   const title = project.acf.title || project.title.rendered;
   // Own hero photo, or the card thumbnail when none was set.
@@ -60,6 +61,8 @@ export function ProjectDetail({ project, labels }: ProjectDetailProps) {
     <div className="min-h-screen bg-neutral-50 text-neutral-900 font-sans antialiased">
       <PageNav
         backLabel={labels.retour}
+        backTo="/portfolio"
+        backHash={backHash}
         rightLabel={`${labels.prefixe} / ${project.acf.title}`}
         sticky
         bordered={false}

@@ -16,7 +16,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         const projects = await fetchProjects();
         const entries = [
           ...STATIC_PATHS.map((path) => urlEntry(path)),
-          ...projects.map((p) => urlEntry(`/projets/${encodeURIComponent(p.slug)}`, p.modified)),
+          ...projects
+            .filter((p) => p.acf.statut !== "en_cours")
+            .map((p) => urlEntry(`/projets/${encodeURIComponent(p.slug)}`, p.modified)),
         ];
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`;
         return new Response(xml, {

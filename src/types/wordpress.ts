@@ -17,6 +17,8 @@ export default interface WordPressProject {
     architecture_cover_image: string;
     // Hero of the project page; empty = the thumbnail.
     photo_couverture?: string | false;
+    // "en_cours": shown in the portfolio list, not clickable.
+    statut?: "publie" | "en_cours" | false;
     // Free key/value rows of the spec card, in the order the client set.
     infos?: { cle: string; valeur: string }[] | false;
     // Ordered photos with their caption.

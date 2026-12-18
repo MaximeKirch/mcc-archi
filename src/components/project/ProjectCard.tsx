@@ -3,17 +3,15 @@ import type WordPressProject from "#/types/wordpress.ts";
 
 interface ProjectCardProps {
   project: WordPressProject;
+  enCoursLabel?: string;
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, enCoursLabel = "En cours" }: ProjectCardProps) {
   const city = project.acf.architecture_localisation.split(',')[0];
+  const enCours = project.acf.statut === "en_cours";
+  const className = "group no-underline text-inherit flex flex-col";
 
-  return (
-    <Link
-      to="/projets/$slug"
-      params={{ slug: project.slug }}
-      className="group no-underline text-inherit flex flex-col"
-    >
+  const article = (
       <article className="flex flex-col h-full">
         <div className="aspect-[8.5/10] w-full bg-neutral-100 overflow-hidden relative rounded-sm shadow-sm border border-neutral-200/40">
           {project.acf.architecture_cover_image ? (
@@ -30,7 +28,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
           <div className="absolute inset-0 bg-kaki mix-blend-multiply opacity-0 lg:group-hover:opacity-70 transition-opacity duration-500 pointer-events-none" />
           <span className="absolute inset-0 hidden lg:flex items-center justify-center font-mono text-base tracking-widest text-white uppercase opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 pointer-events-none">
-            Voir le projet →
+            {enCours ? enCoursLabel : "Voir le projet →"}
           </span>
         </div>
 
@@ -51,12 +49,22 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
           <div className="flex items-center justify-between pt-1 mt-1 border-t border-line-kaki text-[11px] font-mono text-neutral-400">
             <span className="min-h-[1lh]" />
-            <span className="lg:hidden ml-auto opacity-0 group-hover:opacity-100 translate-y-2 group-hover:-translate-y-0 transition-all duration-300">
-              VOIR LE PROJET →
-            </span>
+            {enCours ? (
+              <span className="lg:hidden ml-auto uppercase">{enCoursLabel}</span>
+            ) : (
+              <span className="lg:hidden ml-auto opacity-0 group-hover:opacity-100 translate-y-2 group-hover:-translate-y-0 transition-all duration-300">
+                VOIR LE PROJET →
+              </span>
+            )}
           </div>
         </div>
       </article>
+  );
+
+  if (enCours) return <div className={`${className} cursor-default`}>{article}</div>;
+  return (
+    <Link to="/projets/$slug" params={{ slug: project.slug }} className={className}>
+      {article}
     </Link>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { PROJECT_LABELS, withDefaults } from "#/config/labels.ts";
 import { siteConfig } from "#/config/site.ts";
 import { seoHead } from "#/lib/seo.ts";
 import { portfolioPageQueryOptions } from "#/queries/portfolio.ts";
@@ -45,13 +46,17 @@ const DEFAULT_SECTIONS: PortfolioSection[] = [
 ];
 
 // Null when the section has nothing yet: the title still shows.
-function sectionContent(section: PortfolioSection, projets: WordPressProject[]): React.ReactNode {
+function sectionContent(
+  section: PortfolioSection,
+  projets: WordPressProject[],
+  enCoursLabel: string,
+): React.ReactNode {
   switch (section.acf_fc_layout) {
     case "projets":
       if (!projets.length) return null;
       return (
         <div className={gridSpacing}>
-          <ProjectGrid projects={projets} />
+          <ProjectGrid projects={projets} enCoursLabel={enCoursLabel} />
         </div>
       );
     case "recherches": {
@@ -87,10 +92,11 @@ function PortfolioComponent() {
   const { data: page } = useSuspenseQuery(portfolioPageQueryOptions);
   const { data: projets } = useSuspenseQuery(projectsQueryOptions);
 
+  const enCoursLabel = withDefaults(page?.acf.libelles_projet, PROJECT_LABELS).en_cours;
   const configured = asList(page?.acf.sections);
   const visible = (configured.length ? configured : DEFAULT_SECTIONS).map((section) => ({
     ...section,
-    content: sectionContent(section, projets),
+    content: sectionContent(section, projets, enCoursLabel),
   }));
   const ids = sectionIds(visible);
   const sections = visible.map((section, i) => ({ ...section, id: ids[i], title: section.titre }));
