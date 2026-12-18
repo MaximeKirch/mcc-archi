@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PROJECT_LABELS, withDefaults } from "#/config/labels.ts";
@@ -36,6 +37,9 @@ export const Route = createFileRoute("/portfolio")({
     }),
   component: PortfolioComponent,
 });
+
+// History entries already shown in this tab: coming back to one skips the animation.
+const entreesVues = new Set<string>();
 
 // Grids sit 28px (mobile) / 40px below the section title.
 const gridSpacing = "mt-3 md:mt-4";
@@ -93,8 +97,17 @@ function PortfolioComponent() {
   const { data: projets } = useSuspenseQuery(projectsQueryOptions);
 
   const enCoursLabel = withDefaults(page?.acf.libelles_projet, PROJECT_LABELS).en_cours;
-  // Coming back from a project: no entrance animation.
-  const sansIntro = useLocation({ select: (l) => Boolean((l.state as { sansIntro?: boolean }).sansIntro) });
+  // Coming back (link or browser back/forward): no entrance animation.
+  const { sansIntro: viaLien, key } = useLocation({
+    select: (l) => ({
+      sansIntro: Boolean((l.state as { sansIntro?: boolean }).sansIntro),
+      key: (l.state as { __TSR_key?: string }).__TSR_key,
+    }),
+  });
+  const [sansIntro] = useState(() => viaLien || (key !== undefined && entreesVues.has(key)));
+  useEffect(() => {
+    if (key) entreesVues.add(key);
+  }, [key]);
   const configured = asList(page?.acf.sections);
   const visible = (configured.length ? configured : DEFAULT_SECTIONS).map((section) => ({
     ...section,
