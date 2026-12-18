@@ -11,6 +11,8 @@ interface PageNavProps {
   bordered?: boolean;
   // Mobile: arrow only, label kept for screen readers.
   compactBack?: boolean;
+  backTo?: string;
+  backHash?: string;
 }
 
 const NAV_LINKS = [
@@ -26,6 +28,8 @@ export function PageNav({
   showLinks = false,
   bordered = true,
   compactBack = false,
+  backTo = "/",
+  backHash,
 }: PageNavProps) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -79,7 +83,8 @@ export function PageNav({
       <nav ref={navRef} className="relative max-w-[84rem] mx-auto px-4 md:px-8">
         <div className={`py-5 md:py-6 flex items-center justify-between font-mono text-xs tracking-[0.6px] ${bordered ? "border-b border-kaki" : ""}`}>
           <Link
-            to="/"
+            to={backTo}
+            hash={backHash}
             className={`inline-flex items-center min-h-11 md:min-h-0 uppercase text-kaki hover:text-kaki-dark transition-colors ${compactBack ? "min-w-11 md:min-w-0" : ""}`}
           >
             <span aria-hidden="true">←</span>
