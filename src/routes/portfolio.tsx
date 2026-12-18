@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PROJECT_LABELS, withDefaults } from "#/config/labels.ts";
 import { siteConfig } from "#/config/site.ts";
@@ -93,6 +93,8 @@ function PortfolioComponent() {
   const { data: projets } = useSuspenseQuery(projectsQueryOptions);
 
   const enCoursLabel = withDefaults(page?.acf.libelles_projet, PROJECT_LABELS).en_cours;
+  // Coming back from a project: no entrance animation.
+  const sansIntro = useLocation({ select: (l) => Boolean((l.state as { sansIntro?: boolean }).sansIntro) });
   const configured = asList(page?.acf.sections);
   const visible = (configured.length ? configured : DEFAULT_SECTIONS).map((section) => ({
     ...section,
@@ -102,7 +104,7 @@ function PortfolioComponent() {
   const sections = visible.map((section, i) => ({ ...section, id: ids[i], title: section.titre }));
 
   return (
-    <PageShell navLabel="Portfolio">
+    <PageShell navLabel="Portfolio" className={sansIntro ? "sans-intro" : undefined}>
       <PageHero
         title={page?.title.rendered ?? "Portfolio"}
         cards

@@ -85,6 +85,8 @@ export function PageNav({
           <Link
             to={backTo}
             hash={backHash}
+            hashScrollIntoView={{ behavior: "instant" }}
+            state={backHash ? ({ sansIntro: true } as never) : undefined}
             className={`inline-flex items-center min-h-11 md:min-h-0 uppercase text-kaki hover:text-kaki-dark transition-colors ${compactBack ? "min-w-11 md:min-w-0" : ""}`}
           >
             <span aria-hidden="true">←</span>
