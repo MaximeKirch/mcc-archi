@@ -52,7 +52,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   return (
     <section ref={sectionRef} className="mt-16 space-y-8">
       <h2 className="text-xs font-mono uppercase tracking-widest text-neutral-400">
-        Documentation Visuelle ({images.length})
+        Pièces graphiques ({images.length})
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-8">
         {images.map(({ url, legende }, index) => {
