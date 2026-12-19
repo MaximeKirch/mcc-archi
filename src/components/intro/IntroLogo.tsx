@@ -6,9 +6,14 @@ import { LOGO_MASK_URL } from "./logo-mask.ts";
 import { INTRO_LIVE, INTRO_LOCK, INTRO_ON, SEEN_KEY, revealPage } from "./intro-state.ts";
 
 // Timing, in seconds.
-const LIST_GAP = 0.125;
-const REST_START = LIST_GAP * (WORDS.length - 1) + 0.3;
-const REST_SPREAD = 1.5;
+// The 18 listed words speed up smoothly (gaps shrink), the rest joins before they end.
+const LIST_SPAN = 1.5;
+const LIST_CURVE = 1.5;
+const REST_START = 1;
+const REST_SPREAD = 2.2;
+// <1: few words at first, more and more later, so no jump in speed.
+const REST_CURVE = 0.6;
+const listDelay = (rank: number) => LIST_SPAN * (1 - (1 - rank / (WORDS.length - 1)) ** LIST_CURVE);
 const HOLD = 0.8;
 const SKIP_FADE = 0.4;
 const FONT_WAIT_MS = 2000;
@@ -86,7 +91,7 @@ export function IntroLogo({ pageRef }: IntroLogoProps) {
         s.style.top = cqw(y);
         s.style.lineHeight = cqw(layout.rh);
         frag.append(s);
-        delays.push(rank >= 0 ? rank * LIST_GAP : REST_START + d * REST_SPREAD);
+        delays.push(rank >= 0 ? listDelay(rank) : REST_START + d ** REST_CURVE * REST_SPREAD);
       }
       words.replaceChildren(frag);
       words.classList.add("is-animating");
