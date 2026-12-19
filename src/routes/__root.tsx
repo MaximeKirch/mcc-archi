@@ -52,7 +52,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <TanStackDevtools
-          config={{ position: 'bottom-right' }}
+          // Dev only: opens with ?tanstack-devtools, else it flashes over the intro.
+          config={{ position: 'bottom-right', requireUrlFlag: true }}
           plugins={[
             { name: 'Tanstack Router', render: <TanStackRouterDevtoolsPanel /> },
             TanStackQueryDevtools,
