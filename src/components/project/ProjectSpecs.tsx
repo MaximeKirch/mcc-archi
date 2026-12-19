@@ -4,9 +4,10 @@ interface ProjectSpecsProps {
   localisation: string;
   infos?: { cle: string; valeur: string }[] | false;
   labels: ProjectLabels;
+  className?: string;
 }
 
-export function ProjectSpecs({ localisation, infos, labels }: ProjectSpecsProps) {
+export function ProjectSpecs({ localisation, infos, labels, className = "" }: ProjectSpecsProps) {
   const rows = [
     { label: labels.localisation, value: localisation, dd: "font-medium text-neutral-800 text-right" },
     // Rows missing a key or a value are skipped.
@@ -16,7 +17,7 @@ export function ProjectSpecs({ localisation, infos, labels }: ProjectSpecsProps)
   ].filter((row) => row !== null);
 
   return (
-    <div className="bg-white border border-line-kaki rounded-sm p-8 space-y-6 lg:sticky lg:top-28 shadow-sm">
+    <div className={`bg-white border border-line-kaki rounded-sm p-8 space-y-6 lg:sticky lg:top-28 shadow-sm ${className}`}>
       <h3 className="text-xs font-mono uppercase tracking-widest text-neutral-400 border-b border-line-kaki pb-3">
         {labels.fiche_technique}
       </h3>

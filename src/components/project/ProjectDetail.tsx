@@ -1,12 +1,9 @@
-import { useRef } from "react";
 import type WordPressProject from "#/types/wordpress.ts";
 import type { ProjectLabels } from "#/config/labels.ts";
-import { gsap, prefersReducedMotion, useGSAP } from "#/lib/gsap.ts";
 import { siteConfig } from "#/config/site.ts";
 import { PageNav } from "../page/PageNav.tsx";
 import { ProjectSpecs } from "./ProjectSpecs.tsx";
 import { ProjectGallery } from "./ProjectGallery.tsx";
-import { AnimatedTitle } from "./AnimatedTitle.tsx";
 
 interface ProjectDetailProps {
   project: WordPressProject;
@@ -34,29 +31,6 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
   // Own hero photo, or the card thumbnail when none was set.
   const hero = project.acf.photo_couverture || project.acf.architecture_cover_image;
 
-  const coverRef = useRef<HTMLElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useGSAP(() => {
-    if (prefersReducedMotion()) return;
-    const tl = gsap.timeline();
-
-    tl.fromTo(
-      coverRef.current,
-      { clipPath: "inset(0 0 100% 0)" },
-      { clipPath: "inset(0 0 0% 0)", duration: 1.4, ease: "power4.inOut" },
-    );
-
-    if (imgRef.current) {
-      tl.fromTo(
-        imgRef.current,
-        { scale: 1.15 },
-        { scale: 1, duration: 1.4, ease: "power4.inOut" },
-        "<",
-      );
-    }
-  });
-
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900 font-sans antialiased">
       <PageNav
@@ -70,12 +44,10 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
       />
 
       <header
-        ref={coverRef}
-        className="w-full h-[65vh] bg-neutral-200 overflow-hidden relative"
+        className="fade-in [--drop-dur:3s] w-full h-[65vh] bg-neutral-200 overflow-hidden relative"
       >
         {hero ? (
           <img
-            ref={imgRef}
             src={hero}
             alt={title}
             className="w-full h-full object-cover"
@@ -91,13 +63,11 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
       <main className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24 items-start border-b border-line-kaki pb-16">
           <div className="lg:col-span-2 space-y-6">
-            <AnimatedTitle
-              title={title}
-              className="text-3xl md:text-5xl font-light tracking-tight text-neutral-900 uppercase"
-              delay={0.7}
-            />
+            <h1 className="drop-in [--drop-delay:0.6s] [--drop-dur:1.8s] text-3xl md:text-5xl font-light tracking-tight text-neutral-900 uppercase">
+              {title}
+            </h1>
             <div
-              className="texte-justifie text-neutral-600 leading-relaxed text-base md:text-lg space-y-4 font-light max-w-2xl"
+              className="drop-in [--drop-delay:0.9s] [--drop-dur:1.8s] texte-justifie text-neutral-600 leading-relaxed text-base md:text-lg space-y-4 font-light max-w-2xl"
               dangerouslySetInnerHTML={{ __html: project.acf.description }}
             />
           </div>
@@ -105,6 +75,7 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
             localisation={project.acf.architecture_localisation}
             infos={project.acf.infos}
             labels={labels}
+            className="drop-in [--drop-delay:1.2s] [--drop-dur:1.8s]"
           />
         </div>
 
