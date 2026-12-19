@@ -32,7 +32,7 @@ export const CONTACT_LABELS = {
 export const PROJECT_LABELS = {
   retour: "Retour aux projets",
   prefixe: "Projet",
-  fiche_technique: "Fiche Technique",
+  fiche_technique: "Informations de projet",
   localisation: "Localisation",
   sans_couverture: "Aucun visuel de couverture disponible",
   en_cours: "En cours",
