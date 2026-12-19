@@ -58,6 +58,8 @@ export function PageNav({
 
   useGSAP(
     () => {
+      // No panel without links (project page).
+      if (!showLinks) return;
       const panel = ".js-nav-panel";
       const duration = prefersReducedMotion() ? 0 : 0.35;
       if (open) {
@@ -71,7 +73,7 @@ export function PageNav({
         gsap.to(panel, { autoAlpha: 0, y: -8, duration: duration * 0.6, ease: "power2.in" });
       }
     },
-    { scope: navRef, dependencies: [open] },
+    { scope: navRef, dependencies: [open, showLinks] },
   );
 
   return (

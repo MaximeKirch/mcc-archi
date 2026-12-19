@@ -49,7 +49,17 @@ body {
   }
 }
 
+/* Same as drop-in, without the move: for full-width photos. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .fade-in {
+    animation: fade-in var(--drop-dur, 1.2s) cubic-bezier(0.165, 0.84, 0.44, 1) var(--drop-delay, 0s) both;
+  }
   .drop-in,
   .drop-in-cascade > * {
     animation: drop-in var(--drop-dur, 1.2s) cubic-bezier(0.165, 0.84, 0.44, 1) var(--drop-delay, 0s) both;
