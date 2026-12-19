@@ -9,11 +9,11 @@ interface ProjectSpecsProps {
 
 export function ProjectSpecs({ localisation, infos, labels, className = "" }: ProjectSpecsProps) {
   const rows = [
-    { label: labels.localisation, value: localisation, dd: "font-medium text-neutral-800 text-right" },
+    { label: labels.localisation, value: localisation, dd: "font-light italic text-neutral-600 text-right" },
     // Rows missing a key or a value are skipped.
     ...(Array.isArray(infos) ? infos : [])
       .filter((r) => r.cle?.trim() && r.valeur?.trim())
-      .map((r) => ({ label: r.cle.trim(), value: r.valeur.trim(), dd: "font-medium text-neutral-800 text-right" })),
+      .map((r) => ({ label: r.cle.trim(), value: r.valeur.trim(), dd: "font-light italic text-neutral-600 text-right" })),
   ].filter((row) => row !== null);
 
   return (

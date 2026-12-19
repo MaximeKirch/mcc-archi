@@ -53,10 +53,16 @@ export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProp
             alt={photo.legende || `Détail du projet ${projectTitle} - ${index! + 1}`}
             className="min-h-0 max-h-full max-w-full object-contain"
           />
-          <figcaption className="flex w-full max-w-[1200px] items-baseline justify-between gap-4 font-mono text-xs uppercase tracking-widest text-white/70">
-            <span>{photo.legende}</span>
+          <figcaption className="flex w-full max-w-[1200px] items-baseline gap-4 font-mono text-xs uppercase tracking-widest text-white/70">
+            {/* Hidden twin of the counter keeps the caption truly centred. */}
             {plusieurs && (
-              <span aria-live="polite">
+              <span aria-hidden="true" className="invisible shrink-0 whitespace-nowrap">
+                {index! + 1} / {photos.length}
+              </span>
+            )}
+            <span className="flex-1 text-center">{photo.legende}</span>
+            {plusieurs && (
+              <span aria-live="polite" className="shrink-0 whitespace-nowrap">
                 {index! + 1} / {photos.length}
               </span>
             )}

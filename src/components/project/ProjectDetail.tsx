@@ -61,8 +61,8 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24 items-start border-b border-line-kaki pb-16">
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-x-16 items-start border-b border-line-kaki pb-16">
+          <div className="lg:col-span-3 space-y-6">
             <h1 className="drop-in [--drop-delay:0.6s] [--drop-dur:1.8s] text-3xl md:text-5xl font-light tracking-tight text-neutral-900 uppercase">
               {title}
             </h1>
@@ -75,7 +75,7 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
             localisation={project.acf.architecture_localisation}
             infos={project.acf.infos}
             labels={labels}
-            className="drop-in [--drop-delay:1.2s] [--drop-dur:1.8s]"
+            className="drop-in lg:col-span-2 [--drop-delay:1.2s] [--drop-dur:1.8s]"
           />
         </div>
 
