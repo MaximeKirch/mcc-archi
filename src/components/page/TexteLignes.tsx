@@ -86,8 +86,8 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
           aria-controls={id}
           onClick={() => setOuvert((o) => !o)}
           aria-label={partout ? (ouvert ? "Voir moins" : "Voir plus") : undefined}
-          style={partout ? { left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden" } : undefined}
-          className={partout ? "absolute flex size-[26px] cursor-pointer items-center justify-center text-kaki transition-colors hover:text-kaki-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki" : cn(voirPlusClass, "md:hidden")}
+          style={partout ? { right: -6, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden" } : undefined}
+          className={partout ? "absolute flex size-[26px] cursor-pointer items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400" : cn(voirPlusClass, "md:hidden")}
         >
           {!partout && (ouvert ? "Voir moins" : "Voir plus")}
           <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" className={cn("transition-transform", !partout && "ml-1.5", ouvert && "rotate-180")} />
