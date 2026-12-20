@@ -37,7 +37,7 @@ export function ContactDetails({
     // The line boxes add ~10px of air, so the layout gap is 16px (20px from lg).
     // Mobile links keep a 44px tap area; -my takes its 10px back.
     <div
-      className="drop-in-cascade [--drop-start:0.7s] mt-section pt-4 md:pt-6 border-t border-line-kaki flex flex-col gap-4 lg:mt-0 lg:pt-2 lg:pb-2 lg:pl-12 lg:border-t-0 lg:border-l lg:gap-5 lg:self-start">
+      className="drop-in-cascade [--drop-start:0.7s] mt-6 md:mt-section pt-4 md:pt-6 border-t border-line-kaki flex flex-col gap-4 lg:mt-0 lg:pt-2 lg:pb-2 lg:pl-12 lg:border-t-0 lg:border-l lg:gap-5 lg:self-start">
       {contact.email && (
         <InfoBlock label={labels.titre_email}>
           <a href={`mailto:${contact.email}`} className={valueLink}>
