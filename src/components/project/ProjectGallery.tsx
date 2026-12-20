@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { TexteLignes } from '../page/TexteLignes.tsx';
+import { Lightbox } from './Lightbox.tsx';
 import type { Photo } from './ProjectDetail.tsx';
 import { gsap, prefersReducedMotion, useGSAP } from '#/lib/gsap.ts';
 
@@ -26,6 +27,7 @@ function cellule(index: number): { item: string; cadre: string } {
 
 export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [ouverte, setOuverte] = useState<number | null>(null);
 
   useGSAP(() => {
     if (prefersReducedMotion()) return;
@@ -59,14 +61,19 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
           const { item, cadre } = cellule(index);
           return (
             <figure key={index} className={`gallery-item m-0 ${item}`}>
-              <div className={`block w-full bg-neutral-200 overflow-hidden relative rounded-sm shadow-sm ${cadre}`}>
+              <button
+                type="button"
+                onClick={() => setOuverte(index)}
+                aria-label={`Agrandir la photo ${index + 1}${legende ? ` : ${legende}` : ""}`}
+                className={`block w-full p-0 border-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${cadre}`}
+              >
                 <img
                   src={url}
                   alt={legende || `Détail du projet ${projectTitle} - ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
                   loading="lazy"
                 />
-              </div>
+              </button>
               {legende && (
                 <figcaption className="mt-3">
                   <TexteLignes
@@ -82,6 +89,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
           );
         })}
       </div>
+      <Lightbox photos={images} index={ouverte} projectTitle={projectTitle} onChange={setOuverte} />
     </section>
   );
 }
