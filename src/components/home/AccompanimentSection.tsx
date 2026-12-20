@@ -38,13 +38,13 @@ export function AccompanimentSection({
   }));
 
   return (
-    <section className={cn("mt-14 md:mt-24", className)}>
-      <div className="border-t border-kaki pt-6">
+    <section className={cn("mt-section", className)}>
+      <div className="border-t border-kaki pt-4 md:pt-6">
         <h2 className="font-mono text-lg leading-[26px] tracking-[1.8px] md:text-2xl md:leading-8 md:tracking-[2.4px] font-medium uppercase text-kaki">
           {title}
         </h2>
       </div>
-      <div className="mt-6 md:mt-10">
+      <div className="mt-4 md:mt-6">
         {/* Desktop: same columns as the project cards above. */}
         <FormuleCards
           items={formules}

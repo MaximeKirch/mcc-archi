@@ -122,7 +122,7 @@ function HomeComponent() {
                 largeurPage,
               )}
             >
-              <h2 className="js-header-fade text-kaki leading-none [text-box:trim-both_cap_alphabetic] text-sm md:text-2xl mb-8 mt-4 lg:mt-0 tracking-widest uppercase font-mono font-medium">
+              <h2 className="js-header-fade text-kaki text-lg leading-[26px] tracking-[1.8px] md:text-2xl md:leading-8 md:tracking-[2.4px] mb-3 md:mb-5 mt-4 lg:mt-0 uppercase font-mono font-medium">
                 {labels.titre_projets}
               </h2>
               <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst />
@@ -138,7 +138,7 @@ function HomeComponent() {
               )}
               items={accompagnement}
             />
-            <MurValeurs mots={motsDuMur(asList(page?.acf.mots_cles))} className="mt-12 md:mt-16 lg:mt-0 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-6" />
+            <MurValeurs mots={motsDuMur(asList(page?.acf.mots_cles))} className="mt-section md:mt-16 lg:mt-0 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-6" />
           </div>
         </main>
         <SiteFooter className={cn("pb-6 md:pb-4", largeurPage)} />
