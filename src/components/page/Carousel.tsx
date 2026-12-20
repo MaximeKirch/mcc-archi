@@ -118,13 +118,14 @@ export function fitText(el: HTMLElement, source: string, target: number): Fit | 
 }
 
 // `lignes` lines of text, paragraph gaps not counted as lines: the allowed height grows with the gaps it holds.
-function fitLignes(el: HTMLElement, source: string, lignes: number): Fit | null {
+export function fitLignes(el: HTMLElement, source: string, lignes: number): Fit | null {
   el.innerHTML = source;
   const hauteurLigne = parseFloat(getComputedStyle(el).lineHeight) || 23;
   const ecart = el.children[1] ? parseFloat(getComputedStyle(el.children[1]).marginTop) || 0 : 0;
   let fit: Fit | null = null;
   for (let sauts = 0; sauts < 4; sauts++) {
-    fit = fitText(el, source, lignes * hauteurLigne + sauts * ecart);
+    // +8px: bold or italic runs make a line a pixel or two taller, never a whole line.
+    fit = fitText(el, source, lignes * hauteurLigne + sauts * ecart + 8);
     if (!fit?.cut) return fit;
     // Paragraph breaks left in the cut text: enough room for them?
     const restants = Math.max(0, el.querySelectorAll(":scope > *").length - 1);

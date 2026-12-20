@@ -4,7 +4,7 @@ import type {
   SavoirFaireFiche,
   WordPressImage,
 } from "#/types/wordpress.ts";
-import { RichText } from "#/components/page/Section.tsx";
+import { TexteLignes } from "#/components/page/TexteLignes.tsx";
 import { PhotoCarousel } from "#/components/page/PhotoCarousel.tsx";
 import { TextLink } from "#/components/page/TextLink.tsx";
 
@@ -36,7 +36,9 @@ function Card({ images, imageClass, sizes, meta, title, text, children }: CardPr
         {title}
       </h3>
       {text && (
-        <RichText html={text} className="mt-2 text-sm leading-[21px] font-light text-neutral-500" />
+        <div className="mt-2">
+          <TexteLignes html={text} className="text-sm leading-[21px] font-light text-neutral-500" />
+        </div>
       )}
       {children}
     </article>
