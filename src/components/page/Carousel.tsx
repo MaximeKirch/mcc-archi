@@ -21,8 +21,9 @@ interface CarouselProps {
 const SWIPE_MIN = 50;
 const DESKTOP = "(min-width: 1024px)";
 const MOBILE = "(max-width: 767px)";
-// Mobile preview: this many lines, cut with "…" when the text goes on.
+// Mobile preview: this many lines, cut with "(...)" when the text goes on.
 const LIGNES_MOBILE = 8;
+const COUPURE = " (...)";
 export const pad = (n: number) => String(n).padStart(2, "0");
 // Ring drawn inside: the stage clips vertically.
 export const controlButton =
@@ -70,14 +71,14 @@ export function wordEnds(root: HTMLElement) {
   return ends.filter(([n, offset]) => n < last || (n === last && offset < lastEnd));
 }
 
-// Drops everything after `end` and closes the text with "…" on a full, justified line.
+// Drops everything after `end` and closes the text with "(...)" on a full, justified line.
 export function cutAt(root: HTMLElement, [n, offset]: [number, number]) {
   const node = textNodes(root)[n];
   const range = document.createRange();
   range.setStart(node, offset);
   range.setEnd(root, root.childNodes.length);
   range.deleteContents();
-  node.data = node.data.replace(/[\s,;:.–—-]+$/, "") + "…";
+  node.data = node.data.replace(/[\s,;:.–—-]+$/, "") + COUPURE;
   const block = node.parentElement?.closest<HTMLElement>(BLOCK);
   (block && root.contains(block) ? block : root).style.textAlignLast = "justify";
 }
@@ -87,8 +88,8 @@ export interface Fit {
   cut: boolean;
 }
 
-// Cuts `source` after a word with "…" if taller than `target` px.
-// Done by hand: Safari's line-clamp drops the "…".
+// Cuts `source` after a word with "(...)" if taller than `target` px.
+// Done by hand: Safari's line-clamp drops the ellipsis.
 export function fitText(el: HTMLElement, source: string, target: number): Fit | null {
   el.innerHTML = source;
   if (!target) return null;

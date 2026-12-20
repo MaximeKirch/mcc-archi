@@ -129,11 +129,11 @@ describe("Carousel text beside the image", () => {
   const shown = (container: HTMLElement) =>
     active(container).querySelector<HTMLElement>(".texte-riche:not(.invisible):not(.sr-only)")!;
 
-  it("cuts a long text with … on desktop, the whole one still read", () => {
+  it("cuts a long text with (...) on desktop, the whole one still read", () => {
     setup(true);
     const { container } = render(<Carousel slides={[long("Un")]} label="Test" />);
     expect(shown(container).getAttribute("aria-hidden")).toBe("true");
-    expect(shown(container).textContent).toMatch(/…$/);
+    expect(shown(container).textContent).toMatch(/ \(\.\.\.\)$/);
     expect(shown(container).textContent).not.toContain("mot59");
     expect(active(container).querySelector(".sr-only")?.textContent).toContain("mot59");
     expect(active(container).querySelector("[data-suite]")).toBeNull();
@@ -156,10 +156,10 @@ describe("Carousel text beside the image", () => {
     ]);
   });
 
-  it("cuts at a word, drops what follows and ends with …", () => {
+  it("cuts at a word, drops what follows and ends with (...)", () => {
     const root = document.createElement("div");
     root.innerHTML = "<p>Un <strong>deux, trois</strong></p><p>Quatre</p>";
     cutAt(root, [1, 5]);
-    expect(root.innerHTML).toBe('<p style="text-align-last: justify;">Un <strong>deux…</strong></p>');
+    expect(root.innerHTML).toBe('<p style="text-align-last: justify;">Un <strong>deux (...)</strong></p>');
   });
 });
