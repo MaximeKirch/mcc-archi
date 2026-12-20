@@ -1,12 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "#/lib/utils.ts";
-import { fitLignes, toHtml } from "./Carousel.tsx";
+import { COUPURE, fitLignes, toHtml } from "./Carousel.tsx";
 import type { Fit } from "./Carousel.tsx";
 import { voirPlusClass } from "./TexteRepliable.tsx";
 
 const MOBILE = "(max-width: 767px)";
 const LIGNES = 8;
+// Em space after the "(...)": room for the chevron.
+const PLACE = "\u2003";
 
 interface TexteLignesProps {
   html: string;
@@ -32,7 +34,7 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
     const measure = measureRef.current;
     if (!box || !measure || typeof ResizeObserver === "undefined") return;
     const run = () => {
-      const next = (partout || window.matchMedia(MOBILE).matches) && !ouvert ? fitLignes(measure, source, lignes) : null;
+      const next = (partout || window.matchMedia(MOBILE).matches) && !ouvert ? fitLignes(measure, source, lignes, partout ? COUPURE + PLACE : COUPURE) : null;
       measure.innerHTML = "";
       setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     };
@@ -42,17 +44,38 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
     return () => observer.disconnect();
   }, [source, ouvert, partout, lignes]);
 
+  // Chevron: right after the last word shown.
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const texteRef = useRef<HTMLDivElement>(null);
+  const affiche = fit?.html ?? (partout && ouvert ? source.replace(/(<\/\w+>)\s*$/, `${PLACE}$1`) : source);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const texte = texteRef.current;
+    if (!partout || !box || !texte || !(fit?.cut || ouvert)) return;
+    const walker = document.createTreeWalker(texte, NodeFilter.SHOW_TEXT);
+    let dernier: Node | null = null;
+    while (walker.nextNode()) dernier = walker.currentNode;
+    if (!dernier) return;
+    const range = document.createRange();
+    range.selectNodeContents(dernier);
+    const rects = range.getClientRects();
+    const r = rects[rects.length - 1];
+    const b = box.getBoundingClientRect();
+    if (r) setPos({ left: r.right - b.left - 20, top: r.top - b.top + r.height / 2 - 13 });
+  }, [fit, ouvert, partout, affiche]);
+
   const classes = cn(riche && "texte-riche", className);
   return (
     <div ref={boxRef} className="relative">
       <div ref={measureRef} aria-hidden="true" className={cn(classes, "invisible absolute inset-x-0 top-0")} />
       <div
+        ref={texteRef}
         id={id}
         aria-hidden={fit?.cut || undefined}
         // Until measured (server render): same height as the preview.
         style={{ "--max-h": `${lignes}lh` } as React.CSSProperties}
         className={cn(classes, !fit && !ouvert && (partout ? "max-h-[var(--max-h)] overflow-hidden" : "max-md:max-h-[var(--max-h)] max-md:overflow-hidden"))}
-        dangerouslySetInnerHTML={{ __html: fit?.html ?? source }}
+        dangerouslySetInnerHTML={{ __html: affiche }}
       />
       {/* The cut text is shown; the whole one is read. */}
       {fit?.cut && <div className="sr-only" dangerouslySetInnerHTML={{ __html: source }} />}
@@ -63,7 +86,8 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
           aria-controls={id}
           onClick={() => setOuvert((o) => !o)}
           aria-label={partout ? (ouvert ? "Voir moins" : "Voir plus") : undefined}
-          className={partout ? "mt-1 flex min-h-11 w-full cursor-pointer items-center text-kaki transition-colors hover:text-kaki-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki md:min-h-0 md:py-1" : cn(voirPlusClass, "md:hidden")}
+          style={partout ? { left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden" } : undefined}
+          className={partout ? "absolute flex size-[26px] cursor-pointer items-center justify-center text-kaki transition-colors hover:text-kaki-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki" : cn(voirPlusClass, "md:hidden")}
         >
           {!partout && (ouvert ? "Voir moins" : "Voir plus")}
           <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" className={cn("transition-transform", !partout && "ml-1.5", ouvert && "rotate-180")} />

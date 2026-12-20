@@ -24,7 +24,7 @@ const MOBILE = "(max-width: 767px)";
 // Mobile preview: this many lines, cut with "(...)" when the text goes on.
 const LIGNES_MOBILE = 8;
 // Narrow no-break space: justification stretches normal spaces, so "(...)" stays glued to its word.
-const COUPURE = "\u202f(...)";
+export const COUPURE = "\u202f(...)";
 export const pad = (n: number) => String(n).padStart(2, "0");
 // Ring drawn inside: the stage clips vertically.
 export const controlButton =
@@ -74,13 +74,13 @@ export function wordEnds(root: HTMLElement) {
 
 // Drops everything after `end` and closes the text with "(...)" on a full, justified line.
 // `justifier` false: the last line stays flush left (a short line would show wide gaps).
-export function cutAt(root: HTMLElement, [n, offset]: [number, number], justifier = true) {
+export function cutAt(root: HTMLElement, [n, offset]: [number, number], justifier = true, fin = COUPURE) {
   const node = textNodes(root)[n];
   const range = document.createRange();
   range.setStart(node, offset);
   range.setEnd(root, root.childNodes.length);
   range.deleteContents();
-  node.data = node.data.replace(/[\s,;:.–—-]+$/, "") + COUPURE;
+  node.data = node.data.replace(/[\s,;:.–—-]+$/, "") + fin;
   const block = node.parentElement?.closest<HTMLElement>(BLOCK);
   if (justifier) (block && root.contains(block) ? block : root).style.textAlignLast = "justify";
 }
@@ -92,7 +92,7 @@ export interface Fit {
 
 // Cuts `source` after a word with "(...)" if taller than `target` px.
 // Done by hand: Safari's line-clamp drops the ellipsis.
-export function fitText(el: HTMLElement, source: string, target: number, justifier = true): Fit | null {
+export function fitText(el: HTMLElement, source: string, target: number, justifier = true, fin = COUPURE): Fit | null {
   el.innerHTML = source;
   if (!target) return null;
   const heightNow = () => el.getBoundingClientRect().height;
@@ -103,7 +103,7 @@ export function fitText(el: HTMLElement, source: string, target: number, justifi
   if (!ends.length) return null;
   const cutTo = (i: number) => {
     el.innerHTML = source;
-    cutAt(el, ends[i], justifier);
+    cutAt(el, ends[i], justifier, fin);
   };
   // Last cut that fits (heights grow with the cut).
   let lo = 0;
@@ -119,7 +119,8 @@ export function fitText(el: HTMLElement, source: string, target: number, justifi
 }
 
 // `lignes` lines of text, paragraph gaps not counted as lines: the allowed height grows with the gaps it holds.
-export function fitLignes(el: HTMLElement, source: string, lignes: number): Fit | null {
+// `fin`: what closes the cut text (room for a chevron after the "(...)").
+export function fitLignes(el: HTMLElement, source: string, lignes: number, fin = COUPURE): Fit | null {
   el.innerHTML = source;
   const hauteurLigne = parseFloat(getComputedStyle(el).lineHeight) || 23;
   // Space between paragraphs: top margin of the 2nd (rich text) or bottom margin of the 1st (space-y).
@@ -128,7 +129,7 @@ export function fitLignes(el: HTMLElement, source: string, lignes: number): Fit 
   let fit: Fit | null = null;
   for (let sauts = 0; sauts < 4; sauts++) {
     // +8px: bold or italic runs make a line a pixel or two taller, never a whole line.
-    fit = fitText(el, source, lignes * hauteurLigne + sauts * ecart + 8, false);
+    fit = fitText(el, source, lignes * hauteurLigne + sauts * ecart + 8, false, fin);
     if (!fit?.cut) return fit;
     // Paragraph breaks left in the cut text: enough room for them?
     const restants = Math.max(0, el.querySelectorAll(":scope > *").length - 1);
