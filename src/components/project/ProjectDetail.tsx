@@ -61,7 +61,7 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/20 to-transparent pointer-events-none" />
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-16">
+      <main className="max-w-7xl mx-auto px-6 pt-16">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-y-4 md:gap-y-12 lg:gap-x-16 items-start border-b border-line-kaki pb-[45px]">
           <div className="lg:col-span-3 space-y-6">
             <h1 className="drop-in [--drop-delay:0.6s] [--drop-dur:1.8s] text-3xl md:text-5xl font-light tracking-tight text-neutral-900 uppercase">
@@ -88,7 +88,7 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         <ProjectGallery images={gallery} projectTitle={title} />
       </main>
 
-      <footer className="border-t border-line-kaki bg-neutral-100 py-12 mt-24 text-center text-xs text-neutral-400 font-mono">
+      <footer className="border-t border-line-kaki bg-neutral-100 py-12 mt-section text-center text-xs text-neutral-400 font-mono">
         © {new Date().getFullYear()} — {siteConfig.name}. Tous droits réservés.
       </footer>
     </div>
