@@ -110,7 +110,11 @@ function blocContent(bloc: AtelierBloc, mission?: number, ancre?: string): React
             </h4>
           )}
           {texte_principal && (
-            <TexteRepliable html={texte_principal} className={bodyText} />
+            <TexteRepliable
+              html={texte_principal}
+              // A quotation here (« … »): not shown on mobile.
+              className={cn(bodyText, texteSeul(texte_principal).trim().startsWith("«") && "max-md:hidden")}
+            />
           )}
           {texte_secondaire && (
             <RichText html={texte_secondaire} className={`mt-4 md:mt-5 ${bodyText}`} />

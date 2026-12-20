@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { WordPressImage } from "#/types/wordpress.ts";
 import { cn, estHtml } from "#/lib/utils.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
+import { compterParagraphes, voirPlusClass } from "./TexteRepliable.tsx";
 import { rowLabel } from "./Section.tsx";
 
 export interface Slide {
@@ -126,6 +127,10 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
   const source = slide.texte ? toHtml(slide.texte) : "";
   const side = Boolean(slide.image && source);
   const [fit, setFit] = useState<Fit | null>(null);
+  // Mobile: first paragraph (the bold one), the rest behind "Voir plus".
+  const [ouvert, setOuvert] = useState(false);
+  const texteId = useId();
+  const repliable = compterParagraphes(source) > 1;
 
   // Desktop, beside the image: as tall as it. Below lg, the whole text.
   useEffect(() => {
@@ -225,12 +230,29 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
             />
           )}
           <div
+            id={texteId}
             aria-hidden={fit?.cut || undefined}
-            className={cn(textClass, side && "lg:[text-box:trim-both_cap_alphabetic]")}
+            className={cn(
+              textClass,
+              side && "lg:[text-box:trim-both_cap_alphabetic]",
+              repliable && !ouvert && "max-md:[&>:nth-child(n+2)]:hidden",
+            )}
             dangerouslySetInnerHTML={{ __html: fit?.html ?? source }}
           />
           {/* The cut text is shown; the whole one is read. */}
           {fit?.cut && <div className="sr-only" dangerouslySetInnerHTML={{ __html: source }} />}
+          {repliable && (
+            <button
+              type="button"
+              aria-expanded={ouvert}
+              aria-controls={texteId}
+              onClick={() => setOuvert((o) => !o)}
+              className={cn(voirPlusClass, "md:hidden")}
+            >
+              {ouvert ? "Voir moins" : "Voir plus"}
+              <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" className={cn("transition-transform", ouvert && "rotate-180")} />
+            </button>
+          )}
         </div>
       )}
     </div>
