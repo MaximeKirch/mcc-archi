@@ -133,7 +133,7 @@ describe("Carousel text beside the image", () => {
     setup(true);
     const { container } = render(<Carousel slides={[long("Un")]} label="Test" />);
     expect(shown(container).getAttribute("aria-hidden")).toBe("true");
-    expect(shown(container).textContent).toMatch(/ \(\.\.\.\)$/);
+    expect(shown(container).textContent).toMatch(/\u202f\(\.\.\.\)$/);
     expect(shown(container).textContent).not.toContain("mot59");
     expect(active(container).querySelector(".sr-only")?.textContent).toContain("mot59");
     expect(active(container).querySelector("[data-suite]")).toBeNull();
@@ -160,6 +160,6 @@ describe("Carousel text beside the image", () => {
     const root = document.createElement("div");
     root.innerHTML = "<p>Un <strong>deux, trois</strong></p><p>Quatre</p>";
     cutAt(root, [1, 5]);
-    expect(root.innerHTML).toBe('<p style="text-align-last: justify;">Un <strong>deux (...)</strong></p>');
+    expect(root.innerHTML).toBe('<p style="text-align-last: justify;">Un <strong>deux\u202f(...)</strong></p>');
   });
 });

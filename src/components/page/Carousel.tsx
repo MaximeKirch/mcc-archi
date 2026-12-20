@@ -23,7 +23,8 @@ const DESKTOP = "(min-width: 1024px)";
 const MOBILE = "(max-width: 767px)";
 // Mobile preview: this many lines, cut with "(...)" when the text goes on.
 const LIGNES_MOBILE = 8;
-const COUPURE = " (...)";
+// Narrow no-break space: justification stretches normal spaces, so "(...)" stays glued to its word.
+const COUPURE = "\u202f(...)";
 export const pad = (n: number) => String(n).padStart(2, "0");
 // Ring drawn inside: the stage clips vertically.
 export const controlButton =
