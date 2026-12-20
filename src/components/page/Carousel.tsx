@@ -196,8 +196,8 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
             rowLabel,
             "row-start-2 mt-2 min-w-0 px-3 justify-self-center text-center break-words line-clamp-2",
             count > 1 ? "col-start-2" : "col-span-full",
-            // Mobile: its own line under the counter and arrows, on one line.
-            count > 1 && "max-md:col-span-full max-md:col-start-1 max-md:row-start-3 max-md:justify-self-start max-md:px-0 max-md:text-left max-md:line-clamp-1",
+            // Mobile: its own line under the counter and arrows, on one line; 18px under the counter, like the portfolio cards.
+            count > 1 && "max-md:col-span-full max-md:col-start-1 max-md:row-start-3 max-md:mt-1 max-md:justify-self-start max-md:px-0 max-md:text-left max-md:line-clamp-1",
             count < 2 && side && "lg:col-span-3",
           )}
         >
