@@ -1,7 +1,7 @@
 import type WordPressProject from "#/types/wordpress.ts";
 import type { ProjectLabels } from "#/config/labels.ts";
-import { siteConfig } from "#/config/site.ts";
 import { PageNav } from "../page/PageNav.tsx";
+import { SiteFooter } from "../page/SiteFooter.tsx";
 import { ProjectSpecs } from "./ProjectSpecs.tsx";
 import { ProjectGallery } from "./ProjectGallery.tsx";
 import { TexteLignes } from "../page/TexteLignes.tsx";
@@ -88,9 +88,9 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         <ProjectGallery images={gallery} projectTitle={title} />
       </main>
 
-      <footer className="border-t border-line-kaki bg-neutral-100 py-12 mt-section text-center text-xs text-neutral-400 font-mono">
-        © {new Date().getFullYear()} — {siteConfig.name}. Tous droits réservés.
-      </footer>
+      <div className="max-w-[84rem] w-full mx-auto px-4 md:px-8">
+        <SiteFooter />
+      </div>
     </div>
   );
 }
