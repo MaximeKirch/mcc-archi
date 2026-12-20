@@ -3,7 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { WordPressImage } from "#/types/wordpress.ts";
 import { cn, estHtml } from "#/lib/utils.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
-import { compterParagraphes, voirPlusClass } from "./TexteRepliable.tsx";
+import { voirPlusClass } from "./TexteRepliable.tsx";
 import { rowLabel } from "./Section.tsx";
 
 export interface Slide {
@@ -20,6 +20,9 @@ interface CarouselProps {
 
 const SWIPE_MIN = 50;
 const DESKTOP = "(min-width: 1024px)";
+const MOBILE = "(max-width: 767px)";
+// Mobile preview: this many lines, cut with "…" when the text goes on.
+const LIGNES_MOBILE = 8;
 export const pad = (n: number) => String(n).padStart(2, "0");
 // Ring drawn inside: the stage clips vertically.
 export const controlButton =
@@ -112,6 +115,22 @@ export function fitText(el: HTMLElement, source: string, target: number): Fit | 
   return { html: el.innerHTML, cut: true };
 }
 
+// `lignes` lines of text, paragraph gaps not counted as lines: the allowed height grows with the gaps it holds.
+function fitLignes(el: HTMLElement, source: string, lignes: number): Fit | null {
+  el.innerHTML = source;
+  const hauteurLigne = parseFloat(getComputedStyle(el).lineHeight) || 23;
+  const ecart = el.children[1] ? parseFloat(getComputedStyle(el.children[1]).marginTop) || 0 : 0;
+  let fit: Fit | null = null;
+  for (let sauts = 0; sauts < 4; sauts++) {
+    fit = fitText(el, source, lignes * hauteurLigne + sauts * ecart);
+    if (!fit?.cut) return fit;
+    // Paragraph breaks left in the cut text: enough room for them?
+    const restants = Math.max(0, el.querySelectorAll(":scope > *").length - 1);
+    if (restants <= sauts) return fit;
+  }
+  return fit;
+}
+
 const sameFit = (a: Fit | null, b: Fit | null) => JSON.stringify(a) === JSON.stringify(b);
 
 interface SlideViewProps {
@@ -127,18 +146,20 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
   const source = slide.texte ? toHtml(slide.texte) : "";
   const side = Boolean(slide.image && source);
   const [fit, setFit] = useState<Fit | null>(null);
-  // Mobile: first paragraph (the bold one), the rest behind "Voir plus".
+  // Mobile: first lines only, the rest behind "Voir plus".
   const [ouvert, setOuvert] = useState(false);
   const texteId = useId();
-  const repliable = compterParagraphes(source) > 1;
 
-  // Desktop, beside the image: as tall as it. Below lg, the whole text.
+  // Desktop, beside the image: as tall as it. Mobile: a few lines. Between, the whole text.
   useEffect(() => {
     const box = boxRef.current;
     const measure = measureRef.current;
     if (!side || !box || !measure || typeof ResizeObserver === "undefined") return;
     const run = () => {
-      const next = window.matchMedia(DESKTOP).matches ? fitText(measure, source, box.clientHeight) : null;
+      let next: Fit | null = null;
+      if (window.matchMedia(DESKTOP).matches) next = fitText(measure, source, box.clientHeight);
+      else if (window.matchMedia(MOBILE).matches && !ouvert)
+        next = fitLignes(measure, source, LIGNES_MOBILE);
       measure.innerHTML = "";
       setFit((prev) => (sameFit(prev, next) ? prev : next));
     };
@@ -146,7 +167,7 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
     observer.observe(box);
     document.fonts?.ready.then(run);
     return () => observer.disconnect();
-  }, [source, side]);
+  }, [source, side, ouvert]);
 
   return (
     <div
@@ -235,13 +256,14 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
             className={cn(
               textClass,
               side && "lg:[text-box:trim-both_cap_alphabetic]",
-              repliable && !ouvert && "max-md:[&>:nth-child(n+2)]:hidden",
+              // Until measured (server render): same height as the preview.
+              !fit && !ouvert && "max-md:max-h-[184px] max-md:overflow-hidden",
             )}
             dangerouslySetInnerHTML={{ __html: fit?.html ?? source }}
           />
           {/* The cut text is shown; the whole one is read. */}
           {fit?.cut && <div className="sr-only" dangerouslySetInnerHTML={{ __html: source }} />}
-          {repliable && (
+          {(fit?.cut || ouvert) && (
             <button
               type="button"
               aria-expanded={ouvert}
