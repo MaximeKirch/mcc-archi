@@ -62,7 +62,7 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-x-16 items-start border-b border-line-kaki pb-[45px]">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-y-4 md:gap-y-12 lg:gap-x-16 items-start border-b border-line-kaki pb-[45px]">
           <div className="lg:col-span-3 space-y-6">
             <h1 className="drop-in [--drop-delay:0.6s] [--drop-dur:1.8s] text-3xl md:text-5xl font-light tracking-tight text-neutral-900 uppercase">
               {title}
