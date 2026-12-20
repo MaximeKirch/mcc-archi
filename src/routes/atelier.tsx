@@ -295,11 +295,13 @@ function DiplomaColumns({ blocs, titre }: { blocs: DiplomesBloc[]; titre: string
         )}
       >
         {titre}
-        <ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" className={cn("shrink-0 text-kaki transition-transform", ouvert && "rotate-180")} />
+        <ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" className={cn("shrink-0 transition-transform", ouvert && "rotate-180")} />
       </button>
       <div id={id} className={cn("lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start", !ouvert && "max-md:hidden", ouvert && "max-md:mt-2")}>
         {blocs.map((bloc, i) => (
           <div key={i} className="mt-5 first:mt-0 md:mt-[38px] md:first:mt-0 lg:mt-0">
+            {/* Mobile: one merged list, a short rule between diplomas and trainings. */}
+            {i > 0 && <span aria-hidden="true" className="mb-5 block h-px w-8 bg-kaki md:hidden" />}
             {bloc.titre && <h4 className={cn(rowLabel, "mb-3.5 max-md:hidden lg:sr-only", capTop)}>{bloc.titre}</h4>}
             <DiplomaList
               items={asList(bloc.elements)}
