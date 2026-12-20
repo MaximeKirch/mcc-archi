@@ -25,6 +25,7 @@ import {
 import { TextLink } from "#/components/page/TextLink.tsx";
 import { filledButtonClass } from "#/components/page/buttonStyles.ts";
 import { Carousel, toHtml } from "#/components/page/Carousel.tsx";
+import { TexteRepliable } from "#/components/page/TexteRepliable.tsx";
 import { MissionsRow } from "#/components/page/MissionAccordion.tsx";
 import { MissionCards } from "#/components/page/MissionCards.tsx";
 import type { MissionColumn } from "#/components/page/MissionAccordion.tsx";
@@ -108,7 +109,7 @@ function blocContent(bloc: AtelierBloc, mission?: number, ancre?: string): React
             </h4>
           )}
           {texte_principal && (
-            <RichText html={texte_principal} className={bodyText} />
+            <TexteRepliable html={texte_principal} className={bodyText} />
           )}
           {texte_secondaire && (
             <RichText html={texte_secondaire} className={`mt-4 md:mt-5 ${bodyText}`} />
@@ -139,7 +140,7 @@ function blocContent(bloc: AtelierBloc, mission?: number, ancre?: string): React
               {accroche}
             </h4>
           )}
-          {bloc.texte && <RichText html={bloc.texte} className={bodyText} />}
+          {bloc.texte && <TexteRepliable html={bloc.texte} className={bodyText} />}
           {hasLink && (
             <TextLink href={bloc.cible_lien} className="mt-2 md:mt-4">
               {bloc.texte_lien}
@@ -281,7 +282,7 @@ function DiplomaColumns({ blocs }: { blocs: DiplomesBloc[] }) {
     <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start">
       {blocs.map((bloc, i) => (
         <div key={i} className="mt-[38px] first:mt-0 lg:mt-0">
-          {bloc.titre && <h4 className={cn(rowLabel, "mb-6 lg:sr-only", capTop)}>{bloc.titre}</h4>}
+          {bloc.titre && <h4 className={cn(rowLabel, "mb-3.5 lg:sr-only", capTop)}>{bloc.titre}</h4>}
           <DiplomaList
             items={asList(bloc.elements)}
             trimFirst={bloc.titre ? "lg:[text-box:trim-start_cap_alphabetic]" : capTop}
