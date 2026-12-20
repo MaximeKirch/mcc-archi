@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { TouchEvent } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Photo } from "./ProjectDetail.tsx";
 
@@ -35,6 +36,22 @@ export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProp
     return () => window.removeEventListener("keydown", touche);
   }, [ouvert, index, photos.length, onChange]);
 
+  // Mobile swipe: left = next, right = previous.
+  const depart = useRef<{ x: number; y: number } | null>(null);
+  const toucheDebut = (e: TouchEvent) => {
+    const t = e.touches[0];
+    depart.current = { x: t.clientX, y: t.clientY };
+  };
+  const toucheFin = (e: TouchEvent) => {
+    const d = depart.current;
+    depart.current = null;
+    if (!d || !ouvert || photos.length < 2) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - d.x;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(t.clientY - d.y) * 1.5) return;
+    onChange((index + (dx < 0 ? 1 : -1) + photos.length) % photos.length);
+  };
+
   const photo = ouvert ? photos[index] : null;
   const plusieurs = photos.length > 1;
 
@@ -44,6 +61,8 @@ export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProp
       aria-label={`Photos du projet ${projectTitle}`}
       onClose={() => onChange(null)}
       onClick={(e) => e.target === e.currentTarget && onChange(null)}
+      onTouchStart={toucheDebut}
+      onTouchEnd={toucheFin}
       className="m-0 size-full max-h-none max-w-none border-0 bg-neutral-950/95 p-0 text-white backdrop:bg-transparent"
     >
       {photo && (
@@ -53,14 +72,14 @@ export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProp
             alt={photo.legende || `Détail du projet ${projectTitle} - ${index! + 1}`}
             className="min-h-0 max-h-full max-w-full object-contain"
           />
-          <figcaption className="flex w-full max-w-[1200px] items-baseline gap-4 font-mono text-xs uppercase tracking-widest text-white/70">
+          <figcaption className="flex w-full max-w-[1200px] items-baseline gap-4 max-md:justify-center font-mono text-xs uppercase tracking-widest text-white/70">
             {/* Hidden twin of the counter keeps the caption truly centred. */}
             {plusieurs && (
-              <span aria-hidden="true" className="invisible shrink-0 whitespace-nowrap">
+              <span aria-hidden="true" className="invisible shrink-0 whitespace-nowrap max-md:hidden">
                 {index! + 1} / {photos.length}
               </span>
             )}
-            <span className="flex-1 text-center">{photo.legende}</span>
+            <span className="flex-1 text-center max-md:hidden">{photo.legende}</span>
             {plusieurs && (
               <span aria-live="polite" className="shrink-0 whitespace-nowrap">
                 {index! + 1} / {photos.length}
@@ -74,10 +93,10 @@ export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProp
       </button>
       {plusieurs && ouvert && (
         <>
-          <button type="button" aria-label="Photo précédente" onClick={() => onChange((index - 1 + photos.length) % photos.length)} className={`${bouton} left-3 top-1/2 -translate-y-1/2`}>
+          <button type="button" aria-label="Photo précédente" onClick={() => onChange((index - 1 + photos.length) % photos.length)} className={`${bouton} max-md:hidden left-3 top-1/2 -translate-y-1/2`}>
             <ChevronLeft size={28} strokeWidth={1.6} aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Photo suivante" onClick={() => onChange((index + 1) % photos.length)} className={`${bouton} right-3 top-1/2 -translate-y-1/2`}>
+          <button type="button" aria-label="Photo suivante" onClick={() => onChange((index + 1) % photos.length)} className={`${bouton} max-md:hidden right-3 top-1/2 -translate-y-1/2`}>
             <ChevronRight size={28} strokeWidth={1.6} aria-hidden="true" />
           </button>
         </>
