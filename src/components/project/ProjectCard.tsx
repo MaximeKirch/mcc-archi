@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { TexteLignes } from "#/components/page/TexteLignes.tsx";
 import type WordPressProject from "#/types/wordpress.ts";
 
 interface ProjectCardProps {
@@ -41,9 +42,13 @@ export function ProjectCard({ project, enCoursLabel = "En cours" }: ProjectCardP
             <h2 className="text-xl font-light tracking-tight text-neutral-800 uppercase group-hover:text-neutral-500 transition-colors duration-300">
               {project.acf.title || project.title.rendered}
             </h2>
-            <div
-              className="texte-justifie text-neutral-500 text-sm font-light mt-3 line-clamp-2 leading-relaxed min-h-[2lh]"
-              dangerouslySetInnerHTML={{ __html: project.acf.description }}
+            <TexteLignes
+              html={project.acf.description}
+              riche={false}
+              partout
+              fixe
+              lignes={2}
+              className="texte-justifie text-neutral-500 text-sm font-light mt-3 leading-relaxed"
             />
           </div>
 

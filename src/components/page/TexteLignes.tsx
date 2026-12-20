@@ -15,13 +15,17 @@ interface TexteLignesProps {
   className: string;
   riche?: boolean;
   lignes?: number;
-  // Cut at every width, with a chevron alone instead of "Voir plus".
+  // Cut at every width.
   partout?: boolean;
+  // With `partout`: a chevron alone at the end of the text, instead of "Voir plus".
+  chevronSeul?: boolean;
+  // Cut with "(...)" only: no way to open it.
+  fixe?: boolean;
 }
 
 // Mobile: the first 8 lines cut with "(...)", the rest behind "Voir plus". From md: the whole text.
 // Pre-measure height: the lines of the text's own line height (lh unit). `riche`: the site's rich text styles.
-export function TexteLignes({ html, className, riche = true, lignes = LIGNES, partout = false }: TexteLignesProps) {
+export function TexteLignes({ html, className, riche = true, lignes = LIGNES, partout = false, chevronSeul = partout, fixe = false }: TexteLignesProps) {
   const source = toHtml(html);
   const boxRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -34,7 +38,7 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
     const measure = measureRef.current;
     if (!box || !measure || typeof ResizeObserver === "undefined") return;
     const run = () => {
-      const next = (partout || window.matchMedia(MOBILE).matches) && !ouvert ? fitLignes(measure, source, lignes, partout ? COUPURE + PLACE : COUPURE) : null;
+      const next = (partout || window.matchMedia(MOBILE).matches) && !ouvert ? fitLignes(measure, source, lignes, chevronSeul ? COUPURE + PLACE : COUPURE) : null;
       measure.innerHTML = "";
       setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     };
@@ -42,16 +46,16 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
     observer.observe(box);
     document.fonts?.ready.then(run);
     return () => observer.disconnect();
-  }, [source, ouvert, partout, lignes]);
+  }, [source, ouvert, partout, chevronSeul, lignes]);
 
   // Chevron: right after the last word shown.
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const texteRef = useRef<HTMLDivElement>(null);
-  const affiche = fit?.html ?? (partout && ouvert ? source.replace(/(<\/\w+>)\s*$/, `${PLACE}$1`) : source);
+  const affiche = fit?.html ?? (chevronSeul && ouvert ? source.replace(/(<\/\w+>)\s*$/, `${PLACE}$1`) : source);
   useLayoutEffect(() => {
     const box = boxRef.current;
     const texte = texteRef.current;
-    if (!partout || !box || !texte || !(fit?.cut || ouvert)) return;
+    if (!chevronSeul || !box || !texte || !(fit?.cut || ouvert)) return;
     const walker = document.createTreeWalker(texte, NodeFilter.SHOW_TEXT);
     let dernier: Node | null = null;
     while (walker.nextNode()) dernier = walker.currentNode;
@@ -62,7 +66,7 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
     const r = rects[rects.length - 1];
     const b = box.getBoundingClientRect();
     if (r) setPos({ left: r.right - b.left - 20, top: r.top - b.top + r.height / 2 - 13 });
-  }, [fit, ouvert, partout, affiche]);
+  }, [fit, ouvert, chevronSeul, affiche]);
 
   const classes = cn(riche && "texte-riche", className);
   return (
@@ -72,27 +76,31 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
         ref={texteRef}
         id={id}
         // The button stays for the keyboard; the whole text is a click target too.
-        onClick={partout && (fit?.cut || ouvert) ? () => setOuvert((o) => !o) : undefined}
+        onClick={chevronSeul && (fit?.cut || ouvert) ? (e) => { e.preventDefault(); setOuvert((o) => !o); } : undefined}
         aria-hidden={fit?.cut || undefined}
         // Until measured (server render): same height as the preview.
         style={{ "--max-h": `${lignes}lh` } as React.CSSProperties}
-        className={cn(classes, partout && (fit?.cut || ouvert) && "cursor-pointer", !fit && !ouvert && (partout ? "max-h-[var(--max-h)] overflow-hidden" : "max-md:max-h-[var(--max-h)] max-md:overflow-hidden"))}
+        className={cn(classes, chevronSeul && (fit?.cut || ouvert) && "cursor-pointer", !fit && !ouvert && (partout ? "max-h-[var(--max-h)] overflow-hidden" : "max-md:max-h-[var(--max-h)] max-md:overflow-hidden"))}
         dangerouslySetInnerHTML={{ __html: affiche }}
       />
       {/* The cut text is shown; the whole one is read. */}
       {fit?.cut && <div className="sr-only" dangerouslySetInnerHTML={{ __html: source }} />}
-      {(fit?.cut || ouvert) && (
+      {!fixe && (fit?.cut || ouvert) && (
         <button
           type="button"
           aria-expanded={ouvert}
           aria-controls={id}
-          onClick={() => setOuvert((o) => !o)}
-          aria-label={partout ? (ouvert ? "Voir moins" : "Voir plus") : undefined}
-          style={partout ? { right: -6, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden" } : undefined}
-          className={partout ? "absolute flex size-[26px] cursor-pointer items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400" : cn(voirPlusClass, "md:hidden")}
+          onClick={(e) => {
+            // Inside a link: do not follow it.
+            e.preventDefault();
+            setOuvert((o) => !o);
+          }}
+          aria-label={chevronSeul ? (ouvert ? "Voir moins" : "Voir plus") : undefined}
+          style={chevronSeul ? { right: -6, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden" } : undefined}
+          className={chevronSeul ? "absolute flex size-[26px] cursor-pointer items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400" : cn(voirPlusClass, !partout && "md:hidden")}
         >
-          {!partout && (ouvert ? "Voir moins" : "Voir plus")}
-          <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" className={cn("transition-transform", !partout && "ml-1.5", ouvert && "rotate-180")} />
+          {!chevronSeul && (ouvert ? "Voir moins" : "Voir plus")}
+          <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" className={cn("transition-transform", !chevronSeul && "ml-1.5", ouvert && "rotate-180")} />
         </button>
       )}
     </div>
