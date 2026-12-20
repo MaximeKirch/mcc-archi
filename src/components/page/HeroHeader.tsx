@@ -30,8 +30,12 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
           <h1 className="js-header-title text-[clamp(2rem,10.5vw,3rem)] md:text-7xl font-semibold tracking-tighter md:tracking-[0.065em] uppercase leading-[1.2] text-kaki">
             {firstWord}{" "}
           </h1>
-          <p className="js-header-title mb-4 mt-6 text-kaki text-sm tracking-[0.065em] uppercase font-mono ">
-            {architect} | {labels.titre_architecte}
+          <p className="js-header-title mb-0 lg:mb-4 mt-6 text-kaki text-sm tracking-[0.065em] uppercase font-mono ">
+            {architect} <span className="hidden lg:inline">| </span>{labels.titre_architecte}
+            <span className="lg:hidden">
+              <br />
+              {labels.localisation.replace(/^Atelier d['’]architecture\s*[-–]\s*/i, "")}
+            </span>
           </p>
           {/* Last line justified too: flush block on both sides. */}
           <p className="js-header-fade hidden lg:block mt-auto w-[436px] text-sm leading-[25px] font-light text-neutral-700 texte-justifie [text-align-last:justify]">
@@ -62,13 +66,10 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
         </div>
       </div>
       <div className="js-header-fade mt-4 lg:hidden flex flex-col gap-1">
-        <p className="mb-4 text-kaki text-sm tracking-widest uppercase font-mono">
-          {labels.localisation}
-        </p>
-        <p className="texte-justifie mb-3 text-[15px] leading-[22px] font-light text-neutral-700">
+        <p className="texte-justifie mb-0 text-[15px] leading-[22px] font-light text-neutral-700">
           {intro}
         </p>
-        <nav aria-label="Navigation principale" className="flex justify-between gap-4 py-4">
+        <nav aria-label="Navigation principale" className="flex justify-between gap-4 pt-[17px] pb-2">
           <Link to="/atelier" className={cn(linkClass, touchArea)}>
             {labels.lien_atelier} →
           </Link>
@@ -80,7 +81,7 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
           </Link>
         </nav>
       </div>
-      <div className="js-header-line h-[1px] w-full bg-kaki mt-8" />
+      <div className="js-header-line h-[1px] w-full bg-kaki mt-0 lg:mt-8" />
     </header>
   );
 }
