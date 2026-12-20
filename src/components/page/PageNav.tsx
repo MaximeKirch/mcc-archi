@@ -83,7 +83,7 @@ export function PageNav({
       }`}
     >
       <nav ref={navRef} className="relative max-w-[84rem] mx-auto px-4 md:px-8">
-        <div className={`py-5 md:py-6 flex items-center justify-between font-mono text-xs tracking-[0.6px] ${bordered ? "border-b border-kaki" : ""}`}>
+        <div className={`h-12 md:h-auto md:py-6 flex items-center justify-between font-mono text-xs tracking-[0.6px] ${bordered ? "border-b border-kaki" : ""}`}>
           <Link
             to={backTo}
             hash={backHash}
