@@ -128,9 +128,9 @@ export function PageNav({
           <div
             id="nav-mobile"
             inert={!open}
-            className="js-nav-panel invisible opacity-0 lg:hidden absolute inset-x-4 md:inset-x-8 top-full bg-neutral-50 border-b border-kaki"
+            className="js-nav-panel invisible opacity-0 lg:hidden absolute inset-x-0 top-full bg-neutral-50 border-b border-kaki"
           >
-            <ul className="font-mono text-xs tracking-[0.6px] uppercase">
+            <ul className="px-4 md:px-8 font-mono text-xs tracking-[0.6px] uppercase">
               {NAV_LINKS.map(({ to, label }) => (
                 <li key={to} className="border-b border-line-kaki last:border-b-0">
                   <NavLink
