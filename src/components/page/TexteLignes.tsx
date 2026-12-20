@@ -71,10 +71,12 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
       <div
         ref={texteRef}
         id={id}
+        // The button stays for the keyboard; the whole text is a click target too.
+        onClick={partout && (fit?.cut || ouvert) ? () => setOuvert((o) => !o) : undefined}
         aria-hidden={fit?.cut || undefined}
         // Until measured (server render): same height as the preview.
         style={{ "--max-h": `${lignes}lh` } as React.CSSProperties}
-        className={cn(classes, !fit && !ouvert && (partout ? "max-h-[var(--max-h)] overflow-hidden" : "max-md:max-h-[var(--max-h)] max-md:overflow-hidden"))}
+        className={cn(classes, partout && (fit?.cut || ouvert) && "cursor-pointer", !fit && !ouvert && (partout ? "max-h-[var(--max-h)] overflow-hidden" : "max-md:max-h-[var(--max-h)] max-md:overflow-hidden"))}
         dangerouslySetInnerHTML={{ __html: affiche }}
       />
       {/* The cut text is shown; the whole one is read. */}
