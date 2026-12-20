@@ -73,7 +73,8 @@ export function wordEnds(root: HTMLElement) {
 }
 
 // Drops everything after `end` and closes the text with "(...)" on a full, justified line.
-export function cutAt(root: HTMLElement, [n, offset]: [number, number]) {
+// `justifier` false: the last line stays flush left (a short line would show wide gaps).
+export function cutAt(root: HTMLElement, [n, offset]: [number, number], justifier = true) {
   const node = textNodes(root)[n];
   const range = document.createRange();
   range.setStart(node, offset);
@@ -81,7 +82,7 @@ export function cutAt(root: HTMLElement, [n, offset]: [number, number]) {
   range.deleteContents();
   node.data = node.data.replace(/[\s,;:.–—-]+$/, "") + COUPURE;
   const block = node.parentElement?.closest<HTMLElement>(BLOCK);
-  (block && root.contains(block) ? block : root).style.textAlignLast = "justify";
+  if (justifier) (block && root.contains(block) ? block : root).style.textAlignLast = "justify";
 }
 
 export interface Fit {
@@ -91,7 +92,7 @@ export interface Fit {
 
 // Cuts `source` after a word with "(...)" if taller than `target` px.
 // Done by hand: Safari's line-clamp drops the ellipsis.
-export function fitText(el: HTMLElement, source: string, target: number): Fit | null {
+export function fitText(el: HTMLElement, source: string, target: number, justifier = true): Fit | null {
   el.innerHTML = source;
   if (!target) return null;
   const heightNow = () => el.getBoundingClientRect().height;
@@ -102,7 +103,7 @@ export function fitText(el: HTMLElement, source: string, target: number): Fit | 
   if (!ends.length) return null;
   const cutTo = (i: number) => {
     el.innerHTML = source;
-    cutAt(el, ends[i]);
+    cutAt(el, ends[i], justifier);
   };
   // Last cut that fits (heights grow with the cut).
   let lo = 0;
@@ -125,7 +126,7 @@ export function fitLignes(el: HTMLElement, source: string, lignes: number): Fit 
   let fit: Fit | null = null;
   for (let sauts = 0; sauts < 4; sauts++) {
     // +8px: bold or italic runs make a line a pixel or two taller, never a whole line.
-    fit = fitText(el, source, lignes * hauteurLigne + sauts * ecart + 8);
+    fit = fitText(el, source, lignes * hauteurLigne + sauts * ecart + 8, false);
     if (!fit?.cut) return fit;
     // Paragraph breaks left in the cut text: enough room for them?
     const restants = Math.max(0, el.querySelectorAll(":scope > *").length - 1);

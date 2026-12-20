@@ -15,10 +15,12 @@ interface CardProps {
   meta: [string, string];
   title: string;
   text: string;
+  // Between the meta line and the title.
+  lieu?: string;
   children?: React.ReactNode;
 }
 
-function Card({ images, imageClass, sizes, meta, title, text, children }: CardProps) {
+function Card({ images, imageClass, sizes, meta, title, text, lieu, children }: CardProps) {
   return (
     <article>
       <PhotoCarousel
@@ -32,6 +34,9 @@ function Card({ images, imageClass, sizes, meta, title, text, children }: CardPr
         <span>{meta[0]}</span>
         <span>{meta[1]}</span>
       </div>
+      {lieu && (
+        <p className="mt-1 font-mono text-[11px] tracking-[0.9px] uppercase text-neutral-500">{lieu}</p>
+      )}
       <h3 className="mt-2 text-xl leading-7 tracking-[-0.5px] font-light uppercase text-neutral-800">
         {title}
       </h3>
@@ -90,12 +95,7 @@ export function SavoirFaireCard({
       meta={[fiche.etiquette, fiche.dates]}
       title={fiche.titre}
       text={fiche.description}
-    >
-      {fiche.lieu && (
-        <p className="mt-2 font-mono text-[11px] tracking-[0.9px] uppercase text-neutral-500">
-          {fiche.lieu}
-        </p>
-      )}
-    </Card>
+      lieu={fiche.lieu}
+    />
   );
 }
