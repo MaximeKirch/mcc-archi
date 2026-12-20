@@ -122,7 +122,9 @@ export function fitText(el: HTMLElement, source: string, target: number, justifi
 export function fitLignes(el: HTMLElement, source: string, lignes: number): Fit | null {
   el.innerHTML = source;
   const hauteurLigne = parseFloat(getComputedStyle(el).lineHeight) || 23;
-  const ecart = el.children[1] ? parseFloat(getComputedStyle(el.children[1]).marginTop) || 0 : 0;
+  // Space between paragraphs: top margin of the 2nd (rich text) or bottom margin of the 1st (space-y).
+  const [p1, p2] = [el.children[0], el.children[1]];
+  const ecart = p2 ? Math.max(parseFloat(getComputedStyle(p2).marginTop) || 0, parseFloat(getComputedStyle(p1).marginBottom) || 0) : 0;
   let fit: Fit | null = null;
   for (let sauts = 0; sauts < 4; sauts++) {
     // +8px: bold or italic runs make a line a pixel or two taller, never a whole line.

@@ -4,6 +4,7 @@ import { siteConfig } from "#/config/site.ts";
 import { PageNav } from "../page/PageNav.tsx";
 import { ProjectSpecs } from "./ProjectSpecs.tsx";
 import { ProjectGallery } from "./ProjectGallery.tsx";
+import { TexteLignes } from "../page/TexteLignes.tsx";
 
 interface ProjectDetailProps {
   project: WordPressProject;
@@ -66,10 +67,15 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
             <h1 className="drop-in [--drop-delay:0.6s] [--drop-dur:1.8s] text-3xl md:text-5xl font-light tracking-tight text-neutral-900 uppercase">
               {title}
             </h1>
-            <div
-              className="drop-in [--drop-delay:0.9s] [--drop-dur:1.8s] texte-justifie text-neutral-600 leading-relaxed text-base md:text-lg space-y-4 font-light max-w-2xl"
-              dangerouslySetInnerHTML={{ __html: project.acf.description }}
-            />
+            <div className="drop-in [--drop-delay:0.9s] [--drop-dur:1.8s] max-w-2xl">
+              {/* Mobile: 8 lines, then "Voir plus". */}
+              <TexteLignes
+                html={project.acf.description}
+                riche={false}
+                // leading last: tailwind-merge drops an earlier leading-* when a text size follows.
+                className="texte-justifie text-neutral-600 text-base md:text-lg leading-relaxed space-y-4 font-light"
+              />
+            </div>
           </div>
           <ProjectSpecs
             localisation={project.acf.architecture_localisation}

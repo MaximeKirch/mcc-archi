@@ -9,8 +9,8 @@ const MOBILE = "(max-width: 767px)";
 const LIGNES = 8;
 
 // Mobile: the first 8 lines cut with "(...)", the rest behind "Voir plus". From md: the whole text.
-// Same text style as the card's body (text-sm, 21px lines): the pre-measure height below follows it.
-export function TexteLignes({ html, className }: { html: string; className: string }) {
+// Pre-measure height: 8 lines of the text's own line height (lh unit). `riche`: the site's rich text styles.
+export function TexteLignes({ html, className, riche = true }: { html: string; className: string; riche?: boolean }) {
   const source = toHtml(html);
   const boxRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ export function TexteLignes({ html, className }: { html: string; className: stri
     return () => observer.disconnect();
   }, [source, ouvert]);
 
-  const classes = cn("texte-riche", className);
+  const classes = cn(riche && "texte-riche", className);
   return (
     <div ref={boxRef} className="relative">
       <div ref={measureRef} aria-hidden="true" className={cn(classes, "invisible absolute inset-x-0 top-0")} />
@@ -41,7 +41,7 @@ export function TexteLignes({ html, className }: { html: string; className: stri
         id={id}
         aria-hidden={fit?.cut || undefined}
         // Until measured (server render): same height as the preview.
-        className={cn(classes, !fit && !ouvert && "max-md:max-h-[168px] max-md:overflow-hidden")}
+        className={cn(classes, !fit && !ouvert && "max-md:max-h-[8lh] max-md:overflow-hidden")}
         dangerouslySetInnerHTML={{ __html: fit?.html ?? source }}
       />
       {/* The cut text is shown; the whole one is read. */}
