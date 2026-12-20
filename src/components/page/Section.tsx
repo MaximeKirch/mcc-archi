@@ -9,8 +9,8 @@ export const rowLabel = "font-mono text-[13px] leading-5 tracking-[1.4px] upperc
 
 export const rowBase = "py-7 md:py-10 border-t border-line-kaki first:border-t-0";
 
-// Space under a block title, same as above it (row padding).
-export const titleGap = "mb-7 md:mb-10";
+// Space under any sub-title (accroche, mission title), before its text: 16px, 24px from md.
+export const titleGap = "mb-4 md:mb-6";
 
 export const accrocheClass =
   "text-base leading-6 tracking-[-0.3px] md:text-xl md:leading-7 md:tracking-[-0.5px] font-semibold uppercase text-kaki";
@@ -24,14 +24,15 @@ interface SectionProps {
 
 export function Section({ id, num, title, children }: SectionProps) {
   return (
-    <section id={id} className="mt-section -scroll-mt-px">
+    // After the hero anchors (the last one starts at 1.3s and settles by ~2.1s). From lg the hero fills the screen: no wait.
+    <section id={id} className="drop-in [--drop-delay:2s] lg:animate-none! mt-section -scroll-mt-px">
       <div className="border-t border-kaki pt-4 md:pt-6 flex items-baseline gap-3 md:gap-5">
         {num && <span className="font-mono text-[13px] md:text-sm text-neutral-500">{num}</span>}
         <h2 className="font-mono text-lg leading-[26px] tracking-[1.8px] md:text-2xl md:leading-8 md:tracking-[2.4px] font-medium uppercase text-kaki">
           {title}
         </h2>
       </div>
-      <div className="mt-4 md:mt-6 [&>*:last-child]:pb-0">{children}</div>
+      <div className="mt-4 md:mt-6 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">{children}</div>
     </section>
   );
 }
@@ -65,17 +66,19 @@ export function RichText({
   html,
   className = "",
   ref,
+  id,
 }: {
   html: string;
   className?: string;
   ref?: React.Ref<HTMLDivElement>;
+  id?: string;
 }) {
   const classes = `texte-riche ${className}`;
   if (/<[a-z][^>]*>/i.test(html)) {
-    return <div ref={ref} className={classes} dangerouslySetInnerHTML={{ __html: html }} />;
+    return <div ref={ref} id={id} className={classes} dangerouslySetInnerHTML={{ __html: html }} />;
   }
   return (
-    <div ref={ref} className={classes}>
+    <div ref={ref} id={id} className={classes}>
       {html
         .split(/\n\s*\n/)
         .filter((p) => p.trim())

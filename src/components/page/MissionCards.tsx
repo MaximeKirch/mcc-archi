@@ -1,9 +1,9 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { cn, texteMinimalHtml } from "#/lib/utils.ts";
 import { ResponsiveImage } from "./ResponsiveImage.tsx";
-import { accrocheClass, capTopDown, rowBase, rowLabel } from "./Section.tsx";
+import { accrocheClass, capTopDown, rowBase, rowLabel, titleGap } from "./Section.tsx";
 import { filledButtonClass } from "./buttonStyles.ts";
 import type { Mission, MissionColumn } from "./MissionAccordion.tsx";
 import { FocusMission, Html, roman } from "./FocusMission.tsx";
@@ -32,6 +32,15 @@ interface MissionCardsProps {
   // Id of the title, when the home page links there.
   ancre?: string;
 }
+
+// From lg the definition sits in the left column (one open by default); below, they start folded.
+const LG = "(min-width: 1024px)";
+const subscribeLg = (notify: () => void) => {
+  const query = window.matchMedia?.(LG);
+  query?.addEventListener("change", notify);
+  return () => query?.removeEventListener("change", notify);
+};
+const isLg = () => window.matchMedia?.(LG).matches ?? true;
 
 type Numbered = Mission & { index: number; numero: string };
 
@@ -92,12 +101,16 @@ export function MissionCards({
   const [openIndex, setOpenIndex] = useState<number | null>(
     () => demande ?? all.find((m) => m.definition)?.index ?? null,
   );
+  const lg = useSyncExternalStore(subscribeLg, isLg, () => false);
+  // Below lg: its own state, folded unless a home link asks for one.
+  const [openMobile, setOpenMobile] = useState<number | null>(demande);
   const opened = openIndex === null ? null : all[openIndex];
   const [touched, setTouched] = useState(false);
   // Same page, new link: follow it.
   useEffect(() => {
     if (demande === null) return;
     setOpenIndex(demande);
+    setOpenMobile(demande);
   }, [demande]);
   const buttonId = (i: number) => `${baseId}-mission-${i}`;
   const asideId = `${baseId}-definition`;
@@ -106,10 +119,10 @@ export function MissionCards({
     <div className={cn(rowBase, "md:grid md:grid-cols-[240px_minmax(0,1fr)] md:gap-x-12 md:items-start")}>
       {/* Label and title share the same cap top, like the other rows. */}
       {surtitre && <p className={cn(rowLabel, "mb-3.5 md:mb-0", capTopDown)}>{surtitre}</p>}
-      {/* Visible gaps under title and intro: 20px, 17px on mobile (line spacing included). */}
+      {/* Title to intro: titleGap. */}
       <header id={ancre} className={cn("scroll-mt-6 md:col-start-2 md:row-start-1", capTopDown)}>
         {titre && (
-          <h3 className={cn(accrocheClass, "mb-1 text-balance md:mb-1.5")}>
+          <h3 className={cn(accrocheClass, "text-balance", introduction && titleGap)}>
             {titre}
           </h3>
         )}
@@ -136,7 +149,7 @@ export function MissionCards({
         />
       </div>
 
-      <ul className="mt-2.5 flex flex-col gap-4 md:col-span-2 md:mt-5 md:max-w-[560px] lg:col-span-1 lg:col-start-2 lg:row-start-2 lg:grid lg:max-w-none lg:grid-cols-3 lg:gap-y-0">
+      <ul className="mt-4 flex flex-col gap-4 md:col-span-2 md:mt-6 md:max-w-[560px] lg:col-span-1 lg:col-start-2 lg:row-start-2 lg:grid lg:max-w-none lg:grid-cols-3 lg:gap-y-0">
         {numbered.map((missions, c) => {
           const carte = cartes[c];
           // Every third card is solid kaki.
@@ -197,7 +210,7 @@ export function MissionCards({
                         </li>
                       );
                     }
-                    const open = openIndex === index;
+                    const open = (lg ? openIndex : openMobile) === index;
                     const panelId = `${baseId}-panel-${index}`;
                     return (
                       <li key={index} className={row}>
@@ -208,7 +221,8 @@ export function MissionCards({
                           aria-controls={`${panelId} ${asideId}`}
                           onClick={() => {
                             setTouched(true);
-                            setOpenIndex(open ? null : index);
+                            if (lg) setOpenIndex(open ? null : index);
+                            else setOpenMobile(open ? null : index);
                           }}
                           className={cn(
                             "flex min-h-11 w-full cursor-pointer items-center gap-2 py-2 text-left underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2",

@@ -1,5 +1,5 @@
 import { cn } from "#/lib/utils.ts";
-import { accrocheClass, capTop, rowBase, rowLabel } from "./Section.tsx";
+import { accrocheClass, capTop, rowBase, rowLabel, titleGap } from "./Section.tsx";
 
 export interface Mission {
   libelle: string;
@@ -13,7 +13,6 @@ export interface MissionColumn {
 
 const columnHeader = cn("mb-1 md:mb-0", accrocheClass);
 
-const accrocheGap = "mb-3.5 md:mb-5";
 
 const word = "py-[9px] md:py-0 md:pb-3 font-semibold text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700";
 
@@ -32,8 +31,7 @@ export function MissionsRow({ label, accroche, colonnes }: MissionsRowProps) {
       {label && <h3 className={cn(rowLabel, "mb-3.5 md:mb-0", capTop)}>{label}</h3>}
 
       <div className="md:col-start-2 md:row-start-1">
-        {/* Half the usual titleGap: 14px, 20px from md. */}
-        {accroche && <h4 className={cn(accrocheClass, accrocheGap, capTop)}>{accroche}</h4>}
+        {accroche && <h4 className={cn(accrocheClass, titleGap, capTop)}>{accroche}</h4>}
         {/* Bottom padding counts the last mission's own. */}
         <div
           className={cn(

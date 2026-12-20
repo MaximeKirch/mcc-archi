@@ -15,7 +15,7 @@ function InfoBlock({ label, children, extendedClassName }: { label: string; chil
 }
 
 const valueLink =
-  "inline-flex items-center min-h-11 lg:min-h-6 lg:mt-1.5 text-base leading-6 font-light text-neutral-800 hover:text-kaki transition-colors";
+  "inline-flex items-center min-h-11 -my-2.5 lg:my-0 lg:min-h-6 lg:mt-1.5 text-base leading-6 font-light text-neutral-800 hover:text-kaki transition-colors";
 
 // "+33 (0)6 52 05 55 86" -> "+33652055586"
 function telHref(phone: string): string {
@@ -33,7 +33,11 @@ export function ContactDetails({
   const reseaux = asList(contact.reseaux).filter((r) => r.url);
 
   return (
-    <div className="drop-in-cascade [--drop-start:0.7s] mt-12 pt-7 border-t border-line-kaki flex flex-col gap-6 lg:mt-0 lg:pt-2 lg:pb-2 lg:pl-12 lg:border-t-0 lg:border-l lg:gap-7 lg:self-start">
+    // Visible gap (text baseline to next label caps) = textarea to button in the form: 26px, 30px from lg.
+    // The line boxes add ~10px of air, so the layout gap is 16px (20px from lg).
+    // Mobile links keep a 44px tap area; -my takes its 10px back.
+    <div
+      className="drop-in-cascade [--drop-start:0.7s] mt-6 md:mt-section pt-4 md:pt-6 border-t border-line-kaki flex flex-col gap-4 lg:mt-0 lg:pt-2 lg:pb-2 lg:pl-12 lg:border-t-0 lg:border-l lg:gap-5 lg:self-start">
       {contact.email && (
         <InfoBlock label={labels.titre_email}>
           <a href={`mailto:${contact.email}`} className={valueLink}>
@@ -59,11 +63,12 @@ export function ContactDetails({
       )}
 
       {contact.mention_intervention && (
-        <InfoBlock label={contact.mention_intervention} extendedClassName="mt-1.5 whitespace-pre-line" />
+        <InfoBlock label={contact.mention_intervention} extendedClassName="whitespace-pre-line" />
       )}
 
       {reseaux.length > 0 && (
-        <InfoBlock label={labels.titre_reseaux}>
+        // Below lg the footer already shows them.
+        <InfoBlock label={labels.titre_reseaux} extendedClassName="max-lg:hidden">
           <div className="flex gap-2 mt-1 lg:gap-4 lg:mt-2.5">
             {reseaux.map(({ reseau, url }) => (
               <a

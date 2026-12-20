@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { TexteLignes } from '../page/TexteLignes.tsx';
 import { Lightbox } from './Lightbox.tsx';
 import type { Photo } from './ProjectDetail.tsx';
 import { gsap, prefersReducedMotion, useGSAP } from '#/lib/gsap.ts';
@@ -50,7 +51,8 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   if (images.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="mt-16 space-y-8">
+    // Separator to the title's caps: 34px (41px from md), like the atelier rows.
+    <section ref={sectionRef} className="mt-[31px] md:mt-[38px] space-y-8">
       <h2 className="text-xs font-mono uppercase tracking-widest text-neutral-400">
         Pièces graphiques ({images.length})
       </h2>
@@ -73,8 +75,14 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
                 />
               </button>
               {legende && (
-                <figcaption className="mt-3 text-left text-xs font-mono uppercase tracking-widest text-neutral-400">
-                  {legende}
+                <figcaption className="mt-3">
+                  <TexteLignes
+                    html={legende}
+                    riche={false}
+                    partout
+                    lignes={2}
+                    className="text-left text-xs font-mono uppercase tracking-widest text-neutral-400"
+                  />
                 </figcaption>
               )}
             </figure>

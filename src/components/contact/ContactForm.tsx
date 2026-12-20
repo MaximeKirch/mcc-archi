@@ -106,7 +106,8 @@ export function ContactForm({
         <FieldError id="nom-error" message={errors.nom} />
       </label>
 
-      <label className="block">
+      {/* Offsets: visible gap from a field's end to the next label is 26px (30px from md), whatever the field. */}
+      <label className="block -mt-[5px]">
         <span className={labelClass}>{labels.champ_email}</span>
         <input
           type="email"
@@ -120,7 +121,7 @@ export function ContactForm({
         <FieldError id="email-error" message={errors.email} />
       </label>
 
-      <fieldset className="m-0 p-0 border-0 min-w-0" aria-describedby={describedBy("profil")}>
+      <fieldset className="m-0 mt-[2px] p-0 border-0 min-w-0" aria-describedby={describedBy("profil")}>
         <legend className={`p-0 ${labelClass}`}>{labels.champ_profil}</legend>
         <div className="flex flex-wrap gap-x-8 gap-y-2 mt-1.5">
           {Object.entries(profils).map(([value, label]) => (
@@ -143,7 +144,7 @@ export function ContactForm({
         <FieldError id="profil-error" message={errors.profil} />
       </fieldset>
 
-      <label className="block">
+      <label className="block -mt-[18px]">
         <span className={labelClass}>{labels.champ_message}</span>
         <textarea
           name="message"
@@ -177,7 +178,8 @@ export function ContactForm({
         </p>
       </div>
 
-      <div aria-live="polite">
+      {/* Empty: no gap above it (cancels the form gap), so the space under the mention is the section one. */}
+      <div aria-live="polite" className="empty:-mt-5 md:empty:-mt-6">
         {status === "rate_limited" && (
           <p className="text-sm text-red-700">
             Trop de messages envoyés depuis votre connexion. Réessayez dans une heure.

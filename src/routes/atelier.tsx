@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Fragment } from "react";
+import { Fragment, useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { siteConfig } from "#/config/site.ts";
 import { MESSAGE_PORTFOLIO } from "#/lib/contact.ts";
 import { seoHead } from "#/lib/seo.ts";
@@ -25,6 +26,7 @@ import {
 import { TextLink } from "#/components/page/TextLink.tsx";
 import { filledButtonClass } from "#/components/page/buttonStyles.ts";
 import { Carousel, toHtml } from "#/components/page/Carousel.tsx";
+import { TexteRepliable } from "#/components/page/TexteRepliable.tsx";
 import { MissionsRow } from "#/components/page/MissionAccordion.tsx";
 import { MissionCards } from "#/components/page/MissionCards.tsx";
 import type { MissionColumn } from "#/components/page/MissionAccordion.tsx";
@@ -108,7 +110,11 @@ function blocContent(bloc: AtelierBloc, mission?: number, ancre?: string): React
             </h4>
           )}
           {texte_principal && (
-            <RichText html={texte_principal} className={bodyText} />
+            <TexteRepliable
+              html={texte_principal}
+              // A quotation here (« … »): not shown on mobile.
+              className={cn(bodyText, texteSeul(texte_principal).trim().startsWith("«") && "max-md:hidden")}
+            />
           )}
           {texte_secondaire && (
             <RichText html={texte_secondaire} className={`mt-4 md:mt-5 ${bodyText}`} />
@@ -139,7 +145,7 @@ function blocContent(bloc: AtelierBloc, mission?: number, ancre?: string): React
               {accroche}
             </h4>
           )}
-          {bloc.texte && <RichText html={bloc.texte} className={bodyText} />}
+          {bloc.texte && <TexteRepliable html={bloc.texte} className={bodyText} />}
           {hasLink && (
             <TextLink href={bloc.cible_lien} className="mt-2 md:mt-4">
               {bloc.texte_lien}
@@ -275,20 +281,40 @@ function DiplomaList({ items, trimFirst }: { items: Diploma[]; trimFirst: string
   );
 }
 
-// Two diploma blocks side by side from lg; stacked under their own titles below.
-function DiplomaColumns({ blocs }: { blocs: DiplomesBloc[] }) {
+// Two diploma blocks side by side from lg; stacked under their own titles from md.
+// Mobile: one title that is also the button (chevron), one list behind it.
+function DiplomaColumns({ blocs, titre }: { blocs: DiplomesBloc[]; titre: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  const id = useId();
   return (
-    <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start">
-      {blocs.map((bloc, i) => (
-        <div key={i} className="mt-[38px] first:mt-0 lg:mt-0">
-          {bloc.titre && <h4 className={cn(rowLabel, "mb-6 lg:sr-only", capTop)}>{bloc.titre}</h4>}
-          <DiplomaList
-            items={asList(bloc.elements)}
-            trimFirst={bloc.titre ? "lg:[text-box:trim-start_cap_alphabetic]" : capTop}
-          />
-        </div>
-      ))}
-    </div>
+    <>
+      <button
+        type="button"
+        aria-expanded={ouvert}
+        aria-controls={id}
+        onClick={() => setOuvert((o) => !o)}
+        className={cn(
+          rowLabel,
+          "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors hover:text-kaki focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki md:hidden",
+        )}
+      >
+        {titre}
+        <ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" className={cn("shrink-0 transition-transform", ouvert && "rotate-180")} />
+      </button>
+      <div id={id} className={cn("lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start", !ouvert && "max-md:hidden", ouvert && "max-md:mt-2")}>
+        {blocs.map((bloc, i) => (
+          <div key={i} className="mt-5 first:mt-0 md:mt-[38px] md:first:mt-0 lg:mt-0">
+            {/* Mobile: one merged list, a short rule between diplomas and trainings. */}
+            {i > 0 && <span aria-hidden="true" className="mb-5 block h-px w-8 bg-kaki md:hidden" />}
+            {bloc.titre && <h4 className={cn(rowLabel, "mb-3.5 max-md:hidden lg:sr-only", capTop)}>{bloc.titre}</h4>}
+            <DiplomaList
+              items={asList(bloc.elements)}
+              trimFirst={bloc.titre ? "lg:[text-box:trim-start_cap_alphabetic]" : capTop}
+            />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -321,9 +347,9 @@ function rowsOf(blocs: AtelierBloc[], mission?: number, ancrer = false): Row[] {
     if (isDiplomes(bloc) && next && isDiplomes(next)) {
       rows.push({
         label: bloc.titre_groupe?.trim() || diplomesGroupe,
-        // Mobile shows the two block titles instead.
+        // Mobile: the title is the button (chevron), the label stays for screen readers.
         labelClassName: "max-md:sr-only",
-        content: <DiplomaColumns blocs={[bloc, next]} />,
+        content: <DiplomaColumns blocs={[bloc, next]} titre={bloc.titre_groupe?.trim() || diplomesGroupe} />,
       });
       i++;
       continue;

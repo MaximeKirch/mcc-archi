@@ -1,9 +1,10 @@
 import type WordPressProject from "#/types/wordpress.ts";
 import type { ProjectLabels } from "#/config/labels.ts";
-import { siteConfig } from "#/config/site.ts";
 import { PageNav } from "../page/PageNav.tsx";
+import { SiteFooter } from "../page/SiteFooter.tsx";
 import { ProjectSpecs } from "./ProjectSpecs.tsx";
 import { ProjectGallery } from "./ProjectGallery.tsx";
+import { TexteLignes } from "../page/TexteLignes.tsx";
 
 interface ProjectDetailProps {
   project: WordPressProject;
@@ -60,16 +61,21 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/20 to-transparent pointer-events-none" />
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-x-16 items-start border-b border-line-kaki pb-16">
+      <main className="max-w-7xl mx-auto px-6 pt-16">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-y-4 md:gap-y-12 lg:gap-x-16 items-start border-b border-line-kaki pb-[45px]">
           <div className="lg:col-span-3 space-y-6">
             <h1 className="drop-in [--drop-delay:0.6s] [--drop-dur:1.8s] text-3xl md:text-5xl font-light tracking-tight text-neutral-900 uppercase">
               {title}
             </h1>
-            <div
-              className="drop-in [--drop-delay:0.9s] [--drop-dur:1.8s] texte-justifie text-neutral-600 leading-relaxed text-base md:text-lg space-y-4 font-light max-w-2xl"
-              dangerouslySetInnerHTML={{ __html: project.acf.description }}
-            />
+            <div className="drop-in [--drop-delay:0.9s] [--drop-dur:1.8s] max-w-2xl">
+              {/* Mobile: 8 lines, then "Voir plus". */}
+              <TexteLignes
+                html={project.acf.description}
+                riche={false}
+                // leading last: tailwind-merge drops an earlier leading-* when a text size follows.
+                className="texte-justifie text-neutral-600 text-base md:text-lg leading-relaxed space-y-4 font-light"
+              />
+            </div>
           </div>
           <ProjectSpecs
             localisation={project.acf.architecture_localisation}
@@ -82,9 +88,9 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         <ProjectGallery images={gallery} projectTitle={title} />
       </main>
 
-      <footer className="border-t border-line-kaki bg-neutral-100 py-12 mt-24 text-center text-xs text-neutral-400 font-mono">
-        © {new Date().getFullYear()} — {siteConfig.name}. Tous droits réservés.
-      </footer>
+      <div className="max-w-[84rem] w-full mx-auto px-4 md:px-8">
+        <SiteFooter />
+      </div>
     </div>
   );
 }

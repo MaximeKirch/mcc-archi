@@ -43,7 +43,8 @@ export function PageHero({ title, image, anchors, cards }: PageHeroProps) {
       // Desktop: nav + hero fill the screen, cards centered under the title; -mb as below.
       <div className="lg:flex lg:flex-col lg:min-h-[calc(100svh-65px)] lg:-mb-section">
         <HeroTitle title={title} />
-        <div className="mt-section lg:mt-0 lg:flex-1 lg:flex lg:flex-col lg:justify-center lg:py-16">
+        {/* 24px / 32px under the title, like the home's "Projets" title. */}
+        <div className="mt-6 md:mt-8 lg:mt-0 lg:flex-1 lg:flex lg:flex-col lg:justify-center lg:py-16">
           <AnchorCards anchors={anchors} />
         </div>
       </div>

@@ -36,7 +36,7 @@ function ContactComponent() {
 
   return (
     <PageShell navLabel="Contact">
-      <div className="mt-section md:mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-6 md:mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="lg:pr-16">
           <ContactHero contact={contact} />
           <ContactForm fallbackEmail={contact?.email ?? ""} labels={labels} defaultProfil={profil} defaultMessage={message} />
