@@ -19,11 +19,13 @@ interface TexteLignesProps {
   partout?: boolean;
   // With `partout`: a chevron alone at the end of the text, instead of "Voir plus".
   chevronSeul?: boolean;
+  // Cut with "(...)" only: no way to open it.
+  fixe?: boolean;
 }
 
 // Mobile: the first 8 lines cut with "(...)", the rest behind "Voir plus". From md: the whole text.
 // Pre-measure height: the lines of the text's own line height (lh unit). `riche`: the site's rich text styles.
-export function TexteLignes({ html, className, riche = true, lignes = LIGNES, partout = false, chevronSeul = partout }: TexteLignesProps) {
+export function TexteLignes({ html, className, riche = true, lignes = LIGNES, partout = false, chevronSeul = partout, fixe = false }: TexteLignesProps) {
   const source = toHtml(html);
   const boxRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ export function TexteLignes({ html, className, riche = true, lignes = LIGNES, pa
       />
       {/* The cut text is shown; the whole one is read. */}
       {fit?.cut && <div className="sr-only" dangerouslySetInnerHTML={{ __html: source }} />}
-      {(fit?.cut || ouvert) && (
+      {!fixe && (fit?.cut || ouvert) && (
         <button
           type="button"
           aria-expanded={ouvert}

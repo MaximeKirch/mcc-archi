@@ -46,7 +46,8 @@ export function ProjectCard({ project, enCoursLabel = "En cours" }: ProjectCardP
               html={project.acf.description}
               riche={false}
               partout
-              chevronSeul={false}
+              fixe
+              lignes={2}
               className="texte-justifie text-neutral-500 text-sm font-light mt-3 leading-relaxed"
             />
           </div>
