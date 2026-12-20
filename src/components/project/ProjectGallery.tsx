@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { TexteLignes } from '../page/TexteLignes.tsx';
 import { Lightbox } from './Lightbox.tsx';
 import type { Photo } from './ProjectDetail.tsx';
 import { gsap, prefersReducedMotion, useGSAP } from '#/lib/gsap.ts';
@@ -74,8 +75,14 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
                 />
               </button>
               {legende && (
-                <figcaption className="mt-3 text-left text-xs font-mono uppercase tracking-widest text-neutral-400">
-                  {legende}
+                <figcaption className="mt-3">
+                  <TexteLignes
+                    html={legende}
+                    riche={false}
+                    partout
+                    lignes={2}
+                    className="texte-justifie text-xs font-mono uppercase tracking-widest text-neutral-400"
+                  />
                 </figcaption>
               )}
             </figure>
