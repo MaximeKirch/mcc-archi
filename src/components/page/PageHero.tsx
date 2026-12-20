@@ -41,18 +41,18 @@ export function PageHero({ title, image, anchors, cards }: PageHeroProps) {
   if (cards)
     return (
       // Desktop: nav + hero fill the screen, cards centered under the title; -mb as below.
-      <div className="lg:flex lg:flex-col lg:min-h-[calc(100svh-65px)] lg:-mb-24">
+      <div className="lg:flex lg:flex-col lg:min-h-[calc(100svh-65px)] lg:-mb-section">
         <HeroTitle title={title} />
-        <div className="mt-14 md:mt-24 lg:mt-0 lg:flex-1 lg:flex lg:flex-col lg:justify-center lg:py-16">
+        <div className="mt-section lg:mt-0 lg:flex-1 lg:flex lg:flex-col lg:justify-center lg:py-16">
           <AnchorCards anchors={anchors} />
         </div>
       </div>
     );
   return (
     // Hero = viewport minus nav (65px); -mb cancels Section's mt so its line hits the bottom.
-    <div className="lg:flex lg:flex-col lg:h-[calc(100svh-65px)] lg:min-h-[600px] lg:-mb-24">
+    <div className="lg:flex lg:flex-col lg:h-[calc(100svh-65px)] lg:min-h-[600px] lg:-mb-section">
       <HeroTitle title={title} />
-      <div className="mt-14 md:mt-24 lg:mt-0 lg:flex-1 lg:min-h-0 lg:py-24 lg:grid lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-x-8">
+      <div className="mt-section lg:mt-0 lg:flex-1 lg:min-h-0 lg:py-24 lg:grid lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-x-8">
         {image && (
           <ResponsiveImage
             image={image}
