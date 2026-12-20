@@ -81,7 +81,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
                     riche={false}
                     partout
                     lignes={2}
-                    className="texte-justifie text-xs font-mono uppercase tracking-widest text-neutral-400"
+                    className="text-left text-xs font-mono uppercase tracking-widest text-neutral-400"
                   />
                 </figcaption>
               )}
