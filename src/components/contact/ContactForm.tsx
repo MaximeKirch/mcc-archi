@@ -177,7 +177,8 @@ export function ContactForm({
         </p>
       </div>
 
-      <div aria-live="polite">
+      {/* Empty: no gap above it (cancels the form gap), so the space under the mention is the section one. */}
+      <div aria-live="polite" className="empty:-mt-5 md:empty:-mt-6">
         {status === "rate_limited" && (
           <p className="text-sm text-red-700">
             Trop de messages envoyés depuis votre connexion. Réessayez dans une heure.
