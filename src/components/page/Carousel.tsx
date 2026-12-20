@@ -196,6 +196,8 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
             rowLabel,
             "row-start-2 mt-2 min-w-0 px-3 justify-self-center text-center break-words line-clamp-2",
             count > 1 ? "col-start-2" : "col-span-full",
+            // Mobile: its own line under the counter and arrows, on one line.
+            count > 1 && "max-md:col-span-full max-md:col-start-1 max-md:row-start-3 max-md:justify-self-start max-md:px-0 max-md:text-left max-md:line-clamp-1",
             count < 2 && side && "lg:col-span-3",
           )}
         >
@@ -241,6 +243,7 @@ function SlideView({ slide, index, count, go }: SlideViewProps) {
           ref={boxRef}
           className={cn(
             "relative col-span-full row-start-3 mt-4 md:mt-3",
+            slide.image && slide.legende && count > 1 && "max-md:row-start-4",
             side &&
               "lg:col-start-5 lg:col-span-1 lg:row-start-1 lg:mt-0 lg:self-stretch lg:[contain:size] lg:[clip-path:inset(-0.5em_-1em_-0.3em_-1em)]",
           )}
