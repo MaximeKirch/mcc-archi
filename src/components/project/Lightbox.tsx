@@ -14,6 +14,9 @@ interface LightboxProps {
 const bouton =
   "absolute flex size-11 items-center justify-center rounded-full text-white/90 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer";
 
+const petit =
+  "flex size-11 cursor-pointer items-center justify-center rounded-full text-white/90 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 // Native <dialog>: focus, Escape and the backdrop come with it.
 export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -72,7 +75,7 @@ export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProp
             alt={photo.legende || `Détail du projet ${projectTitle} - ${index! + 1}`}
             className="min-h-0 max-h-full max-w-full object-contain"
           />
-          <figcaption className="flex w-full max-w-[1200px] items-baseline gap-4 max-md:justify-center font-mono text-xs uppercase tracking-widest text-white/70">
+          <figcaption className="flex w-full max-w-[1200px] items-center gap-4 max-md:justify-between font-mono text-xs uppercase tracking-widest text-white/70">
             {/* Hidden twin of the counter keeps the caption truly centred. */}
             {plusieurs && (
               <span aria-hidden="true" className="invisible shrink-0 whitespace-nowrap max-md:hidden">
@@ -83,6 +86,17 @@ export function Lightbox({ photos, index, projectTitle, onChange }: LightboxProp
             {plusieurs && (
               <span aria-live="polite" className="shrink-0 whitespace-nowrap">
                 {index! + 1} / {photos.length}
+              </span>
+            )}
+            {/* Mobile: arrows beside the index, on top of the swipe. -mr-2.5: optical alignment on the edge. */}
+            {plusieurs && (
+              <span className="-mr-2.5 flex items-center gap-1 md:hidden">
+                <button type="button" aria-label="Photo précédente" onClick={() => onChange((index! - 1 + photos.length) % photos.length)} className={petit}>
+                  <ChevronLeft size={24} strokeWidth={1.6} aria-hidden="true" />
+                </button>
+                <button type="button" aria-label="Photo suivante" onClick={() => onChange((index! + 1) % photos.length)} className={petit}>
+                  <ChevronRight size={24} strokeWidth={1.6} aria-hidden="true" />
+                </button>
               </span>
             )}
           </figcaption>
