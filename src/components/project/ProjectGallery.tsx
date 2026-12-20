@@ -50,7 +50,8 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   if (images.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="mt-16 space-y-8">
+    // Separator to the title's caps: 34px (41px from md), like the atelier rows.
+    <section ref={sectionRef} className="mt-[31px] md:mt-[38px] space-y-8">
       <h2 className="text-xs font-mono uppercase tracking-widest text-neutral-400">
         Pièces graphiques ({images.length})
       </h2>
