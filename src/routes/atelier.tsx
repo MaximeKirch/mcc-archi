@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Fragment } from "react";
+import { Fragment, useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { siteConfig } from "#/config/site.ts";
 import { MESSAGE_PORTFOLIO } from "#/lib/contact.ts";
 import { seoHead } from "#/lib/seo.ts";
@@ -276,20 +277,35 @@ function DiplomaList({ items, trimFirst }: { items: Diploma[]; trimFirst: string
   );
 }
 
-// Two diploma blocks side by side from lg; stacked under their own titles below.
+// Two diploma blocks side by side from lg; stacked under their own titles from md.
+// Mobile: one title (the row label), one list behind a "Voir" button.
 function DiplomaColumns({ blocs }: { blocs: DiplomesBloc[] }) {
+  const [ouvert, setOuvert] = useState(false);
+  const id = useId();
   return (
-    <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start">
-      {blocs.map((bloc, i) => (
-        <div key={i} className="mt-[38px] first:mt-0 lg:mt-0">
-          {bloc.titre && <h4 className={cn(rowLabel, "mb-3.5 lg:sr-only", capTop)}>{bloc.titre}</h4>}
-          <DiplomaList
-            items={asList(bloc.elements)}
-            trimFirst={bloc.titre ? "lg:[text-box:trim-start_cap_alphabetic]" : capTop}
-          />
-        </div>
-      ))}
-    </div>
+    <>
+      <button
+        type="button"
+        aria-expanded={ouvert}
+        aria-controls={id}
+        onClick={() => setOuvert((o) => !o)}
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-kaki bg-transparent px-5 font-mono text-xs uppercase tracking-[0.9px] text-kaki transition-colors hover:bg-kaki hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki md:hidden"
+      >
+        {ouvert ? "Masquer" : "Voir"}
+        <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" className={cn("transition-transform", ouvert && "rotate-180")} />
+      </button>
+      <div id={id} className={cn("lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start", !ouvert && "max-md:hidden", ouvert && "max-md:mt-5")}>
+        {blocs.map((bloc, i) => (
+          <div key={i} className="mt-5 first:mt-0 md:mt-[38px] md:first:mt-0 lg:mt-0">
+            {bloc.titre && <h4 className={cn(rowLabel, "mb-3.5 max-md:hidden lg:sr-only", capTop)}>{bloc.titre}</h4>}
+            <DiplomaList
+              items={asList(bloc.elements)}
+              trimFirst={bloc.titre ? "lg:[text-box:trim-start_cap_alphabetic]" : capTop}
+            />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -322,8 +338,6 @@ function rowsOf(blocs: AtelierBloc[], mission?: number, ancrer = false): Row[] {
     if (isDiplomes(bloc) && next && isDiplomes(next)) {
       rows.push({
         label: bloc.titre_groupe?.trim() || diplomesGroupe,
-        // Mobile shows the two block titles instead.
-        labelClassName: "max-md:sr-only",
         content: <DiplomaColumns blocs={[bloc, next]} />,
       });
       i++;
