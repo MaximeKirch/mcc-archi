@@ -41,7 +41,8 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         rightLabel={`${labels.prefixe} / ${project.acf.title}`}
         sticky
         bordered={false}
-        compactBack
+        showLinks
+        desktopLabel
       />
 
       <header
