@@ -35,6 +35,9 @@ export const Route = createFileRoute("/")({
     }),
 });
 
+// Fade only, once the hero and the strip are in.
+const apresCarrousel = "drop-in [--drop-y:0px] [--drop-delay:2.3s]";
+
 function HomeComponent() {
   const { data: projets } = useSuspenseQuery(projectsQueryOptions);
   const { data: page } = useSuspenseQuery(homePageQueryOptions);
@@ -74,7 +77,8 @@ function HomeComponent() {
             </div>
           </div>
           {/* lg: second screen = missions + wall, the wall centred in what is left. */}
-          <div className={cn("max-w-7xl min-[120rem]:max-w-[1800px] mx-auto flex flex-col lg:min-h-svh", largeurPage)}>
+          {/* Can share the first screen (tablets): after the strip. */}
+          <div className={cn(apresCarrousel, "max-w-7xl min-[120rem]:max-w-[1800px] mx-auto flex flex-col lg:min-h-svh", largeurPage)}>
             <AccompanimentSection
               className="lg:mt-0"
               title={titreAvecNombre(
@@ -86,7 +90,7 @@ function HomeComponent() {
             <MurValeurs mots={motsDuMur(asList(page?.acf.mots_cles))} className="mt-section md:mt-16 lg:mt-0 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-6" />
           </div>
         </main>
-        <SiteFooter className={cn("pb-6 md:pb-4", largeurPage)} />
+        <SiteFooter className={cn(apresCarrousel, "pb-6 md:pb-4", largeurPage)} />
       </div>
     </>
   );

@@ -47,6 +47,7 @@ const TROUS = 0.08;
 const GRADIENT = 0.25;
 const NIVEAU = 0.25;
 const PAIRES = 0.18;
+const OUVERTURE = 0.6;
 
 const rng = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const somme = (a: number[]) => a.reduce((x, y) => x + y, 0);
@@ -148,12 +149,21 @@ function construire(ws: string[], W: number, H: number, nC: number, mob: boolean
   let curK = 0, ch = chAvg;
   const place = (x0: number, x1: number, top: number, mot: number | undefined, dl = 0, dr = 0, half: { low?: boolean; up?: boolean } = {}) => {
     const w = x1 - x0, nB = Math.max(2, Math.round(w / 12)), bot: Pt[] = [];
+    const n = Math.max(1, Math.ceil(w)), l = Math.round(ch * OUVERTURE);
+    const raw = [...Array(n + 1)].map((_, i) => Bv(x0 + (w * i) / n));
+    const win = (a: number[], i: number, f: (...v: number[]) => number) => f(...a.slice(Math.max(0, i - l), i + l + 1));
+    // Rigid stone: no hanging part narrower than the window (the skyline dips at a support's end).
+    const ero = raw.map((_, i) => win(raw, i, Math.min)), fond = ero.map((_, i) => win(ero, i, Math.max));
+    const bAt = (x: number) => {
+      const u = Math.max(0, Math.min(n, ((x - x0) / w) * n)), i = Math.min(n - 1, Math.floor(u));
+      return fond[i] + (fond[i + 1] - fond[i]) * (u - i);
+    };
     for (let i = 0; i <= nB; i++) {
       const x = x0 + (w * i) / nB;
-      bot.push([x, Bv(x)]);
+      bot.push([x, bAt(x)]);
     }
     const tilt = (r() - 0.5) * (mot !== undefined ? 0.03 : 0.12), bul = (r() - 0.3) * 4.5, xm = (x0 + x1) / 2;
-    const topAt = (x: number) => Math.min(top + tilt * (x - xm) - bul * Math.sin((Math.PI * (x - x0)) / w), Bv(x) - ch * 0.28);
+    const topAt = (x: number) => Math.min(top + tilt * (x - xm) - bul * Math.sin((Math.PI * (x - x0)) / w), bAt(x) - ch * 0.28);
     const nT = Math.max(2, Math.round(w / 26)), tp: Pt[] = [];
     for (let i = nT; i >= 0; i--) tp.push([x0 + dl + ((w + dr - dl) * i) / nT, topAt(x0 + (w * i) / nT)]);
     for (let x = Math.ceil(x0); x <= x1; x++) S[x] = Math.min(S[x], topAt(x));
