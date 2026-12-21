@@ -205,8 +205,11 @@ body {
   }
 }
 
-.marquee-track {
-  animation: marquee var(--marquee-dur, 100s) linear infinite;
+/* Scoped: unlayered CSS would beat `motion-reduce:animate-none`. */
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee var(--marquee-dur, 100s) linear infinite;
+  }
 }
 
 @media (hover: hover) {
