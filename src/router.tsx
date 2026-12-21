@@ -11,6 +11,8 @@ export function getRouter() {
     routeTree,
     context,
     scrollRestoration: true,
+    // html is smooth-scrolling: without this, a new page visibly scrolls up.
+    scrollRestorationBehavior: 'instant',
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: ErrorPage,
