@@ -46,7 +46,7 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
       />
 
       <header
-        className="fade-in [--drop-dur:3s] w-full h-[65vh] bg-neutral-200 overflow-hidden relative"
+        className="fade-in [--drop-dur:3s] w-full h-[45vh] md:h-[65vh] bg-neutral-200 overflow-hidden relative"
       >
         {hero ? (
           <img
