@@ -39,7 +39,6 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         backTo="/portfolio"
         backHash={backHash}
         rightLabel={`${labels.prefixe} / ${project.acf.title}`}
-        sticky
         bordered={false}
         showLinks
         desktopLabel

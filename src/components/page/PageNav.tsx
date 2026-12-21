@@ -6,7 +6,6 @@ import { gsap, prefersReducedMotion, useGSAP } from "#/lib/gsap.ts";
 interface PageNavProps {
   backLabel: string;
   rightLabel: string;
-  sticky?: boolean;
   showLinks?: boolean;
   bordered?: boolean;
   // From lg: rightLabel instead of the links.
@@ -24,7 +23,6 @@ const NAV_LINKS = [
 export function PageNav({
   backLabel,
   rightLabel,
-  sticky = false,
   showLinks = false,
   bordered = true,
   desktopLabel = false,
@@ -81,12 +79,10 @@ export function PageNav({
 
   return (
     <div
-      // Below lg, floats and hides while scrolling down.
-      className={`w-full max-lg:transition-transform max-lg:duration-300 motion-reduce:transition-none ${
-        sticky
-          ? "bg-neutral-50/80 backdrop-blur sticky top-0 z-50"
-          : "relative z-40 max-lg:bg-neutral-50/80 max-lg:backdrop-blur max-lg:sticky max-lg:top-0 max-lg:z-50"
-      } ${hidden ? "max-lg:-translate-y-full max-lg:has-[:focus-visible]:translate-y-0" : ""}`}
+      // Floats, and hides while scrolling down.
+      className={`w-full sticky top-0 z-50 bg-neutral-50/80 backdrop-blur transition-transform duration-300 motion-reduce:transition-none ${
+        hidden ? "-translate-y-full has-[:focus-visible]:translate-y-0" : ""
+      }`}
     >
       <nav ref={navRef} className="relative max-w-[84rem] mx-auto px-4 md:px-8">
         <div className={`h-12 md:h-auto md:py-6 flex items-center justify-between font-mono text-xs tracking-[0.6px] ${bordered ? "border-b border-kaki" : "max-lg:border-b max-lg:border-kaki"}`}>
