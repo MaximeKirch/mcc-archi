@@ -141,7 +141,7 @@ export function MurValeurs({ mots, className }: { mots: string[]; className?: st
       >
         {mur && (
           <svg width={mur.largeur * mur.echelle} height={mur.hauteur * mur.echelle} viewBox={`0 0 ${mur.largeur} ${mur.hauteur}`} className="block overflow-visible">
-            <g fill="#fafafa" stroke="currentColor" strokeWidth={1.9} strokeLinejoin="round">
+            <g fill="#fafafa" stroke="var(--color-kaki)" strokeWidth={1.4} strokeLinejoin="round">
               {mur.pierres.map((p, i) => (
                 <path key={i} d={p.d} data-mot={p.mot} className={cn("transition-[fill] duration-[900ms]", p.mot !== undefined && p.mot === allume && "fill-kaki")} />
               ))}
