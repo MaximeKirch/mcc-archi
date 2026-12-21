@@ -7,7 +7,6 @@ import { projectsQueryOptions } from "#/queries/projects.ts";
 import { homePageQueryOptions } from "#/queries/home.ts";
 import { asList } from "#/queries/pages.ts";
 import { titreAvecNombre } from "#/lib/nombre.ts";
-import { gsap, prefersReducedMotion, useGSAP } from "#/lib/gsap.ts";
 import { seoHead } from "#/lib/seo.ts";
 import { HeroHeader } from "#/components/page/HeroHeader.tsx";
 import { SiteFooter } from "#/components/page/SiteFooter.tsx";
@@ -18,7 +17,6 @@ import { cn, projetsAncre } from "#/lib/utils.ts";
 import { AccompanimentSection, accompagnementRempli } from "#/components/home/AccompanimentSection.tsx";
 import { MurValeurs, motsDuMur } from "#/components/home/MurValeurs.tsx";
 import { IntroLogo } from "#/components/intro/IntroLogo.tsx";
-import { onIntroReveal } from "#/components/intro/intro-state.ts";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
@@ -46,59 +44,6 @@ function HomeComponent() {
   const accompagnement = accompagnementRempli(asList(page?.acf.accompagnement));
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return;
-      // Paused: starts when the intro (if any) fades out.
-      const tl = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } });
-      // The strip scrolls only once it has dropped in.
-      const track = gsap.utils.toArray<HTMLElement>(".marquee-track", containerRef.current);
-      gsap.set(track, { animationPlayState: "paused" });
-
-      tl.from(".js-header-title", {
-        y: -30,
-        opacity: 0,
-        duration: 1.2,
-      }).from(
-        ".js-header-fade",
-        {
-          y: -30,
-          opacity: 0,
-          duration: 1.2,
-          stagger: 0.15,
-        },
-        "-=0.8",
-      )
-        // Same pace as the triptychs of /atelier and /portfolio: from 0.6 s, 1.6 s each, 0.35 s apart.
-        // Past the 4th card (off screen) they share a delay.
-        .from(
-          ".js-carte",
-          {
-            y: -30,
-            opacity: 0,
-            duration: 1.6,
-            delay: (i: number) => Math.min(i, 3) * 0.35,
-            onComplete: () => {
-              gsap.set(track, { clearProps: "animationPlayState" });
-            },
-          },
-          0.6,
-        )
-        .from(
-          ".js-header-line",
-          {
-            scaleX: 0,
-            transformOrigin: "left center",
-            duration: 1.5,
-            ease: "power3.inOut",
-          },
-          "-=0.8",
-        );
-      return onIntroReveal(() => tl.play());
-    },
-    { scope: containerRef },
-  );
-
   return (
     <>
       <IntroLogo pageRef={containerRef} />
@@ -122,10 +67,10 @@ function HomeComponent() {
                 largeurPage,
               )}
             >
-              <h2 className="js-header-fade text-kaki text-lg leading-[26px] tracking-[1.8px] md:text-2xl md:leading-8 md:tracking-[2.4px] mb-3 md:mb-5 mt-4 lg:mt-0 uppercase font-mono font-medium">
+              <h2 className="drop-in [--drop-delay:0.85s] text-kaki text-lg leading-[26px] tracking-[1.8px] md:text-2xl md:leading-8 md:tracking-[2.4px] mb-3 md:mb-5 mt-4 lg:mt-0 uppercase font-mono font-medium">
                 {labels.titre_projets}
               </h2>
-              <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst />
+              <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst entree />
             </div>
           </div>
           {/* lg: second screen = missions + wall, the wall centred in what is left. */}
