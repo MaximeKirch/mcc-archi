@@ -13,6 +13,7 @@ export function getRouter() {
     scrollRestoration: true,
     // html is smooth-scrolling: without this, a new page visibly scrolls up.
     scrollRestorationBehavior: 'instant',
+    defaultHashScrollIntoView: { behavior: 'instant' },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: ErrorPage,

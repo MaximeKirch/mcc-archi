@@ -27,7 +27,7 @@ interface MissionCardsProps {
   lien?: string;
   libelleFocus?: string;
   aide?: string;
-  // Mission number (1-based) to unfold on arrival, from the home page links.
+  // Mission number (1-based) asked by the home page links.
   ouvrir?: number;
   // Id of the title, when the home page links there.
   ancre?: string;
@@ -41,6 +41,8 @@ const subscribeLg = (notify: () => void) => {
   return () => query?.removeEventListener("change", notify);
 };
 const isLg = () => window.matchMedia?.(LG).matches ?? true;
+// Phones and tablets, iPad Pro included.
+const isCompact = () => !isLg() || Boolean(window.matchMedia?.("(pointer: coarse)").matches);
 
 type Numbered = Mission & { index: number; numero: string };
 
@@ -102,16 +104,27 @@ export function MissionCards({
     () => demande ?? all.find((m) => m.definition)?.index ?? null,
   );
   const lg = useSyncExternalStore(subscribeLg, isLg, () => false);
-  // Below lg: its own state, folded unless a home link asks for one.
-  const [openMobile, setOpenMobile] = useState<number | null>(demande);
+  // Below lg: its own state, folded.
+  const [openMobile, setOpenMobile] = useState<number | null>(null);
   const opened = openIndex === null ? null : all[openIndex];
   const [touched, setTouched] = useState(false);
   // Same page, new link: follow it.
   useEffect(() => {
-    if (demande === null) return;
-    setOpenIndex(demande);
-    setOpenMobile(demande);
+    if (demande !== null) setOpenIndex(demande);
   }, [demande]);
+  // Home link on mobile / tablet: land on the asked card, all folded.
+  useEffect(() => {
+    if (!ouvrir || !isCompact()) return;
+    setOpenIndex(null);
+    setOpenMobile(null);
+    const carte = numbered.findIndex((missions) => missions.some((m) => m.index === ouvrir - 1));
+    // After the router's own hash scroll.
+    const attente = setTimeout(
+      () => document.getElementById(`${baseId}-carte-${carte}`)?.scrollIntoView({ behavior: "instant" }),
+      100,
+    );
+    return () => clearTimeout(attente);
+  }, [ouvrir]);
   const buttonId = (i: number) => `${baseId}-mission-${i}`;
   const asideId = `${baseId}-definition`;
 
@@ -158,8 +171,9 @@ export function MissionCards({
           return (
             <li
               key={c}
+              id={`${baseId}-carte-${c}`}
               className={cn(
-                "flex min-w-0 flex-col overflow-hidden rounded-lg border lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:[&:nth-child(n+4)]:mt-4",
+                "scroll-mt-4 flex min-w-0 flex-col overflow-hidden rounded-lg border lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:[&:nth-child(n+4)]:mt-4",
                 dark ? "border-kaki bg-kaki text-cream" : "border-line-kaki bg-white text-neutral-700",
               )}
             >
