@@ -10,6 +10,8 @@ import { nitro } from 'nitro/vite'
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
+  // iPads before 16.4 drop every `(width >= …)` media query.
+  build: { cssTarget: ['safari15', 'chrome100', 'firefox100'] },
   plugins: [
     devtools(),
     nitro({ rollupConfig: { external: [/^@sentry\//] } }),
