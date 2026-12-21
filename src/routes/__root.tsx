@@ -7,6 +7,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
+import manrope from '../assets/fonts/manrope-latin.woff2?url'
 import type { QueryClient } from '@tanstack/react-query'
 import { siteConfig } from '../config/site'
 import { contactPageQueryOptions } from '../queries/contact'
@@ -34,6 +35,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     // Intro script first: it must set its class before the first paint.
     scripts: [{ children: INTRO_HEAD_SCRIPT }, jsonLdScript(organizationJsonLd(loaderData?.acf)), ...umamiScripts()],
     links: [
+      { rel: 'preload', as: 'font', type: 'font/woff2', href: manrope, crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: appCss },
     ],
   }),
