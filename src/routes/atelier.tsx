@@ -281,8 +281,7 @@ function DiplomaList({ items, trimFirst }: { items: Diploma[]; trimFirst: string
   );
 }
 
-// Two diploma blocks side by side from lg; stacked under their own titles from md.
-// Mobile: one title that is also the button (chevron), one list behind it.
+// Side by side from lg. Below: one title that is also the button, one list behind it.
 function DiplomaColumns({ blocs, titre }: { blocs: DiplomesBloc[]; titre: string }) {
   const [ouvert, setOuvert] = useState(false);
   const id = useId();
@@ -295,18 +294,18 @@ function DiplomaColumns({ blocs, titre }: { blocs: DiplomesBloc[]; titre: string
         onClick={() => setOuvert((o) => !o)}
         className={cn(
           rowLabel,
-          "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors hover:text-kaki focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki md:hidden",
+          "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-left transition-colors hover:text-kaki focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki lg:hidden",
         )}
       >
         {titre}
         <ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" className={cn("shrink-0 transition-transform", ouvert && "rotate-180")} />
       </button>
-      <div id={id} className={cn("lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start", !ouvert && "max-md:hidden", ouvert && "max-md:mt-2")}>
+      <div id={id} className={cn("lg:grid lg:grid-cols-2 lg:gap-x-12 lg:items-start", !ouvert && "max-lg:hidden", ouvert && "max-lg:mt-2")}>
         {blocs.map((bloc, i) => (
-          <div key={i} className="mt-5 first:mt-0 md:mt-[38px] md:first:mt-0 lg:mt-0">
-            {/* Mobile: one merged list, a short rule between diplomas and trainings. */}
-            {i > 0 && <span aria-hidden="true" className="mb-5 block h-px w-8 bg-kaki md:hidden" />}
-            {bloc.titre && <h4 className={cn(rowLabel, "mb-3.5 max-md:hidden lg:sr-only", capTop)}>{bloc.titre}</h4>}
+          <div key={i} className="mt-5 first:mt-0 lg:mt-0">
+            {/* One merged list, a short rule between diplomas and trainings. */}
+            {i > 0 && <span aria-hidden="true" className="mb-5 block h-px w-8 bg-kaki lg:hidden" />}
+            {bloc.titre && <h4 className={cn(rowLabel, "mb-3.5 max-lg:hidden lg:sr-only", capTop)}>{bloc.titre}</h4>}
             <DiplomaList
               items={asList(bloc.elements)}
               trimFirst={bloc.titre ? "lg:[text-box:trim-start_cap_alphabetic]" : capTop}
@@ -347,8 +346,8 @@ function rowsOf(blocs: AtelierBloc[], mission?: number, ancrer = false): Row[] {
     if (isDiplomes(bloc) && next && isDiplomes(next)) {
       rows.push({
         label: bloc.titre_groupe?.trim() || diplomesGroupe,
-        // Mobile: the title is the button (chevron), the label stays for screen readers.
-        labelClassName: "max-md:sr-only",
+        // Below lg the button is the title.
+        labelClassName: "max-lg:sr-only",
         content: <DiplomaColumns blocs={[bloc, next]} titre={bloc.titre_groupe?.trim() || diplomesGroupe} />,
       });
       i++;

@@ -27,10 +27,10 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
     <header className={cn("max-w-7xl min-[120rem]:max-w-[1800px] mx-auto", className)}>
       <div className="flex items-start gap-6 lg:grid lg:grid-cols-3 lg:items-stretch">
         <div className="flex-1 overflow-hidden lg:col-span-2 lg:flex lg:flex-col">
-          <h1 className="js-header-title text-[clamp(2rem,10.5vw,3rem)] md:text-7xl font-semibold tracking-tighter md:tracking-[0.065em] uppercase leading-[1.2] text-kaki">
+          <h1 className="drop-in text-[clamp(2rem,10.5vw,3rem)] md:text-7xl font-semibold tracking-tighter md:tracking-[0.065em] uppercase leading-[1.2] text-kaki">
             {firstWord}{" "}
           </h1>
-          <p className="js-header-title mb-0 lg:mb-4 mt-6 text-kaki text-sm tracking-[0.065em] uppercase font-mono ">
+          <p className="drop-in mb-0 lg:mb-4 mt-6 text-kaki text-sm tracking-[0.065em] uppercase font-mono ">
             {architect} <span className="hidden lg:inline">| </span>{labels.titre_architecte}
             <span className="lg:hidden">
               <br />
@@ -38,7 +38,7 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
             </span>
           </p>
           {/* Last line justified too: flush block on both sides. */}
-          <p className="js-header-fade hidden lg:block mt-auto w-[436px] text-sm leading-[25px] font-light text-neutral-700 texte-justifie [text-align-last:justify]">
+          <p className="drop-in [--drop-delay:0.4s] hidden lg:block mt-auto w-[436px] text-sm leading-[25px] font-light text-neutral-700 texte-justifie [text-align-last:justify]">
             {intro}
           </p>
         </div>
@@ -46,10 +46,10 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
           <img
             src="/LOGO-Kaki-transparent-final.png"
             alt="Cuccà[sa] Architecture"
-            className="js-header-title h-16 md:h-22 w-auto"
+            className="drop-in h-16 md:h-22 w-auto"
             style={{ borderRadius: 0 }}
           />
-          <div className="js-header-fade hidden lg:flex lg:flex-col lg:items-end mt-8 gap-1 ">
+          <div className="drop-in [--drop-delay:0.55s] hidden lg:flex lg:flex-col lg:items-end mt-8 gap-1 ">
             <p className="mb-4 text-kaki text-sm tracking-widest uppercase font-mono leading-none [text-box:trim-both_cap_alphabetic]">
               {labels.localisation}
             </p>
@@ -65,7 +65,7 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
           </div>
         </div>
       </div>
-      <div className="js-header-fade mt-4 lg:hidden flex flex-col gap-1">
+      <div className="drop-in [--drop-delay:0.7s] mt-4 lg:hidden flex flex-col gap-1">
         <p className="texte-justifie mb-0 text-[15px] leading-[22px] font-light text-neutral-700">
           {intro}
         </p>
@@ -81,7 +81,7 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
           </Link>
         </nav>
       </div>
-      <div className="js-header-line h-[1px] w-full bg-kaki mt-0 lg:mt-8" />
+      <div className="draw-line [--drop-delay:3s] h-[1px] w-full bg-kaki mt-0 lg:mt-8" />
     </header>
   );
 }

@@ -67,8 +67,8 @@ export function ContactDetails({
       )}
 
       {reseaux.length > 0 && (
-        // Below lg the footer already shows them.
-        <InfoBlock label={labels.titre_reseaux} extendedClassName="max-lg:hidden">
+        // The footer already shows them below lg and on touch (iPad Pro is lg wide).
+        <InfoBlock label={labels.titre_reseaux} extendedClassName="max-lg:hidden pointer-coarse:hidden">
           <div className="flex gap-2 mt-1 lg:gap-4 lg:mt-2.5">
             {reseaux.map(({ reseau, url }) => (
               <a

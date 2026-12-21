@@ -1,12 +1,45 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@200..700&display=swap");
 @import "tailwindcss";
 @plugin '@tailwindcss/typography';
 
 @import "tw-animate-css";
 @import "./components/intro/intro-logo.css";
 
+/* Self-hosted and preloaded (__root): no swap during the entrance. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url("./assets/fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url("./assets/fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Menlo's parent, for devices without Apple's mono (not ours to host). */
+@font-face {
+  font-family: "DejaVu Mono Web";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/dejavu-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DejaVu Mono Web";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/dejavu-mono-700.woff2") format("woff2");
+}
+
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, "DejaVu Mono Web", monospace;
   --color-kaki: #515f3c;
   --color-kaki-dark: #2f3a20;
   --color-line-kaki: rgba(81, 95, 60, 0.35);
@@ -56,7 +89,7 @@ body {
 @keyframes drop-in {
   from {
     opacity: 0;
-    translate: 0 -30px;
+    translate: 0 var(--drop-y, -30px);
   }
 }
 
@@ -81,8 +114,23 @@ body {
   .drop-in-cascade > :nth-child(4) { --drop-delay: calc(var(--drop-start) + 0.45s); }
   .drop-in-cascade > :nth-child(n + 5) { --drop-delay: calc(var(--drop-start) + 0.6s); }
   .drop-in-cascade > :first-child { --drop-delay: var(--drop-start); }
+  .draw-line {
+    transform-origin: left center;
+    animation: draw-line 1.5s cubic-bezier(0.65, 0, 0.35, 1) var(--drop-delay, 0s) both;
+  }
   .sans-intro .drop-in,
   .sans-intro .drop-in-cascade > * { animation: none; }
+}
+
+@keyframes draw-line {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Home entrance waits for the intro to fade out. */
+.intro-on:not(.intro-revealed) :is(.drop-in, .draw-line, .marquee-track) {
+  animation-play-state: paused;
 }
 
 /* Field base size, frozen in px so nested sizes don't add up. */
@@ -205,8 +253,11 @@ body {
   }
 }
 
-.marquee-track {
-  animation: marquee var(--marquee-dur, 100s) linear infinite;
+/* Scoped: unlayered CSS would beat `motion-reduce:animate-none`. */
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee var(--marquee-dur, 100s) linear var(--marquee-delay, 0s) infinite;
+  }
 }
 
 @media (hover: hover) {

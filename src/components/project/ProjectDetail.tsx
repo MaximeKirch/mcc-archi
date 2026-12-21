@@ -39,13 +39,13 @@ export function ProjectDetail({ project, labels, backHash }: ProjectDetailProps)
         backTo="/portfolio"
         backHash={backHash}
         rightLabel={`${labels.prefixe} / ${project.acf.title}`}
-        sticky
         bordered={false}
-        compactBack
+        showLinks
+        desktopLabel
       />
 
       <header
-        className="fade-in [--drop-dur:3s] w-full h-[65vh] bg-neutral-200 overflow-hidden relative"
+        className="fade-in [--drop-dur:3s] w-full h-[45vh] md:h-[65vh] bg-neutral-200 overflow-hidden relative"
       >
         {hero ? (
           <img

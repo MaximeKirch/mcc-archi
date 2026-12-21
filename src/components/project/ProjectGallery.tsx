@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { TexteLignes } from '../page/TexteLignes.tsx';
 import { Lightbox } from './Lightbox.tsx';
 import type { Photo } from './ProjectDetail.tsx';
@@ -10,24 +10,41 @@ interface ProjectGalleryProps {
 }
 
 // Desktop (lg), 6 columns, repeating every 6 photos: 3 portrait, 1 wide landscape, 2 landscape 4/3 (the original ratio).
-// Below lg: 1 column, then 2 columns on tablet with every 3rd photo of a group full width (as before).
+// Mobile: 1 column, desktop ratios. Tablet: 2 columns, every 3rd photo of a group full width.
 function cellule(index: number): { item: string; cadre: string } {
   switch (index % 6) {
     case 3:
-      return { item: "md:col-span-2 lg:col-span-6", cadre: "aspect-[4/3] md:aspect-[21/9]" };
+      return { item: "md:col-span-2 lg:col-span-6", cadre: "aspect-[21/9]" };
     case 4:
     case 5:
       return { item: "lg:col-span-3", cadre: "aspect-[4/3]" };
     case 2:
-      return { item: "md:col-span-2 lg:col-span-2", cadre: "aspect-[4/3] md:aspect-[21/9] lg:aspect-[3/4]" };
+      return { item: "md:col-span-2 lg:col-span-2", cadre: "aspect-[3/4] md:aspect-[21/9] lg:aspect-[3/4]" };
     default:
-      return { item: "lg:col-span-2", cadre: "aspect-[4/3] lg:aspect-[3/4]" };
+      return { item: "lg:col-span-2", cadre: "aspect-[3/4] md:aspect-[4/3] lg:aspect-[3/4]" };
   }
+}
+
+// Same limit as Tailwind's max-md.
+const MOBILE = "(max-width: 767px)";
+
+function useMobile() {
+  return useSyncExternalStore(
+    (change) => {
+      const media = window.matchMedia(MOBILE);
+      media.addEventListener("change", change);
+      return () => media.removeEventListener("change", change);
+    },
+    () => window.matchMedia(MOBILE).matches,
+    () => false,
+  );
 }
 
 export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [ouverte, setOuverte] = useState<number | null>(null);
+  // No full screen view on mobile.
+  const mobile = useMobile();
 
   useGSAP(() => {
     if (prefersReducedMotion()) return;
@@ -64,8 +81,9 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
               <button
                 type="button"
                 onClick={() => setOuverte(index)}
-                aria-label={`Agrandir la photo ${index + 1}${legende ? ` : ${legende}` : ""}`}
-                className={`block w-full p-0 border-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${cadre}`}
+                disabled={mobile}
+                aria-label={mobile ? undefined : `Agrandir la photo ${index + 1}${legende ? ` : ${legende}` : ""}`}
+                className={`block w-full p-0 border-0 md:cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki bg-neutral-200 overflow-hidden relative group rounded-sm shadow-sm hover:shadow-md transition-shadow ${cadre}`}
               >
                 <img
                   src={url}

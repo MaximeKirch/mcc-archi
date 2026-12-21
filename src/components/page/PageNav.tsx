@@ -6,11 +6,10 @@ import { gsap, prefersReducedMotion, useGSAP } from "#/lib/gsap.ts";
 interface PageNavProps {
   backLabel: string;
   rightLabel: string;
-  sticky?: boolean;
   showLinks?: boolean;
   bordered?: boolean;
-  // Mobile: arrow only, label kept for screen readers.
-  compactBack?: boolean;
+  // From lg: rightLabel instead of the links.
+  desktopLabel?: boolean;
   backTo?: string;
   backHash?: string;
 }
@@ -24,10 +23,9 @@ const NAV_LINKS = [
 export function PageNav({
   backLabel,
   rightLabel,
-  sticky = false,
   showLinks = false,
   bordered = true,
-  compactBack = false,
+  desktopLabel = false,
   backTo = "/",
   backHash,
 }: PageNavProps) {
@@ -35,6 +33,9 @@ export function PageNav({
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const pathname = useLocation({ select: (location) => location.pathname });
+
+  const scrollingDown = useScrollingDown(pathname);
+  const hidden = scrollingDown && !open;
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -78,21 +79,22 @@ export function PageNav({
 
   return (
     <div
-      className={`w-full ${
-        sticky ? "bg-neutral-50/80 backdrop-blur sticky top-0 z-50" : "relative z-40"
+      // Floats, and hides while scrolling down.
+      className={`w-full sticky top-0 z-50 bg-neutral-50/80 backdrop-blur transition-transform duration-300 motion-reduce:transition-none ${
+        hidden ? "-translate-y-full has-[:focus-visible]:translate-y-0" : ""
       }`}
     >
       <nav ref={navRef} className="relative max-w-[84rem] mx-auto px-4 md:px-8">
-        <div className={`h-12 md:h-auto md:py-6 flex items-center justify-between font-mono text-xs tracking-[0.6px] ${bordered ? "border-b border-kaki" : ""}`}>
+        <div className={`h-12 md:h-auto md:py-6 flex items-center justify-between font-mono text-xs tracking-[0.6px] ${bordered ? "border-b border-kaki" : "max-lg:border-b max-lg:border-kaki"}`}>
           <Link
             to={backTo}
             hash={backHash}
             hashScrollIntoView={{ behavior: "instant" }}
             state={backHash ? ({ sansIntro: true } as never) : undefined}
-            className={`inline-flex items-center min-h-11 md:min-h-0 uppercase text-kaki hover:text-kaki-dark transition-colors ${compactBack ? "min-w-11 md:min-w-0" : ""}`}
+            className={`inline-flex items-center min-h-11 md:min-h-0 uppercase text-kaki hover:text-kaki-dark transition-colors`}
           >
             <span aria-hidden="true">←</span>
-            <span className={compactBack ? "max-md:sr-only" : ""}>&nbsp;{backLabel}</span>
+            <span>&nbsp;{backLabel}</span>
           </Link>
           {showLinks ? (
             <>
@@ -110,13 +112,17 @@ export function PageNav({
                   <span className={`absolute left-0 w-full h-px bg-current transition-transform duration-300 motion-reduce:transition-none ${open ? "top-[3px] -rotate-45" : "top-[6px]"}`} />
                 </span>
               </button>
-              <ul className="hidden lg:flex items-center gap-8 uppercase">
-                {NAV_LINKS.map(({ to, label }) => (
-                  <li key={to}>
-                    <NavLink to={to} label={label} />
-                  </li>
-                ))}
-              </ul>
+              {desktopLabel ? (
+                <span className="hidden lg:inline text-neutral-500">{rightLabel}</span>
+              ) : (
+                <ul className="hidden lg:flex items-center gap-8 uppercase">
+                  {NAV_LINKS.map(({ to, label }) => (
+                    <li key={to}>
+                      <NavLink to={to} label={label} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </>
           ) : (
             <span className="text-neutral-500">{rightLabel}</span>
@@ -147,6 +153,28 @@ export function PageNav({
       </nav>
     </div>
   );
+}
+
+function useScrollingDown(pathname: string) {
+  const [down, setDown] = useState(false);
+
+  useEffect(() => {
+    setDown(false);
+    let last = Math.max(window.scrollY, 0);
+    const onScroll = () => {
+      // Clamped: iOS bounces past both ends.
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.min(Math.max(window.scrollY, 0), Math.max(max, 0));
+      // Ignore finger jitter.
+      if (Math.abs(y - last) < 6) return;
+      setDown(y > last && y > 48);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+
+  return down;
 }
 
 interface NavLinkProps {

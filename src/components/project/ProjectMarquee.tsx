@@ -8,6 +8,8 @@ interface ProjectMarqueeProps {
   hash?: string;
   // Needs `carteVar` on an ancestor (lg card width).
   priorityFirst?: boolean;
+  // Cards drop in one after the other, then the strip starts.
+  entree?: boolean;
   className?: string;
 }
 
@@ -18,11 +20,14 @@ function MarqueeCard({
   hash,
   priority,
   hidden,
+  delai,
 }: {
   project: WordPressProject;
   hash?: string;
   priority: boolean;
   hidden: boolean;
+  // Entrance delay in seconds.
+  delai?: number;
 }) {
   const city = project.acf.architecture_localisation.split(",")[0];
   const cover = project.acf.architecture_cover_image;
@@ -33,7 +38,8 @@ function MarqueeCard({
       hash={hash}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
-      className={`group no-underline text-inherit flex flex-col shrink-0 ${cardWidth}${hidden ? "" : " js-carte"}`}
+      className={`group no-underline text-inherit flex flex-col shrink-0 ${cardWidth}${delai === undefined ? "" : " drop-in"}`}
+      style={delai === undefined ? undefined : ({ "--drop-dur": "1.6s", "--drop-delay": `${delai}s` } as React.CSSProperties)}
     >
       <div className="aspect-[8.5/10] w-full bg-neutral-100 overflow-hidden relative rounded-sm shadow-sm border border-neutral-200/40">
         {cover ? (
@@ -62,7 +68,7 @@ function MarqueeCard({
   );
 }
 
-export function ProjectMarquee({ projects, hash, priorityFirst = false, className }: ProjectMarqueeProps) {
+export function ProjectMarquee({ projects, hash, priorityFirst = false, entree = false, className }: ProjectMarqueeProps) {
   if (!projects.length) return null;
   // Each group must be wider than the column for a seamless loop.
   const reps = Math.max(1, Math.ceil(8 / projects.length));
@@ -80,13 +86,19 @@ export function ProjectMarquee({ projects, hash, priorityFirst = false, classNam
           hash={hash}
           priority={priorityFirst && !hidden && i === 0}
           hidden={hidden || i >= projects.length}
+          // Past the 4th card (off screen) they share a delay.
+          delai={entree && !hidden && i < projects.length ? 1.15 + Math.min(i, 3) * 0.35 : undefined}
         />
       ))}
     </div>
   );
 
   return (
-    <div className={cn("js-marquee marquee overflow-hidden motion-reduce:overflow-x-auto py-1", className)}>
+    <div
+      className={cn("js-marquee marquee overflow-hidden motion-reduce:overflow-x-auto py-1", className)}
+      // Last card has landed.
+      style={entree ? ({ "--marquee-delay": "3.8s" } as React.CSSProperties) : undefined}
+    >
       <div className="marquee-track flex w-max motion-reduce:animate-none">
         {group(false)}
         {group(true)}
