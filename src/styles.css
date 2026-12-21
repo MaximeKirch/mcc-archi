@@ -56,7 +56,7 @@ body {
 @keyframes drop-in {
   from {
     opacity: 0;
-    translate: 0 -30px;
+    translate: 0 var(--drop-y, -30px);
   }
 }
 

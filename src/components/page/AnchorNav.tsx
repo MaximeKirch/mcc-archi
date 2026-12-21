@@ -105,7 +105,8 @@ export function AnchorCards({ anchors }: { anchors: Anchor[] }) {
             aria-label={anchor.label}
             // Hero cards: slower, one after the other.
             style={{ "--drop-dur": "1.6s", "--drop-delay": `${0.6 + i * 0.35}s` } as React.CSSProperties}
-            className="drop-in group relative flex h-12 items-center gap-3 overflow-hidden rounded-[4px] bg-kaki px-4 text-cream md:h-auto md:flex-col md:items-stretch md:gap-0 md:overflow-visible md:rounded-none md:bg-transparent md:px-0 md:text-kaki md:hover:text-kaki-dark transition-colors"
+            // Stacked on mobile: fade only, or each band drops over the next one.
+            className="drop-in max-md:[--drop-y:0px] group relative flex h-12 items-center gap-3 overflow-hidden rounded-[4px] bg-kaki px-4 text-cream md:h-auto md:flex-col md:items-stretch md:gap-0 md:overflow-visible md:rounded-none md:bg-transparent md:px-0 md:text-kaki md:hover:text-kaki-dark transition-colors"
           >
             {/* The section's photo; the logo when it has none. */}
             <span
