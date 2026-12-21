@@ -9,19 +9,17 @@ interface ProjectGalleryProps {
   projectTitle: string;
 }
 
-// Desktop (lg), 6 columns, repeating every 6 photos: 3 portrait, 1 wide landscape, 2 landscape 4/3 (the original ratio).
-// Mobile: 1 column, desktop ratios. Tablet: 2 columns, every 3rd photo of a group full width.
+// From md, 6 columns, repeating every 6 photos: 3 portrait, 1 wide, 2 landscape 4/3.
+// Mobile: 1 column, same ratios.
 function cellule(index: number): { item: string; cadre: string } {
   switch (index % 6) {
     case 3:
-      return { item: "md:col-span-2 lg:col-span-6", cadre: "aspect-[21/9]" };
+      return { item: "md:col-span-6", cadre: "aspect-[21/9]" };
     case 4:
     case 5:
-      return { item: "lg:col-span-3", cadre: "aspect-[4/3]" };
-    case 2:
-      return { item: "md:col-span-2 lg:col-span-2", cadre: "aspect-[3/4] md:aspect-[21/9] lg:aspect-[3/4]" };
+      return { item: "md:col-span-3", cadre: "aspect-[4/3]" };
     default:
-      return { item: "lg:col-span-2", cadre: "aspect-[3/4] md:aspect-[4/3] lg:aspect-[3/4]" };
+      return { item: "md:col-span-2", cadre: "aspect-[3/4]" };
   }
 }
 
@@ -73,7 +71,7 @@ export function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
       <h2 className="text-xs font-mono uppercase tracking-widest text-neutral-400">
         Pièces graphiques ({images.length})
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-6 lg:gap-8">
         {images.map(({ url, legende }, index) => {
           const { item, cadre } = cellule(index);
           return (
