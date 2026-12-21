@@ -24,8 +24,9 @@ interface SectionProps {
 
 export function Section({ id, num, title, children }: SectionProps) {
   return (
-    // After the hero anchors (the last one starts at 1.3s and settles by ~2.1s). From lg the hero fills the screen: no wait.
-    <section id={id} className="drop-in [--drop-delay:2s] lg:animate-none! mt-section -scroll-mt-px">
+    // Waits for the hero; no wait from lg (hero fills the screen).
+    // Fade only: a moving section makes an early anchor click miss by 30px. -2px hides the line.
+    <section id={id} className="drop-in [--drop-y:0px] [--drop-delay:2s] lg:animate-none! mt-section -scroll-mt-0.5">
       <div className="border-t border-kaki pt-4 md:pt-6 flex items-baseline gap-3 md:gap-5">
         {num && <span className="font-mono text-[13px] md:text-sm text-neutral-500">{num}</span>}
         <h2 className="font-mono text-lg leading-[26px] tracking-[1.8px] md:text-2xl md:leading-8 md:tracking-[2.4px] font-medium uppercase text-kaki">
