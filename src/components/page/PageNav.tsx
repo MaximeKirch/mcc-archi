@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "@tanstack/react-router";
 import { HOME_LABELS } from "#/config/labels.ts";
-import { gsap, prefersReducedMotion, useGSAP } from "#/lib/gsap.ts";
 
 interface PageNavProps {
-  backLabel: string;
+  // Empty: no back link (home).
+  backLabel?: string;
+  className?: string;
   rightLabel: string;
   showLinks?: boolean;
   bordered?: boolean;
@@ -22,6 +24,7 @@ const NAV_LINKS = [
 
 export function PageNav({
   backLabel,
+  className = "",
   rightLabel,
   showLinks = false,
   bordered = true,
@@ -32,6 +35,10 @@ export function PageNav({
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // The portal needs the browser: nothing is drawn on the server.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const pathname = useLocation({ select: (location) => location.pathname });
 
   const scrollingDown = useScrollingDown(pathname);
@@ -46,56 +53,40 @@ export function PageNav({
       setOpen(false);
       buttonRef.current?.focus();
     };
-    const onPointer = (e: PointerEvent) => {
-      if (!navRef.current?.contains(e.target as Node)) setOpen(false);
-    };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
+    // The page behind stays put while the menu covers it.
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
+      document.body.style.overflow = overflow;
     };
   }, [open]);
-
-  useGSAP(
-    () => {
-      // No panel without links (project page).
-      if (!showLinks) return;
-      const panel = ".js-nav-panel";
-      const duration = prefersReducedMotion() ? 0 : 0.35;
-      if (open) {
-        gsap.to(panel, { autoAlpha: 1, y: 0, duration, ease: "power3.out" });
-        gsap.fromTo(
-          ".js-nav-panel li",
-          { autoAlpha: 0, y: -6 },
-          { autoAlpha: 1, y: 0, duration, stagger: duration && 0.05, ease: "power3.out" },
-        );
-      } else {
-        gsap.to(panel, { autoAlpha: 0, y: -8, duration: duration * 0.6, ease: "power2.in" });
-      }
-    },
-    { scope: navRef, dependencies: [open, showLinks] },
-  );
 
   return (
     <div
       // Floats, and hides while scrolling down.
       className={`w-full sticky top-0 z-50 bg-neutral-50/80 backdrop-blur transition-transform duration-300 motion-reduce:transition-none ${
         hidden ? "-translate-y-full has-[:focus-visible]:translate-y-0" : ""
-      }`}
+      } ${className}`}
     >
       <nav ref={navRef} className="relative max-w-[84rem] mx-auto px-4 md:px-8">
         <div className={`h-12 md:h-auto md:py-6 flex items-center justify-between font-mono text-xs tracking-[0.6px] ${bordered ? "border-b border-kaki" : "max-lg:border-b max-lg:border-kaki"}`}>
-          <Link
-            to={backTo}
-            hash={backHash}
-            hashScrollIntoView={{ behavior: "instant" }}
-            state={backHash ? ({ sansIntro: true } as never) : undefined}
-            className={`inline-flex items-center min-h-11 md:min-h-0 uppercase text-kaki hover:text-kaki-dark transition-colors`}
-          >
-            <span aria-hidden="true">←</span>
-            <span>&nbsp;{backLabel}</span>
-          </Link>
+          {backLabel ? (
+            <Link
+              to={backTo}
+              hash={backHash}
+              hashScrollIntoView={{ behavior: "instant" }}
+              state={backHash ? ({ sansIntro: true } as never) : undefined}
+              className={`inline-flex items-center min-h-11 md:min-h-0 uppercase text-kaki hover:text-kaki-dark transition-colors`}
+            >
+              <span aria-hidden="true" className="max-md:text-xl max-md:leading-none">←</span>
+              <span>&nbsp;{backLabel}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
           {showLinks ? (
             <>
               <button
@@ -105,7 +96,7 @@ export function PageNav({
                 aria-controls="nav-mobile"
                 aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
                 onClick={() => setOpen((o) => !o)}
-                className="lg:hidden -mr-3 size-11 flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer text-kaki"
+                className="lg:hidden size-10 flex items-center justify-center rounded-full bg-kaki border-0 p-0 cursor-pointer text-cream transition-colors hover:bg-kaki-dark active:bg-kaki-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki"
               >
                 <span aria-hidden="true" className="relative block w-5 h-[7px]">
                   <span className={`absolute left-0 w-full h-px bg-current transition-transform duration-300 motion-reduce:transition-none ${open ? "top-[3px] rotate-45" : "top-0"}`} />
@@ -129,27 +120,7 @@ export function PageNav({
           )}
         </div>
 
-        {showLinks && (
-          // Starts hidden; GSAP toggles visibility.
-          <div
-            id="nav-mobile"
-            inert={!open}
-            className="js-nav-panel invisible opacity-0 lg:hidden absolute inset-x-0 top-full bg-neutral-50 border-b border-kaki"
-          >
-            <ul className="px-4 md:px-8 font-mono text-xs tracking-[0.6px] uppercase">
-              {NAV_LINKS.map(({ to, label }) => (
-                <li key={to} className="border-b border-line-kaki last:border-b-0">
-                  <NavLink
-                    to={to}
-                    label={label}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center min-h-12 py-2"
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {showLinks && mounted && createPortal(<MenuPlein open={open} onClose={() => setOpen(false)} closeRef={closeRef} />, document.body)}
       </nav>
     </div>
   );
@@ -195,5 +166,65 @@ function NavLink({ to, label, className = "", onClick }: NavLinkProps) {
     >
       {label}
     </Link>
+  );
+}
+
+// Full-page menu: the page is veiled in kaki, a kaki card holds big links (same cream hairlines as the formules cards).
+function MenuPlein({
+  open,
+  onClose,
+  closeRef,
+}: {
+  open: boolean;
+  onClose: () => void;
+  closeRef: React.RefObject<HTMLButtonElement | null>;
+}) {
+  const line = "absolute left-0 top-[3px] w-full h-px bg-current";
+  return (
+    <div
+      id="nav-mobile"
+      inert={!open}
+      onClick={onClose}
+      className={`fixed inset-0 z-[60] lg:hidden bg-kaki-dark/40 backdrop-blur-sm p-4 md:p-8 transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none ${
+        open ? "visible opacity-100" : "invisible opacity-0"
+      }`}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation principale"
+        onClick={(e) => e.stopPropagation()}
+        className={`relative mx-auto max-w-[84rem] rounded-sm bg-kaki px-6 pb-4 pt-20 text-cream shadow-lg transition-[translate] duration-300 ease-out motion-reduce:transition-none md:px-8 ${
+          open ? "translate-y-0" : "-translate-y-3"
+        }`}
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          aria-label="Fermer le menu"
+          onClick={onClose}
+          className="absolute right-3 top-3 flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-cream p-0 text-kaki"
+        >
+          <span aria-hidden="true" className="relative block h-[7px] w-5">
+            <span className={`${line} rotate-45`} />
+            <span className={`${line} -rotate-45`} />
+          </span>
+        </button>
+        <ul className="font-mono text-xl uppercase tracking-[0.1em]">
+          {NAV_LINKS.map(({ to, label }) => (
+            <li key={to} className="border-b border-cream/30 last:border-b-0">
+              <Link
+                to={to}
+                onClick={onClose}
+                className="flex min-h-16 items-center text-cream no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
+                activeProps={{ className: "font-bold" }}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

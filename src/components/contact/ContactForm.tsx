@@ -169,9 +169,9 @@ export function ContactForm({
         <button
           type="submit"
           disabled={status === "sending"}
-          className={`${filledButtonClass} disabled:opacity-60 disabled:cursor-wait`}
+          className={`${filledButtonClass} max-md:w-full disabled:opacity-60 disabled:cursor-wait`}
         >
-          {status === "sending" ? "Envoi en cours…" : `${labels.bouton} →`}
+          {status === "sending" ? "Envoi en cours…" : `${labels.bouton}`}
         </button>
         <p className="mt-3 lg:mt-0 lg:text-right text-xs leading-[18px] font-light text-neutral-500">
           {labels.mention_donnees}

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { siteConfig } from "#/config/site.ts";
@@ -9,11 +9,13 @@ import { asList } from "#/queries/pages.ts";
 import { titreAvecNombre } from "#/lib/nombre.ts";
 import { seoHead } from "#/lib/seo.ts";
 import { HeroHeader } from "#/components/page/HeroHeader.tsx";
+import { PageNav } from "#/components/page/PageNav.tsx";
 import { SiteFooter } from "#/components/page/SiteFooter.tsx";
 import { carteVar, largeurPage } from "#/components/project/ProjectGrid.tsx";
 import { ProjectMarquee } from "#/components/project/ProjectMarquee.tsx";
 import { portfolioPageQueryOptions } from "#/queries/portfolio.ts";
 import { cn, projetsAncre } from "#/lib/utils.ts";
+import { filledButtonClass } from "#/components/page/buttonStyles.ts";
 import { AccompanimentSection, accompagnementRempli } from "#/components/home/AccompanimentSection.tsx";
 import { MurValeurs, motsDuMur } from "#/components/home/MurValeurs.tsx";
 import { IntroLogo } from "#/components/intro/IntroLogo.tsx";
@@ -54,6 +56,8 @@ function HomeComponent() {
         ref={containerRef}
         className={cn(carteVar, "min-h-screen bg-neutral-50 text-neutral-900 p-4 md:p-8 font-sans antialiased selection:bg-neutral-200")}
       >
+        {/* Mobile: same floating bar as the other pages, no back link. Bleeds over the page padding. */}
+        <PageNav rightLabel="" showLinks bordered={false} className="lg:hidden -mx-4 -mt-4 w-auto! md:-mx-8 md:-mt-8 mb-4" />
         <main>
           {/* lg: first screen = hero + centred strip; the separator below sits on the fold (2rem = top padding). */}
           <div className="flex flex-col lg:min-h-[calc(100svh-2rem)]">
@@ -74,6 +78,13 @@ function HomeComponent() {
                 {labels.titre_projets}
               </h2>
               <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst entree />
+              <Link
+                to="/portfolio"
+                hash={ancreProjets}
+                className={cn(filledButtonClass, "drop-in [--drop-delay:2.3s] mt-5 px-4 text-center md:max-w-[760px] lg:hidden")}
+              >
+                Voir les projets
+              </Link>
             </div>
           </div>
           {/* lg: second screen = missions + wall, the wall centred in what is left. */}
