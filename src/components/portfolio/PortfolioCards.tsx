@@ -1,3 +1,6 @@
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "#/lib/utils.ts";
 import { normalizeImages, normalizeUrl } from "#/lib/wp.ts";
 import type {
   RechercheFiche,
@@ -5,6 +8,8 @@ import type {
   WordPressImage,
 } from "#/types/wordpress.ts";
 import { TexteLignes } from "#/components/page/TexteLignes.tsx";
+import { toHtml } from "#/components/page/Carousel.tsx";
+import { voirPlusClass } from "#/components/page/TexteRepliable.tsx";
 import { PhotoCarousel } from "#/components/page/PhotoCarousel.tsx";
 import { TextLink } from "#/components/page/TextLink.tsx";
 
@@ -17,10 +22,37 @@ interface CardProps {
   text: string;
   // Between the meta line and the title.
   lieu?: string;
+  // Mobile: no text, a "Voir plus" under the title opens it.
+  texteMasque?: boolean;
   children?: React.ReactNode;
 }
 
-function Card({ images, imageClass, sizes, meta, title, text, lieu, children }: CardProps) {
+// Mobile: the text is hidden until "Voir plus"; from md it is always shown.
+function TexteMasque({ html }: { html: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={ouvert}
+        aria-controls={id}
+        onClick={() => setOuvert((o) => !o)}
+        className={cn(voirPlusClass, "md:hidden")}
+      >
+        {ouvert ? "Voir moins" : "Voir plus"}
+        <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" className={cn("transition-transform", ouvert && "rotate-180")} />
+      </button>
+      <div
+        id={id}
+        className={cn("texte-riche mt-2 text-sm leading-[21px] font-light text-neutral-500", !ouvert && "max-md:hidden")}
+        dangerouslySetInnerHTML={{ __html: toHtml(html) }}
+      />
+    </>
+  );
+}
+
+function Card({ images, imageClass, sizes, meta, title, text, lieu, texteMasque, children }: CardProps) {
   return (
     <article>
       <PhotoCarousel
@@ -40,7 +72,8 @@ function Card({ images, imageClass, sizes, meta, title, text, lieu, children }: 
       <h3 className="mt-2 text-xl leading-7 tracking-[-0.5px] font-light uppercase text-neutral-800">
         {title}
       </h3>
-      {text && (
+      {text && texteMasque && <TexteMasque html={text} />}
+      {text && !texteMasque && (
         <div className="mt-2">
           <TexteLignes html={text} className="text-sm leading-[21px] font-light text-neutral-500" />
         </div>
@@ -66,6 +99,7 @@ export function RechercheCard({
       meta={[fiche.etiquette, fiche.annee]}
       title={fiche.titre}
       text={fiche.resume}
+      texteMasque
     >
       {pdf && (
         <TextLink href={pdf} newTab className="md:mt-3">
@@ -96,6 +130,7 @@ export function SavoirFaireCard({
       title={fiche.titre}
       text={fiche.description}
       lieu={fiche.lieu}
+      texteMasque
     />
   );
 }
