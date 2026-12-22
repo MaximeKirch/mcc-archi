@@ -80,7 +80,7 @@ function HomeComponent() {
                 hash={ancreProjets}
                 className={cn(filledButtonClass, "drop-in [--drop-delay:2.3s] mt-5 px-4 text-center md:max-w-[760px] lg:hidden")}
               >
-                Voir les projets →
+                Voir les projets
               </Link>
             </div>
           </div>

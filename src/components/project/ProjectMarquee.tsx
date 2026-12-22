@@ -57,7 +57,7 @@ function MarqueeCard({
         )}
         <div className="absolute inset-0 bg-kaki mix-blend-multiply opacity-0 lg:group-hover:opacity-70 transition-opacity duration-500 pointer-events-none" />
         <span className="absolute inset-0 hidden lg:flex items-center justify-center font-mono text-base tracking-widest text-white uppercase opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 pointer-events-none">
-          Voir les projets →
+          Voir les projets
         </span>
       </div>
       <div className="pt-3 flex items-center justify-between text-[11px] font-mono tracking-wider text-neutral-400 uppercase">

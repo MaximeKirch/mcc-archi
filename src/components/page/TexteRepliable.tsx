@@ -10,7 +10,7 @@ export const compterParagraphes = (html: string) =>
 const VISIBLES = 2;
 
 export const voirPlusClass =
-  "mt-2 inline-flex max-md:flex max-md:w-fit max-md:ml-auto min-h-11 cursor-pointer items-center gap-1.5 font-mono text-sm md:text-xs uppercase tracking-[0.6px] text-kaki underline underline-offset-4 transition-colors hover:text-kaki-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki md:mt-1 md:min-h-0 md:py-2";
+  "mt-2 flex w-fit ml-auto min-h-11 cursor-pointer items-center gap-1.5 font-mono text-sm md:text-xs uppercase tracking-[0.6px] text-kaki transition-colors hover:text-kaki-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kaki md:mt-1 md:min-h-0 md:py-2";
 
 // First two paragraphs, the rest behind a "Voir plus" button.
 export function TexteRepliable({

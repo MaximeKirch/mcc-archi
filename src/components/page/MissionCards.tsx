@@ -285,7 +285,7 @@ export function MissionCards({
       <div className="mt-7 flex flex-col gap-4 md:col-start-2 md:max-w-[760px] lg:col-start-2 lg:mt-8 lg:grid lg:max-w-none lg:grid-cols-3 lg:items-center">
         {conclusion && <p className="text-[15px] leading-6 md:text-base md:leading-[26px] text-neutral-700 lg:col-span-2">{conclusion}</p>}
         <Link to="/contact" className={cn(filledButtonClass, "px-4 text-center lg:col-start-3")}>
-          {lien} →
+          {lien}
         </Link>
       </div>
     </div>

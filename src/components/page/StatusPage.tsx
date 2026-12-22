@@ -26,7 +26,7 @@ function StatusPage({ code, navLabel, title, text, children }: StatusPageProps) 
       <div className="mt-4 md:mt-6 flex flex-wrap gap-x-8 gap-y-2">
         {children}
         <Link to="/" className={textLinkClass}>
-          Retour à l'accueil →
+          Retour à l'accueil
         </Link>
       </div>
     </PageShell>
@@ -63,7 +63,7 @@ export function ErrorPage({ error }: ErrorComponentProps) {
         }}
         className={`${textLinkClass} bg-transparent border-0 p-0 cursor-pointer`}
       >
-        Réessayer →
+        Réessayer
       </button>
       {import.meta.env.DEV && (
         <pre className="basis-full mt-6 p-4 overflow-auto text-xs text-red-800 bg-red-50 whitespace-pre-wrap">

@@ -189,7 +189,7 @@ function Card({ item, rang, open, pucesId, allPucesIds, onToggle, voirPlus, voir
             onClick={onToggle}
             className={cn(
               mono,
-              "inline-flex min-h-11 cursor-pointer items-center gap-2 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+              "inline-flex min-h-11 cursor-pointer items-center gap-2 self-end text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
             )}
           >
             {open ? voirMoins : voirPlus}

@@ -42,7 +42,7 @@ describe("FormuleCards", () => {
     );
     const numbers = [...container.querySelectorAll('[aria-hidden="true"] > span')].map((s) => s.textContent);
     expect(numbers).toEqual(["01", "02"]);
-    expect(screen.getByRole("link").textContent).toBe("En savoir plus →");
+    expect(screen.getByRole("link").textContent).toBe("En savoir plus");
     expect(screen.getByRole("link").getAttribute("href")).toBe("/atelier");
   });
 

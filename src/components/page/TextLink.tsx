@@ -22,7 +22,7 @@ export function TextLink({ href, children, className, newTab }: TextLinkProps) {
         className={classes}
         {...(newTab && { target: "_blank", rel: "noopener noreferrer" })}
       >
-        {children} →
+        {children}
       </a>
     );
   }
@@ -34,7 +34,7 @@ export function TextLink({ href, children, className, newTab }: TextLinkProps) {
     : undefined;
   return (
     <Link to={path as LinkProps["to"]} search={search as LinkProps["search"]} hash={hash} className={classes}>
-      {children} →
+      {children}
     </Link>
   );
 }

@@ -225,7 +225,7 @@ function blocContent(bloc: AtelierBloc, mission?: number, ancre?: string): React
           search={{ profil: "agence", message: MESSAGE_PORTFOLIO }}
           className={cn(filledButtonClass, "whitespace-nowrap shrink-0 max-md:w-full")}
         >
-          {bloc.texte_bouton || "Demander le portfolio"} →
+          {bloc.texte_bouton || "Demander le portfolio"}
         </Link>
       );
       // Frame removed; its padding stays so the text keeps its place.
