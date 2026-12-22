@@ -13,15 +13,9 @@ interface HeroHeaderProps {
 const DEFAULT_INTRO =
   "Studio d’architecture & de conception durable basé à Evisa. Accompagnement sur-mesure pour vos projets de vie et support.";
 
-const linkClass =
-  "no-underline text-xs font-mono uppercase tracking-wider text-kaki border-b border-kaki hover:text-neutral-400 hover:border-neutral-400 transition-colors pb-0.5 w-max leading-none [text-box:trim-both_cap_alphabetic]";
-
 // Desktop: no underline; a line draws left to right on hover. Colour unchanged.
 const desktopLinkClass =
   "relative no-underline text-xs font-mono uppercase tracking-wider text-kaki pb-0.5 w-max leading-none [text-box:trim-both_cap_alphabetic] after:absolute after:left-0 after:-bottom-px after:h-px after:w-full after:bg-kaki after:origin-left after:scale-x-0 after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none";
-
-// 44px hit area without moving the border underline.
-const touchArea = "relative before:absolute before:inset-x-0 before:-inset-y-4";
 
 export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, className }: HeroHeaderProps) {
   const words = name.split(" ");
@@ -73,19 +67,8 @@ export function HeroHeader({ name, architect, intro = DEFAULT_INTRO, labels, cla
         <p className="texte-justifie mb-0 text-[15px] leading-[22px] font-light text-neutral-700">
           {intro}
         </p>
-        <nav aria-label="Navigation principale" className="flex justify-between gap-4 pt-[17px] pb-2">
-          <Link to="/atelier" className={cn(linkClass, touchArea)}>
-            {labels.lien_atelier}
-          </Link>
-          <Link to="/portfolio" className={cn(linkClass, touchArea)}>
-            {labels.lien_portfolio}
-          </Link>
-          <Link to="/contact" className={cn(linkClass, touchArea)}>
-            {labels.lien_contact}
-          </Link>
-        </nav>
       </div>
-      <div className="draw-line [--drop-delay:3s] h-[1px] w-full bg-kaki mt-0 lg:mt-8" />
+      <div className="draw-line [--drop-delay:3s] h-[1px] w-full bg-kaki mt-4 lg:mt-8" />
     </header>
   );
 }
