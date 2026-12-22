@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { siteConfig } from "#/config/site.ts";
@@ -14,6 +14,7 @@ import { carteVar, largeurPage } from "#/components/project/ProjectGrid.tsx";
 import { ProjectMarquee } from "#/components/project/ProjectMarquee.tsx";
 import { portfolioPageQueryOptions } from "#/queries/portfolio.ts";
 import { cn, projetsAncre } from "#/lib/utils.ts";
+import { filledButtonClass } from "#/components/page/buttonStyles.ts";
 import { AccompanimentSection, accompagnementRempli } from "#/components/home/AccompanimentSection.tsx";
 import { MurValeurs, motsDuMur } from "#/components/home/MurValeurs.tsx";
 import { IntroLogo } from "#/components/intro/IntroLogo.tsx";
@@ -74,6 +75,13 @@ function HomeComponent() {
                 {labels.titre_projets}
               </h2>
               <ProjectMarquee projects={projets} hash={ancreProjets} priorityFirst entree />
+              <Link
+                to="/portfolio"
+                hash={ancreProjets}
+                className={cn(filledButtonClass, "drop-in [--drop-delay:2.3s] mt-5 px-4 text-center md:max-w-[760px] lg:hidden")}
+              >
+                Voir les projets →
+              </Link>
             </div>
           </div>
           {/* lg: second screen = missions + wall, the wall centred in what is left. */}
