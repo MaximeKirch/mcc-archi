@@ -36,6 +36,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     scripts: [{ children: INTRO_HEAD_SCRIPT }, jsonLdScript(organizationJsonLd(loaderData?.acf)), ...umamiScripts()],
     links: [
       { rel: 'preload', as: 'font', type: 'font/woff2', href: manrope, crossOrigin: 'anonymous' },
+      { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon-48.png' },
+      { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon-96.png' },
+      { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192.png' },
+      { rel: 'apple-touch-icon', href: '/favicon-192.png' },
       { rel: 'stylesheet', href: appCss },
     ],
   }),

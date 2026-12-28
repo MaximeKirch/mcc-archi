@@ -52,6 +52,15 @@ export function jsonLdScript(data: object) {
   };
 }
 
+// Name shown in Google results, homepage only.
+export const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Cuccà[sa] Architecture",
+  alternateName: ["Cuccasa", "Cuccasa Architecture"],
+  url: "https://www.cuccasa.com/",
+};
+
 // Free-text ACF address; the "20126 EVISA" line gives code and town.
 function postalAddress(text: string) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
